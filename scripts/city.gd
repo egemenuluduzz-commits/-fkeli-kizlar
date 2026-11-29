@@ -8,7 +8,7 @@ const Clay := preload("res://scripts/clay.gd")
 const FLOOR_HEIGHT := 3.0
 const GROUND := -6.1 # iki kat aşağısı
 const STREETS := [-5.4, 19.9] # z boyunca uzanan iki sokağın x konumu
-const CROSS_STREETS := [-14.0, 26.0] # x boyunca uzananların z konumu
+const CROSS_STREETS := [-14.0, 34.0] # x boyunca uzananların z konumu
 const STREET_WIDTH := 5.6
 const REACH := 70.0 # mahallenin yarıçapı
 
@@ -52,20 +52,21 @@ func _process(delta: float) -> void:
 ## Dairenin altındaki iki kat.
 func _own_building() -> void:
 	var color: Color = FACADES[1]
-	_box(Vector3(7.25, (GROUND - 0.12) / 2.0, 5.5), Vector3(14.6, -GROUND - 0.12, 11.1), _facade(color))
+	# Dairelerin altındaki bloklar yumrusuzdur: yoksa zeminin içinden taşar.
+	_smooth(Vector3(7.25, (GROUND - 0.12) / 2.0, 5.5), Vector3(14.6, -GROUND - 0.12, 11.1), _facade(color))
 	var trim := _material(color.darkened(0.3))
 	for level in 2:
-		_box(Vector3(7.25, GROUND + (level + 1) * FLOOR_HEIGHT - 0.14, 5.5), Vector3(14.8, 0.14, 11.3), trim)
+		_smooth(Vector3(7.25, GROUND + (level + 1) * FLOOR_HEIGHT - 0.24, 5.5), Vector3(14.8, 0.14, 11.3), trim)
 	# Sahanlık ve karşı dairenin altı; merdiven boşluğu çukur kalır.
-	for part: Array in [[Rect2(5.2, 11.0, 6.2, 6.1), -0.12], [Rect2(3.0, 13.6, 2.2, 3.5), -0.12],
-			[Rect2(3.0, 11.0, 2.2, 2.6), -1.95]]:
+	for part: Array in [[Rect2(5.2, 11.0, 6.2, 3.2), -0.12], [Rect2(3.0, 13.6, 2.2, 0.6), -0.12],
+			[Rect2(3.0, 11.0, 2.2, 2.6), -1.95], [Rect2(-1.05, 14.2, 16.6, 11.1), -0.12]]:
 		var area: Rect2 = part[0]
 		var height: float = part[1] - GROUND
-		_box(Vector3(area.get_center().x, GROUND + height / 2.0, area.get_center().y),
+		_smooth(Vector3(area.get_center().x, GROUND + height / 2.0, area.get_center().y),
 			Vector3(area.size.x, height, area.size.y), _facade(color))
 	# Apartman giriş kapısı ve saçağı
-	_box(Vector3(6.1, GROUND + 1.15, 17.15), Vector3(1.5, 2.3, 0.08), _material(Color("4a2e24")))
-	_box(Vector3(6.1, GROUND + 2.5, 17.55), Vector3(2.2, 0.12, 0.9), trim)
+	_box(Vector3(6.1, GROUND + 1.15, 25.35), Vector3(1.5, 2.3, 0.08), _material(Color("4a2e24")))
+	_box(Vector3(6.1, GROUND + 2.5, 25.75), Vector3(2.2, 0.12, 0.9), trim)
 	# Alt kat balkonları
 	for balcony: Rect2 in [Rect2(-1.5, 6.4, 1.5, 4.4), Rect2(14.5, 7.6, 1.5, 3.4)]:
 		var center := balcony.get_center()
@@ -99,7 +100,7 @@ func _ground() -> void:
 
 ## Sokaklar arasındaki adaları apartmanlarla doldurur.
 func _blocks() -> void:
-	var z_bands := [Vector2(-60, -18), Vector2(-9.5, 21.5), Vector2(30, 62)]
+	var z_bands := [Vector2(-60, -18), Vector2(-9.5, 29.5), Vector2(38, 66)]
 	# Karşı kaldırımdaki sıra sokağa yakındır: balkondan dükkânlar ve evler görünür.
 	var x_bands := [Vector2(-40, -27), Vector2(-21, -9.6), Vector2(-1, 16), Vector2(24.2, 35.6), Vector2(42, 55)]
 	for column in x_bands.size():
@@ -214,7 +215,7 @@ func _garden(area: Rect2) -> void:
 	for i in 26:
 		var at := Vector2(_random.randf_range(area.position.x + 1, area.end.x - 1),
 			_random.randf_range(area.position.y + 1, area.end.y - 1))
-		if not Rect2(-2.5, -1.5, 19.5, 20.5).has_point(at):
+		if not Rect2(-2.5, -1.5, 19.5, 28.5).has_point(at):
 			_tree(Vector3(at.x, GROUND, at.y), _random.randf_range(0.7, 1.1))
 
 
@@ -283,6 +284,13 @@ func _car(at: Vector3, kind: String, color: Color, heading: float) -> Node3D:
 		_ball(Vector3(x, 0.66, long / 2.0 - 0.02), 0.14, _material(Color("fff0b8"), 2.0), car)
 		_ball(Vector3(x, 0.66, -long / 2.0 + 0.03), 0.1, _material(Color("ff5a4a"), 1.4), car)
 	return car
+
+
+## Köşeleri hafif yuvarlak ama yumrusuz blok.
+func _smooth(at: Vector3, size: Vector3, material: Material) -> void:
+	var instance := _mesh(Clay.rounded_box(size, 0.07, 2.0, 0.0), at)
+	instance.set_surface_override_material(0, material)
+	instance.set_meta("clay", true)
 
 
 ## Hazır yuvarlatılmış parça (Clay tekrar işlemez).

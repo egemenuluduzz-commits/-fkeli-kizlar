@@ -5,9 +5,9 @@ extends Node3D
 
 const Surfaces := preload("res://scripts/surfaces.gd")
 
-const TILED := ["Banyo", "Banyo 2", "WC", "Mutfak"]
+const TILED := ["Banyo", "Banyo 2", "WC", "Mutfak", "Komşu banyo", "Komşu mutfak"]
 const STONE := ["Balkon", "Kiler", "Sahanlık"]
-const HALLS := ["Hol", "Antre"] # bej seramik
+const HALLS := ["Hol", "Antre", "Komşu antre", "Komşu hol"] # bej seramik
 # Türkiye'deki dairelerden: kızıl kahve parke, bej karo, kırık beyaz duvar, bal rengi
 # ahşap doğrama, beyaz çelik kapı ve antrasit kasa.
 const PARQUET := Color("8a4a2e")
@@ -26,7 +26,8 @@ const LEAVES := [
 	[Vector2(13.48, 4.57), Vector2(1, 0)],
 ]
 const DOOR_HEIGHT := 1.55
-## Kapısı kapalı olduğu için yürünemeyen komşu daire.
+## Kapısı kapalı olduğu için yürünemeyen komşu daire (oda adları bununla başlar).
+## Nermin Hanım'ın dairesi bizimkinden büyüktür: 16,5 x 11 m.
 const NEIGHBOUR := "Komşu"
 const NEIGHBOUR_DOOR := Vector3(7.1, 0.0, 14.2)
 
@@ -34,7 +35,7 @@ const NEIGHBOUR_DOOR := Vector3(7.1, 0.0, 14.2)
 const LAMPS := [
 	[2.2, 2.2, 0.7], [7.8, 2.2, 0.5], [10.8, 2.2, 0.5], [13.3, 2.2, 0.5],
 	[3.0, 8.4, 0.9], [12.4, 8.4, 0.6], [7.1, 8.0, 0.4],
-	[7.4, 12.8, 0.4], [6.0, 15.6, 0.6],
+	[7.4, 12.8, 0.4], [2.5, 16.6, 0.8], [12.0, 17.3, 0.9], [6.0, 22.6, 0.6],
 ]
 
 const WALL_HEIGHT := 2.2
@@ -63,7 +64,14 @@ const ROOMS := [
 	# Apartman sahanlığı (solda merdiven boşluğu) ve karşı daire
 	["Sahanlık", 5.2, 11.0, 6.2, 3.2, Color("a9a29a")],
 	["Sahanlık", 3.0, 13.6, 2.2, 0.6, Color("a9a29a")],
-	["Komşu", 3.0, 14.2, 8.4, 2.8, Color("b58a5e")],
+	["Komşu oturma", -1.0, 14.2, 7.0, 4.8, Color("b58a5e")],
+	["Komşu antre", 6.0, 14.2, 2.4, 4.8, Color("a17c58")],
+	["Komşu salon", 8.4, 14.2, 7.1, 6.3, Color("b58a5e")],
+	["Komşu hol", -1.0, 19.0, 9.4, 1.5, Color("a17c58")],
+	["Komşu yatak 1", -1.0, 20.5, 5.0, 4.7, Color("b58a5e")],
+	["Komşu yatak 2", 4.0, 20.5, 4.4, 4.7, Color("b58a5e")],
+	["Komşu banyo", 8.4, 20.5, 2.8, 4.7, Color("a9d3d6")],
+	["Komşu mutfak", 11.2, 20.5, 4.3, 4.7, Color("d9c89a")],
 ]
 
 # [başlangıç, bitiş] noktaları dış duvardaki pencerelerdir.
@@ -113,11 +121,21 @@ var _walls := [
 	[Vector2(3.0, 11), Vector2(3.0, 14.2), RAILING_HEIGHT, []],
 	[Vector2(11.4, 11), Vector2(11.4, 14.2), RAILING_HEIGHT, []],
 	[Vector2(5.2, 11.15), Vector2(5.2, 13.55), RAILING_HEIGHT, []],
-	# Karşı daire
-	[Vector2(3.0, 14.2), Vector2(11.4, 14.2), 0.55, [Vector2(4.1, 1.1)]], # alçak: sahanlık görünsün
-	[Vector2(3.0, 14.2), Vector2(3.0, 17), LOW_WALL_HEIGHT, []],
-	[Vector2(11.4, 14.2), Vector2(11.4, 17), LOW_WALL_HEIGHT, []],
-	[Vector2(3.0, 17), Vector2(11.4, 17), LOW_WALL_HEIGHT, []],
+	# Karşı daire: dış duvarlar (sahanlık tarafı alçak, sahanlık görünsün)
+	[Vector2(-1.0, 14.2), Vector2(15.5, 14.2), 0.55, [Vector2(8.1, 1.1)]],
+	[Vector2(-1.0, 14.2), Vector2(-1.0, 25.2), INNER_WALL_HEIGHT, []],
+	[Vector2(15.5, 14.2), Vector2(15.5, 25.2), INNER_WALL_HEIGHT, []],
+	[Vector2(-1.0, 25.2), Vector2(15.5, 25.2), LOW_WALL_HEIGHT, []],
+	# Antrenin iki yanı: oturma odası ve salon kapıları
+	[Vector2(6.0, 14.2), Vector2(6.0, 19.0), INNER_WALL_HEIGHT, [Vector2(2.6, 1.4)]],
+	[Vector2(8.4, 14.2), Vector2(8.4, 20.5), INNER_WALL_HEIGHT, [Vector2(2.6, 1.6)]],
+	# Hol
+	[Vector2(-1.0, 19.0), Vector2(6.0, 19.0), INNER_WALL_HEIGHT, []],
+	[Vector2(-1.0, 20.5), Vector2(15.5, 20.5), INNER_WALL_HEIGHT,
+		[Vector2(4.0, 1.0), Vector2(6.6, 1.0), Vector2(10.8, 1.0), Vector2(13.4, 1.1)]],
+	[Vector2(4.0, 20.5), Vector2(4.0, 25.2), INNER_WALL_HEIGHT, []],
+	[Vector2(8.4, 20.5), Vector2(8.4, 25.2), INNER_WALL_HEIGHT, []],
+	[Vector2(11.2, 20.5), Vector2(11.2, 25.2), INNER_WALL_HEIGHT, []],
 ]
 
 

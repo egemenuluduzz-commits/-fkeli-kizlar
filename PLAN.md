@@ -36,7 +36,8 @@ parke, kırık beyaz duvar, beyaz kartonpiyer, bal rengi geniş kapı kasaları 
 beyaz çelik giriş kapısı, ahşap pencere ve balkon kapısı, panel radyatör. Yeni eklenenler de buna uymalı.
 
 ## Apartman
-Giriş kapısının önünde sahanlık: solda aşağı inen merdiven, sağda asansör, karşıda ev sahibi Nermin Hanım'ın dairesi.
+Giriş kapısının önünde sahanlık: solda aşağı inen merdiven, sağda asansör, karşıda ev sahibi Nermin Hanım'ın dairesi
+(bizimkinden büyük, yaklaşık 180 m²: oturma odası, salon, 2 yatak odası, mutfak, banyo).
 Yürüme modunda kapısına yaklaşınca "Kapıyı çal" çıkar; bölüm başına bir ara konuşma vardır
 (replikler `scripts/neighbour.gd` içinde ve şimdilik örnek).
 

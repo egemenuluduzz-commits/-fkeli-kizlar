@@ -109,7 +109,7 @@ func is_free(at: Vector2) -> bool:
 func _collect_obstacles() -> void:
 	var house := get_node("../House")
 	for room in house.ROOMS:
-		if room[0] == house.NEIGHBOUR:
+		if room[0].begins_with(house.NEIGHBOUR):
 			continue
 		_floors.append(Rect2(room[1], room[2], room[3], room[4]).grow(0.01))
 	_add_meshes(house)

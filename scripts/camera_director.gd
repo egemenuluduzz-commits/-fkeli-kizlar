@@ -9,7 +9,7 @@ const SafeArea := preload("res://scripts/safe_area.gd")
 
 # Dikey ekranda görüş açısı yatayda sabittir; uzun iPhone'larda yalnızca yukarı-aşağı artar.
 const HORIZONTAL_FOV := 30.0
-const OVERVIEW_HALF_WIDTH := 7.9 # ekrana sığacak ev yarı genişliği (metre)
+const OVERVIEW_HALF_WIDTH := 9.4 # ekrana sığacak ev yarı genişliği (metre)
 const ROOM_ZOOM := 1.4 # SPOTS uzaklıkları bununla çarpılır
 const ROOM_LIFT := 0.11 # oda, ekran yüksekliğinin bu oranı kadar yukarıda durur
 
@@ -22,7 +22,7 @@ const SPOTS := {
 	"Nermin Hanım": [Vector2(7.1, 15.3), 8.0], # karşı daire
 	"Kerem": [Vector2(3.8, 7.8), 9.0], # Salon
 }
-const HOUSE_CENTER := Vector3(7.25, 0.5, 7.8) # sahanlık ve karşı daire de görünür
+const HOUSE_CENTER := Vector3(7.25, 0.5, 12.4) # sahanlık ve karşı daire de görünür
 const MOVE_SECONDS := 0.9
 const STEP := TAU / 6.0
 
