@@ -18,7 +18,7 @@ const BODY := [
 	".OhDMTuuu", "..ODMTuuu", "..DsStTTT", "..DSDBBgg", ".DSsDpTTT",
 ]
 const SKIRT := ["..DDKKjjj", "..pKjKjjj", "...pKJJJJ", "....pKKKK", "....DssDD", "....DSsDD"]
-const PANTS := ["..DDDKKKK", "....DKkKK", "....DKKKk", "....DKKKk", "....DKKKk", "....DKKKk"]
+const PANTS := ["..DD.DKKK", ".....DKKK", ".....DKKK", ".....DKKK", ".....DKKK", ".....DKKK"]
 const SHOES := ["...FfVF..", "...FFFF.."]
 # Uzun olmayan saçlarda 9. satırdan itibaren
 const SHORT_SIDES := [
@@ -82,7 +82,7 @@ func draw(look: Dictionary, view: int, step: int) -> Image:
 			_put(3, y, "S" if y < 9 else "s")
 			_put(2, y, "O")
 	# Duruşta da aynı bacaklar kullanılır, yürümeye geçişte sıçrama olmaz.
-	_walk(step, kind)
+	_walk(step)
 	if view > 3:
 		_image.flip_x()
 	return _image
@@ -244,61 +244,47 @@ func _turn_face() -> void:
 
 
 ## Yürüme karesi: bacaklar yeniden çizilir, kollar sallanır, gövde inip kalkar.
-func _walk(step: int, kind: int) -> void:
+func _walk(step: int) -> void:
 	var hip := 23 + TOP # bacakların başladığı satır
 	var walking := step >= 0
 	var bob: int = [0, 1, 0, -1, 0, 1, 0, -1][step] if walking else 0
-	# Çaprazdan yürürken bacaklar öne-arkaya açılır; diğer hâllerde yan yana bitişiktir.
-	var striding := walking and (kind == 1 or kind == 2)
 
 	if walking:
 		_swing_arms(step)
 	var upper := _image.get_region(Rect2i(0, 0, W, hip))
 	_image.fill(Color.TRANSPARENT)
 
-	# İki bacak: [x, yatay kayma, havaya kalkma]. Havadaki bacak öne geçen bacaktır.
-	var lift_a: int = [0, 0, 0, 0, 0, 1, 2, 1][step] if walking else 0
-	var lift_b: int = [0, 1, 2, 1, 0, 0, 0, 0][step] if walking else 0
-	var shift: int = [-2, -1, 0, 1, 2, 1, 0, -1][step] if striding else 0
-	var columns := [8, 8] if striding else [7, 9]
-	var legs := [[columns[0], shift, lift_a, -1], [columns[1], -shift, lift_b, 1]]
-	if not striding:
-		_leg(legs[0], hip + bob, lift_a > 0, false)
-		_leg(legs[1], hip + bob, lift_b > 0, false)
-	else:
-		# Geride kalan bacak önce çizilir ve koyulaşır.
-		var back := 0 if shift > -shift else 1
-		_leg(legs[back], hip + bob, true, true)
-		_leg(legs[1 - back], hip + bob, false, true)
+	# Yürürken sırayla bir ayak kalkar; bacaklar hep dik kalır.
+	var lift_left: int = [0, 0, 0, 0, 0, 1, 2, 1][step] if walking else 0
+	var lift_right: int = [0, 1, 2, 1, 0, 0, 0, 0][step] if walking else 0
+	_leg(-1, hip + bob, lift_left)
+	_leg(1, hip + bob, lift_right)
 
 	_image.blend_rect(upper, Rect2i(0, 0, W, hip), Vector2i(0, bob))
+	if not _look.skirt:
+		# Belin hemen altından ayakkabıya inen düz ayrım çizgisi.
+		for y in range(hip - 2 + bob, H - 2 - maxi(lift_left, lift_right)):
+			_dot(W / 2, y, "D")
 
 
-## leg: [x, kayma, kalkma, dış taraf]. Ayaklar yerdeyken en alt satıra basar.
-## apart: bacak tek başına duruyor (iki yanı da çizgili); değilse öteki bacağa bitişik.
-func _leg(leg: Array, top: int, behind: bool, apart: bool) -> void:
-	var x: int = leg[0]
-	var shift: int = leg[1]
-	var outward: int = leg[3]
-	var sole: int = H - 1 - leg[2]
-	var skin: String = "s" if behind else "S"
-	var fill: String = skin if _look.skirt else ("k" if behind else "K")
+## Düz bacak: kalçadan ayakkabıya aynı genişlikte. side: -1 sol, 1 sağ.
+func _leg(side: int, top: int, lift: int) -> void:
+	var sole := H - 1 - lift
+	# Pantolon 3, etek altındaki çıplak bacak 2 piksel enindedir.
+	var width := 2 if _look.skirt else 3
+	var first := W / 2 - width if side < 0 else W / 2
+	var outer := first - 1 if side < 0 else first + width
 	for y in range(top, sole - 1):
-		# Bacak kalçadan ayağa doğru açılır.
-		var at := x + roundi(shift * float(y - top + 1) / maxi(sole - 1 - top, 1))
-		if apart or outward < 0:
-			_dot(at - 1, y, "D")
-		if apart or outward > 0:
-			_dot(at + 2, y, "D")
-		# Bitişik bacaklarda ortadaki ince gölge ikisini ayırır.
-		var inner := ("s" if _look.skirt else "k") if outward > 0 and not apart else fill
-		_dot(at, y, inner)
-		_dot(at + 1, y, fill)
-	var start := x + shift + (-2 if outward < 0 else 0)
-	var shoe := ["F", "f", "V", "F"] if outward < 0 else ["F", "V", "f", "F"]
+		_dot(outer, y, "D")
+		for i in width:
+			_dot(first + i, y, "S" if _look.skirt else "K")
+		if side > 0: # iki bacağı ayıran ince gölge
+			_dot(first, y, "s" if _look.skirt else "D")
+	var shoe_start := W / 2 - 4 if side < 0 else W / 2
 	for i in 4:
-		_dot(start + i, sole - 1, "F" if behind else shoe[i])
-		_dot(start + i, sole, "F")
+		_dot(shoe_start + i, sole - 1, "V")
+		_dot(shoe_start + i, sole, "F")
+	_dot(shoe_start + (1 if side < 0 else 2), sole - 1, "f")
 
 
 func _dot(x: int, y: int, key: String) -> void:
@@ -313,10 +299,10 @@ func _swing_arms(step: int) -> void:
 		return
 	var top := 15 + TOP
 	for side: Array in [[1, swing], [W - 5, -swing]]:
-		var area := Rect2i(side[0], top, 4, 4)
+		var area := Rect2i(side[0], top, 4, 5) # elin alt çizgisiyle birlikte
 		var arm := _image.get_region(area)
 		_image.fill_rect(area, Color.TRANSPARENT)
 		# Biri yukarı (öne), öteki aşağı (geriye); omuzdan kopmaz.
-		_image.blend_rect(arm, Rect2i(0, 0, 4, 4), area.position + Vector2i(0, side[1]))
+		_image.blend_rect(arm, Rect2i(0, 0, 4, 5), area.position + Vector2i(0, side[1]))
 		if side[1] > 0: # aşağı inen kolun üstünde boşluk kalmasın
 			_image.blit_rect(arm, Rect2i(0, 0, 4, 1), area.position)
