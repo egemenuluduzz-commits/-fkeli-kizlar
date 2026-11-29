@@ -30,6 +30,10 @@ const LOOKS := {
 	"kerem": {"shirt": Color("3cb0b0"), "bottom": Color("465678"), "hair": Color("422a20"),
 		"skin": Color("e6ac84"), "eyes": Color("5c3a26"), "shoes": Color("ece9e2"),
 		"style": "short", "outfit": "headphones", "skirt": false, "glasses": false, "male": true},
+	# Elif'in yeğeni, liseli: okul forması (beyaz gömlek, kravat, ekose etek)
+	"ada": {"shirt": Color("eef0f6"), "bottom": Color("4c5a8c"), "hair": Color("a8461f"),
+		"skin": Color("ffdcbc"), "eyes": Color("459a70"), "shoes": Color("33303c"),
+		"style": "bob", "outfit": "uniform", "skirt": true, "glasses": false},
 }
 
 
@@ -40,7 +44,9 @@ func _initialize() -> void:
 		var folder := "res://assets/characters/" + id
 		DirAccess.make_dir_recursive_absolute(folder)
 		for view in 6:
-			painter.draw(look, view, -1).save_png("%s/%d.png" % [folder, view])
+			# Duruş kareleri: düz, nefes (_b), göz kırpma (_k) ve ikisi birden (_bk)
+			for idle: Array in [["", false, false], ["_b", true, false], ["_k", false, true], ["_bk", true, true]]:
+				painter.draw(look, view, -1, idle[1], idle[2]).save_png("%s/%d%s.png" % [folder, view, idle[0]])
 			if id in WALKERS:
 				for step in 8:
 					painter.draw(look, view, step).save_png("%s/walk_%d_%d.png" % [folder, view, step])

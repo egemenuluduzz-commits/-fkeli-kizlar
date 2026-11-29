@@ -22,12 +22,14 @@ const CHARACTERS := {
 	"Melis": Color("b06fc9"),
 	"Nermin Hanım": Color("d9a441"),
 	"Kerem": Color("4fb3b3"),
+	"Ada": Color("e0708f"),
 }
 
 # [konuşan, sol mu, metin]
 const DEMO := [
 	["Derya", true, "Bu bir örnek diyalog satırı. Konuşan karakterin adı yukarıda yazar."],
 	["Elif", false, "Konuşanın çizimi balonun içinde görünür. Uzun cümleler alt satıra geçer."],
+	["Ada", true, "Ben Ada. Elif teyzemin odasında kalıyorum. (örnek satır)"],
 	["Melis", true, "Sırada seçim ekranı var."],
 ]
 const DEMO_CHOICES := ["Birinci seçenek", "İkinci seçenek", "Üçüncü seçenek"]
@@ -84,6 +86,16 @@ func _finish() -> void:
 	visible = false
 	process_mode = Node.PROCESS_MODE_DISABLED
 	done.call()
+
+
+var _breath_time := 0.0
+
+
+## Balondaki çizim de hafifçe nefes alır.
+func _process(delta: float) -> void:
+	_breath_time += delta
+	_portrait.pivot_offset = Vector2(_portrait.size.x / 2.0, _portrait.size.y)
+	_portrait.scale = Vector2(1.0, 1.0 + 0.014 * (0.5 - 0.5 * cos(_breath_time * TAU / 3.2)))
 
 
 func _unhandled_input(event: InputEvent) -> void:

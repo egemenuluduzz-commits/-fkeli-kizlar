@@ -17,6 +17,7 @@ const ROOM_LIFT := 0.11 # oda, ekran yüksekliğinin bu oranı kadar yukarıda d
 const SPOTS := {
 	"Derya": [Vector2(2.2, 2.2), 8.0], # Oda 1
 	"Elif": [Vector2(7.8, 2.2), 7.5], # Oda 2
+	"Ada": [Vector2(7.8, 2.2), 7.5], # Elif'in odası
 	"Zeynep": [Vector2(10.8, 2.2), 7.5], # Oda 3
 	"Melis": [Vector2(13.3, 2.2), 7.5], # Oda 4
 	"Nermin Hanım": [Vector2(7.1, 15.3), 8.0], # karşı daire

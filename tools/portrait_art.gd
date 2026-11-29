@@ -132,6 +132,18 @@ func _shoulders() -> void:
 			for side: float in [-1.0, 1.0]:
 				_stroke([Vector2(240 + side * 30, 478), Vector2(240 + side * 36, 545)], cream, 6.0)
 				_oval(Vector2(240 + side * 36, 550), Vector2(7, 10), cream)
+		"uniform":
+			for side: float in [-1.0, 1.0]:
+				_shape([Vector2(240, 420), Vector2(240 + side * 52, 400), Vector2(240 + side * 70, 448),
+					Vector2(240 + side * 18, 462)], cream, 3.0, 3)
+				_stroke([Vector2(240 + side * 96, 452), Vector2(240 + side * 120, 610)], Color("4c5a8c"), 22.0)
+			_shape([Vector2(226, 430), Vector2(254, 430), Vector2(248, 456), Vector2(232, 456)], Color("b8303f"), 3.0, 3)
+			_shape([Vector2(232, 456), Vector2(248, 456), Vector2(266, 580), Vector2(240, 608), Vector2(214, 580)],
+				Color("b8303f"), 3.0, 3)
+			_stroke([Vector2(226, 520), Vector2(256, 500)], Color("f0c348"), 6.0)
+			_shape([Vector2(306, 500), Vector2(348, 500), Vector2(346, 534), Vector2(327, 548), Vector2(308, 534)],
+				Color("4c5a8c"), 3.0, 3)
+			_oval(Vector2(327, 521), Vector2(9, 9), Color("f0c348"))
 		"phone":
 			_shape(_mirror([Vector2(240, 432), Vector2(286, 408), Vector2(306, 424), Vector2(262, 452)]), cream)
 			_stroke([Vector2(206, 420), Vector2(240, 466), Vector2(274, 420)], Color("d9b44a"), 3.0)
@@ -272,6 +284,8 @@ func _extras() -> void:
 			_stroke([Vector2(240 + side * 66, 230), Vector2(240 + side * 40, 262)], Color(1, 1, 1, 0.45), 4.0)
 		_stroke([Vector2(226, 240), Vector2(240, 234), Vector2(254, 240)], frame, 4.0)
 	match look.outfit:
+		"uniform":
+			_shape([Vector2(300, 128), Vector2(344, 142), Vector2(338, 162), Vector2(294, 148)], Color("ff6f9f"), 3.0, 4)
 		"headphones":
 			for side: float in [-1.0, 1.0]:
 				_shape([Vector2(240 + side * 46, 398), Vector2(240 + side * 92, 386), Vector2(240 + side * 104, 438),

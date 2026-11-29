@@ -38,7 +38,8 @@ var _look: Dictionary
 var _colors := {}
 
 
-func draw(look: Dictionary, view: int, step: int) -> Image:
+## breath: göğüs ve baş 1 piksel iner. blink: gözler kapalı.
+func draw(look: Dictionary, view: int, step: int, breath := false, blink := false) -> Image:
 	_look = look
 	_make_palette()
 	_image = Image.create(W, H, false, Image.FORMAT_RGBA8)
@@ -66,6 +67,11 @@ func draw(look: Dictionary, view: int, step: int) -> Image:
 			_stamp(LONG_BACK, 9)
 		elif look.outfit == "shawl":
 			_shawl()
+	if style == "bob": # çene hizasında küt saç
+		_stamp([".OHH", ".OlH", ".OHH", ".OHh", "..OO"], 8)
+		if kind <= 1:
+			_put(12, 4, "N") # toka
+			_put(13, 4, "N")
 	if style == "pigtails":
 		_stamp(PIGTAIL, 7)
 		_stamp(["...", "...", "..O"], 5)
@@ -83,6 +89,10 @@ func draw(look: Dictionary, view: int, step: int) -> Image:
 			_put(2, y, "O")
 	# Duruşta da aynı bacaklar kullanılır, yürümeye geçişte sıçrama olmaz.
 	_walk(step)
+	if blink and kind <= 1:
+		_close_eyes()
+	if breath:
+		_breathe()
 	if view > 3:
 		_image.flip_x()
 	return _image
@@ -177,6 +187,18 @@ func _outfit() -> void:
 		"shawl":
 			_shawl()
 			_both(8, 13, "g")
+		"uniform":
+			_both(7, 12, "P")
+			for y in [13, 14, 15, 16]:
+				_put(8, y, "B")
+				_put(9, y, "D")
+			# Ekose etek
+			for x in [5, 8, 11]:
+				for y in range(19, 23):
+					if _image.get_pixel(x, y + TOP).a > 0.0:
+						_put(x, y, "k")
+			for x in range(5, 13):
+				_put(x, 21, "k")
 
 
 func _shawl() -> void:
@@ -241,6 +263,23 @@ func _turn_face() -> void:
 	for y in range(5, 10):
 		_put(12, y, "S")
 		_put(13, y, "s")
+
+
+func _close_eyes() -> void:
+	var eye_colors := [_colors.E.to_html(), _colors.e.to_html(), _colors.c.to_html(), _colors.W.to_html()]
+	for y in range(6, 9):
+		for x in range(3, 15):
+			var pixel := _image.get_pixel(x, y + TOP)
+			if pixel.a > 0.0 and pixel.to_html() in eye_colors:
+				_put(x, y, "D" if y == 8 else "S") # kapalı kapak çizgisi
+
+
+## Belden yukarısı 1 piksel çöker, bacaklar ve etek yerinde kalır.
+func _breathe() -> void:
+	var waist := 17 + TOP
+	var upper := _image.get_region(Rect2i(0, 0, W, waist))
+	_image.fill_rect(Rect2i(0, 0, W, waist), Color.TRANSPARENT)
+	_image.blend_rect(upper, Rect2i(0, 0, W, waist), Vector2i(0, 1))
 
 
 ## Yürüme karesi: bacaklar yeniden çizilir, kollar sallanır, gövde inip kalkar.

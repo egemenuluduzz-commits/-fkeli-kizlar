@@ -13,7 +13,12 @@ const CAST := {
 	"Melis": ["melis", Vector2(13.0, 2.6), 0.0],
 	"Nermin Hanım": ["nermin", Vector2(7.1, 15.6), 0.0], # karşı dairede oturur
 	"Kerem": ["kerem", Vector2(5.0, 7.4), 0.0],
+	"Ada": ["ada", Vector2(8.3, 2.65), -30.0], # Elif'in liseli yeğeni, onun odasında
 }
+# Boyu diğerlerinden kısa olanlar
+const HEIGHTS := {"Ada": 0.9}
+const BREATH_SECONDS := 3.2
+const BLINK_SECONDS := 4.1
 const Fonts := preload("res://scripts/fonts.gd")
 const Cutout := preload("res://scripts/cutout.gd")
 
@@ -21,6 +26,7 @@ const VIEWS := 6
 const NAME_COLORS := {
 	"Derya": Color("ffb3ad"), "Elif": Color("b3d1ff"), "Zeynep": Color("bdeec0"),
 	"Melis": Color("e8c2ff"), "Nermin Hanım": Color("ffe0a3"), "Kerem": Color("b0ecec"),
+	"Ada": Color("ffc4dc"),
 }
 # Resim 18x30 piksel; iri pikselli, iri başlı karakterler.
 const PIXEL_SIZE := 1.7 / 30.0
@@ -31,8 +37,9 @@ const FLOOR := 0.02
 # kamera dönse de gölge incelip kaybolmaz.
 const SUN_YAW := 55.0
 
-# ad: {root, body, shadow, facing (radyan), pictures}
+# ad: {root, body, shadow, facing (radyan), pictures, idle, phase}
 var _actors := {}
+var _time := 0.0
 
 
 static func picture(speaker: String, file: String) -> Texture2D:
@@ -61,13 +68,15 @@ func _ready() -> void:
 		var image: Image = pictures[0].get_image()
 		var feet := image.get_used_rect().end.y - image.get_height() / 2.0
 
-		var size := Vector2(image.get_size()) * PIXEL_SIZE
-		var body := Cutout.create(size, feet * PIXEL_SIZE, EVENING_TINT)
+		var pixel: float = PIXEL_SIZE * HEIGHTS.get(speaker, 1.0)
+		var size := Vector2(image.get_size()) * pixel
+		var body := Cutout.create(size, feet * pixel, EVENING_TINT)
 		Cutout.show_picture(body, pictures[0])
 		holder.add_child(body)
 
 		# Yalnızca gölge düşüren, görünmeyen dik karton.
 		var shadow := _cutout(pictures[0], feet)
+		shadow.pixel_size = pixel
 		shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		holder.add_child(shadow)
 
@@ -81,10 +90,18 @@ func _ready() -> void:
 		names.add_child(label)
 
 		# Resimdeki baş tepesi: isim oranın üstünde durur.
-		var top := (feet + image.get_height() / 2.0 - image.get_used_rect().position.y) * PIXEL_SIZE
+		var top := (feet + image.get_height() / 2.0 - image.get_used_rect().position.y) * pixel
+
+		# Duruş kareleri: [yön][nefes + 2 * kırpma]
+		var idle := []
+		for i in VIEWS:
+			idle.append([pictures[i], picture(speaker, "%d_b" % i), picture(speaker, "%d_k" % i),
+				picture(speaker, "%d_bk" % i)])
 
 		_actors[speaker] = {"root": holder, "body": body, "shadow": shadow, "label": label, "top": top,
-			"size": size, "feet": feet * PIXEL_SIZE,
+			"size": size, "feet": feet * pixel, "idle": idle,
+			# Herkes aynı anda nefes alıp göz kırpmasın.
+			"phase": _actors.size() * 0.83,
 			"facing": deg_to_rad(CAST[speaker][2]), "pictures": pictures}
 
 
@@ -146,16 +163,27 @@ func _add_ghost(actor: Dictionary) -> void:
 	actor.ghost = ghost
 
 
-func _process(_delta: float) -> void:
+## Duran karakterin o anki karesi: 0 düz, 1 nefes, 2 göz kapalı, 3 ikisi.
+func idle_state(speaker: String) -> int:
+	var phase: float = _actors[speaker].phase
+	var breath := int(fmod(_time + phase, BREATH_SECONDS) > BREATH_SECONDS * 0.55)
+	var blink := int(fmod(_time + phase * 1.7, BLINK_SECONDS) < 0.14)
+	return breath + blink * 2
+
+
+func _process(delta: float) -> void:
+	_time += delta
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return
 	# Kameranın konumu değil bakış yönü kullanılır: kaydırma ve yakınlaşma hiçbir şeyi değiştirmez.
 	var toward_camera := camera.global_basis.z
-	for actor: Dictionary in _actors.values():
+	for speaker: String in _actors:
+		var actor: Dictionary = _actors[speaker]
 		var view := view_index(toward_camera, actor.facing)
 		var step: int = actor.get("step", -1)
-		var image: Texture2D = actor.pictures[view] if step < 0 else actor.walk[view * WALK_FRAMES + step]
+		var image: Texture2D = actor.idle[view][idle_state(speaker)] if step < 0 \
+			else actor.walk[view * WALK_FRAMES + step]
 		Cutout.show_picture(actor.body, image)
 		actor.shadow.texture = image
 		if actor.has("ghost"):

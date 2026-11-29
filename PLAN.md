@@ -52,13 +52,14 @@ Eşya modelleri: [Kenney Furniture Kit](https://kenney.nl/assets/furniture-kit),
 
 Yazı tipleri: Great Vibes (isimler) ve Marcellus (konuşmalar), SIL OFL lisansı (`assets/fonts`).
 
-## Karakterler (6)
+## Karakterler (7)
 | İsim | Kim | Kira konusundaki derdi | Oda |
 |---|---|---|---|
 | Derya | Hukuk 3. sınıf, sözleşme onun üstüne | Her ay açığı o kapatıyor | Oda 1 (en büyük) |
 | Elif | Güzel sanatlar | Parası hep geç geliyor | Oda 2 |
 | Zeynep | Tıp, sürekli ders çalışıyor | Sessizlik istiyor, fazla ödediğini düşünüyor | Oda 3 |
 | Melis | İşletme, sosyal | En küçük oda onda ama herkes eşit ödüyor | Oda 4 (en küçük) |
+| Ada | Elif'in liseli yeğeni | Evde kalıyor ama kiraya katılmıyor (öneri) | Elif'in odası |
 | Nermin Hanım | Ev sahibi | Kiraya zam istiyor | Karşı daire |
 | Kerem | Melis'in arkadaşı | Evde çok kalıyor, faturaya katılmıyor | |
 
