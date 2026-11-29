@@ -122,7 +122,7 @@ func _wet_rooms() -> void:
 	_put("bookcaseClosedDoors", 4.48, 2.35, 1.6, LEFT)
 	_put("bookcaseClosedDoors", 4.48, 3.0, 1.6, LEFT)
 	# Banyo
-	_put("bathtub", 9.42, 6.0, 1.6, RIGHT)
+	_put("bathtub", 9.62, 6.0, 1.35, RIGHT)
 	_put("bathroomSink", 8.28, 6.25, 1.6, LEFT)
 	_put("bathroomMirror", 8.28, 6.28, 1.6, LEFT, 1.05)
 	_put("washer", 8.28, 7.25, 1.6, LEFT)

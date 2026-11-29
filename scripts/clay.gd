@@ -4,7 +4,7 @@ extends Node
 
 # düğüm yolu: [köşe yarıçapı, yumru yüksekliği, yüzey ayrıntı aralığı] (metre)
 const WORLD := {
-	"../House": [0.12, 0.055, 0.42],
+	"../House": [0.1, 0.035, 0.42],
 	"../Furniture": [0.1, 0.022, 0.2],
 	"../City": [0.6, 0.32, 1.6],
 }

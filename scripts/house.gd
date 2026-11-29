@@ -7,10 +7,28 @@ const Surfaces := preload("res://scripts/surfaces.gd")
 
 const TILED := ["Banyo", "Banyo 2", "WC", "Mutfak"]
 const STONE := ["Balkon", "Kiler", "Sahanlık"]
+const HALLS := ["Hol", "Antre"] # bej seramik
+# Türkiye'deki dairelerden: kızıl kahve parke, bej karo, kırık beyaz duvar, bal rengi
+# ahşap doğrama, beyaz çelik kapı ve antrasit kasa.
+const PARQUET := Color("8a4a2e")
+const HALL_TILE := Color("c7a083")
+const PAINT := Color("eee7d8")
+const TRIM := Color("f7f4ee")
+const HONEY := Color("a65f2a")
+const ANTHRACITE := Color("2f3136")
+const STEEL_WHITE := Color("ecebe6")
+const BRASS := Color("cda349")
+# Yatak odası kapı kanatları: [menteşe (x, z), açıldığı yön]
+const LEAVES := [
+	# Yer olan kapılar holde duvara yaslanır (camı görünür); Banyo 2 kapısı içeri açılır.
+	[Vector2(2.82, 4.57), Vector2(-1, 0)], [Vector2(5.75, 4.4), Vector2(0, -1)],
+	[Vector2(7.48, 4.57), Vector2(1, 0)], [Vector2(10.58, 4.57), Vector2(1, 0)],
+	[Vector2(13.48, 4.57), Vector2(1, 0)],
+]
+const DOOR_HEIGHT := 1.55
 ## Kapısı kapalı olduğu için yürünemeyen komşu daire.
 const NEIGHBOUR := "Komşu"
 const NEIGHBOUR_DOOR := Vector3(7.1, 0.0, 14.2)
-const PLANK := Color("b98a5e")
 
 # Sıcak ampul ışıkları: [x, z, güç]
 const LAMPS := [
@@ -113,6 +131,9 @@ func _ready() -> void:
 	for window in WINDOWS:
 		_add_window(window[0], window[1])
 	_add_doors()
+	_add_room_doors()
+	_add_balcony_door()
+	_add_radiator()
 	_add_stairs()
 	_add_elevator()
 	for lamp in LAMPS:
@@ -130,17 +151,31 @@ func open_neighbour_door(open: bool) -> void:
 	tween.tween_property(get_node("NeighbourDoor"), "rotation:y", -1.7 if open else 0.0, 0.5)
 
 
+## Fotoğraftaki renklerin pastel yüzünden kaybolmaması için işaretlenmiş malzeme.
+func _true(kind: String, color: Color) -> StandardMaterial3D:
+	var material := Surfaces.material(kind, color)
+	material.set_meta("true_color", true)
+	return material
+
+
 func _add_doors() -> void:
-	var wood := Surfaces.material("grain", Color("7a4a32"))
-	var gold := Surfaces.material("grain", Color("d4a94a"))
-	# Daire girişi: kasa ve sahanlığa açılmış kapı kanadı
+	var frame := _true("grain", ANTHRACITE)
+	var steel := _true("plaster", STEEL_WHITE)
+	var gold := _true("grain", BRASS)
+	var wood := _true("grain", Color("6b3a22"))
+	# Daire girişi: antrasit kasa ve içi beyaz çelik kapı, sahanlığa açık
 	for x: float in [6.52, 7.68]:
-		_add_box(Vector3(x, 0.68, 11.0), Vector3(0.13, 1.36, 0.22), wood)
-	_add_box(Vector3(7.74, 0.65, 11.55), Vector3(0.09, 1.28, 0.95), wood)
-	_add_box(Vector3(7.81, 0.66, 11.88), Vector3(0.07, 0.1, 0.1), gold)
+		_add_box(Vector3(x, 0.7, 11.0), Vector3(0.11, 1.4, 0.22), frame)
+	# Kanat sonuna kadar açık, sahanlıkta duvara yaslı: beyaz yüzü görünür.
+	_add_box(Vector3(8.22, 0.68, 11.14), Vector3(0.94, 1.34, 0.09), frame)
+	_add_box(Vector3(8.22, 0.68, 11.21), Vector3(0.82, 1.22, 0.07), steel)
+	for y: float in [1.1, 0.62, 0.32]: # kilitler
+		_add_box(Vector3(8.52, y, 11.27), Vector3(0.08, 0.08, 0.06), frame)
+	_add_box(Vector3(8.47, 0.82, 11.29), Vector3(0.18, 0.07, 0.07), gold) # kol
+	_add_box(Vector3(8.22, 1.04, 11.27), Vector3(0.06, 0.06, 0.05), gold) # dürbün
 
 	for x: float in [6.52, 7.68]:
-		_add_box(Vector3(x, 0.55, 14.2), Vector3(0.13, 1.1, 0.22), wood)
+		_add_box(Vector3(x, 0.55, 14.2), Vector3(0.13, 1.1, 0.22), frame)
 	# Komşu kapısı menteşesinden döner.
 	var hinge := Node3D.new()
 	hinge.name = "NeighbourDoor"
@@ -149,6 +184,47 @@ func _add_doors() -> void:
 	_add_box(Vector3(0.52, 0.5, 0), Vector3(1.02, 0.98, 0.09), wood, hinge)
 	_add_box(Vector3(0.88, 0.52, -0.08), Vector3(0.1, 0.1, 0.09), gold, hinge)
 	_add_box(Vector3(0.52, 0.8, -0.06), Vector3(0.36, 0.13, 0.05), gold, hinge) # isimlik
+
+
+## Bal rengi, buzlu camlı oda kapıları (açık durur).
+func _add_room_doors() -> void:
+	var wood := _true("grain", HONEY)
+	var glass := _true("plaster", Color("bcd3d6"))
+	var gold := _true("grain", BRASS)
+	for leaf: Array in LEAVES:
+		var hinge: Vector2 = leaf[0]
+		var direction: Vector2 = leaf[1]
+		var across := Vector2(absf(direction.y), absf(direction.x)) # kanadın kalınlık ekseni
+		var center := hinge + direction * 0.45
+		_add_box(Vector3(center.x, 0.74, center.y), _sized(direction, 0.8, 1.48, 0.06), wood)
+		_add_box(Vector3(center.x, 0.86, center.y), _sized(direction, 0.3, 0.95, 0.09), glass)
+		var handle := hinge + direction * 0.76
+		for side: float in [-0.07, 0.07]:
+			var at := handle + across * side
+			_add_box(Vector3(at.x, 0.72, at.y), Vector3(0.07, 0.07, 0.07), gold)
+
+
+func _sized(direction: Vector2, length: float, height: float, thickness: float) -> Vector3:
+	if absf(direction.x) > absf(direction.y):
+		return Vector3(length, height, thickness)
+	return Vector3(thickness, height, length)
+
+
+## Salon balkon kapısı: ahşap çerçeveli camlı kanat balkona açılır.
+func _add_balcony_door() -> void:
+	var wood := _true("grain", Color("7a3f22"))
+	var glass := _true("plaster", Color("a9cbdc"))
+	_add_box(Vector3(-0.38, 0.76, 7.9), Vector3(0.68, 1.52, 0.07), wood)
+	for y: float in [1.05, 0.45]:
+		_add_box(Vector3(-0.38, y, 7.9), Vector3(0.5, 0.5, 0.1), glass)
+
+
+## Pencere altındaki beyaz panel radyatör.
+func _add_radiator() -> void:
+	var white := _true("plaster", TRIM)
+	_add_box(Vector3(0.14, 0.4, 6.6), Vector3(0.08, 0.46, 1.15), white)
+	for i in 7:
+		_add_box(Vector3(0.2, 0.4, 6.12 + i * 0.16), Vector3(0.05, 0.4, 0.07), white)
 
 
 ## Aşağı inen merdiven: basamaklar sahanlıktan uzaklaştıkça alçalır.
@@ -194,19 +270,31 @@ func _add_window(from: Vector2, to: Vector2) -> void:
 	glass.emission = Color("6a4a90")
 	glass.emission_energy_multiplier = 0.5
 	_add_box(Vector3(center.x, 1.3, center.y), size, glass)
+	# Ahşap doğrama: alt ve üst kayıt, iki yan ve orta dikme
+	var wood := _true("grain", Color("7a3f22"))
+	var direction := from.direction_to(to)
+	var length := from.distance_to(to)
+	for y: float in [0.84, 1.76]:
+		_add_box(Vector3(center.x, y, center.y), _sized(direction, length + 0.1, 0.09, 0.34), wood)
+	for offset: float in [-0.5, 0.0, 0.5]:
+		var at := center + direction * length * offset
+		_add_box(Vector3(at.x, 1.3, at.y), _sized(direction, 0.08, 0.96, 0.34), wood)
 
 
 func _add_room(room_name: String, area: Rect2, color: Color) -> void:
 	var center := area.get_center()
-	var floor_material: Material
+	var floor_material: StandardMaterial3D
 	if room_name in TILED:
 		floor_material = Surfaces.material("tiles", color)
+		floor_material.set_meta("pattern", 2)
+	elif room_name in HALLS:
+		floor_material = _true("tiles", HALL_TILE)
+		floor_material.set_meta("pattern", 2)
 	elif room_name in STONE:
 		floor_material = Surfaces.material("stone", color)
 	else:
-		# Parke; yatak odalarında odanın rengi hafifçe karışır.
-		var mix := 0.3 if room_name.begins_with("Oda") else 0.0
-		floor_material = Surfaces.material("planks", PLANK.lerp(color, mix))
+		floor_material = _true("planks", PARQUET)
+		floor_material.set_meta("pattern", 1)
 	_add_box(Vector3(center.x, -0.05, center.y), Vector3(area.size.x, 0.1, area.size.y), floor_material)
 
 
@@ -216,6 +304,8 @@ func _add_wall(from: Vector2, to: Vector2, height: float, doors: Array) -> void:
 	for door: Vector2 in doors:
 		_add_wall_piece(from, to, start, door.x - door.y / 2.0, height)
 		start = door.x + door.y / 2.0
+		if height >= INNER_WALL_HEIGHT:
+			_add_casing(from, to, door)
 	_add_wall_piece(from, to, start, length, height)
 
 
@@ -230,11 +320,25 @@ func _add_wall_piece(from: Vector2, to: Vector2, start: float, end: float, heigh
 		size.x = length
 	else:
 		size.z = length
-	_add_box(Vector3(center.x, height / 2.0, center.y), size,
-		Surfaces.material("plaster", Color("e9ddca")))
-	# Duvarın üstündeki koyu şerit derinlik verir.
-	_add_box(Vector3(center.x, height + 0.02, center.y), Vector3(size.x + 0.02, 0.04, size.z + 0.02),
-		Surfaces.material("grain", Color("6e4c34")))
+	_add_box(Vector3(center.x, height / 2.0, center.y), size, _true("plaster", PAINT))
+	# Üstte beyaz kartonpiyer, altta süpürgelik
+	_add_box(Vector3(center.x, height + 0.03, center.y), Vector3(size.x + 0.09, 0.07, size.z + 0.09),
+		_true("plaster", TRIM))
+	if height >= 1.0:
+		_add_box(Vector3(center.x, 0.065, center.y), Vector3(size.x + 0.11, 0.13, size.z + 0.11),
+			_true("grain", Color("b98764")))
+
+
+## Geniş ahşap kapı kasası: iki pervaz ve üst başlık.
+func _add_casing(from: Vector2, to: Vector2, door: Vector2) -> void:
+	var wood := _true("grain", HONEY)
+	var direction := from.direction_to(to)
+	for side: float in [-1.0, 1.0]:
+		# Pervaz açıklığın dışında durur, geçişi daraltmaz.
+		var at := from + direction * (door.x + side * (door.y / 2.0 + 0.08))
+		_add_box(Vector3(at.x, DOOR_HEIGHT / 2.0 + 0.04, at.y), _sized(direction, 0.09, DOOR_HEIGHT + 0.08, 0.29), wood)
+	var middle := from + direction * door.x
+	_add_box(Vector3(middle.x, DOOR_HEIGHT + 0.08, middle.y), _sized(direction, door.y + 0.18, 0.11, 0.29), wood)
 
 
 func _add_box(at: Vector3, size: Vector3, material: Material, parent: Node3D = self) -> void:

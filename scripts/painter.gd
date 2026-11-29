@@ -61,7 +61,12 @@ func _clay(original: StandardMaterial3D, moving: bool) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = SURFACE
 	material.set_shader_parameter("grain", _grain)
-	material.set_shader_parameter("base", pastel(original.albedo_color))
+	var color := pastel(original.albedo_color)
+	if original.has_meta("true_color"):
+		# Fotoğraftaki ahşap, seramik ve boya tonları büyük ölçüde korunur.
+		color = original.albedo_color.lerp(color, 0.25)
+	material.set_shader_parameter("base", color)
+	material.set_shader_parameter("pattern", original.get_meta("pattern", 0))
 	material.set_shader_parameter("object_space", moving)
 	var facade := original.albedo_texture != null and original.emission_enabled
 	if facade:

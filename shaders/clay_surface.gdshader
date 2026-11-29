@@ -15,6 +15,9 @@ uniform vec3 map_scale = vec3(1.0);
 uniform vec3 map_offset = vec3(0.0);
 uniform float map_glow = 0.0;
 
+// Zemin deseni: 0 yok, 1 parke, 2 seramik karo
+uniform int pattern = 0;
+
 varying vec3 clay_position;
 varying vec3 clay_normal;
 
@@ -26,6 +29,30 @@ void vertex() {
 		clay_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		clay_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 	}
+}
+
+float chance(vec2 cell) {
+	return fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+// Derinliğe doğru uzanan, şaşırtmalı dizilmiş parkeler
+vec3 planks(vec3 color, vec2 p) {
+	float row = floor(p.x / 0.16);
+	float along = p.y + chance(vec2(row, 3.0)) * 1.2;
+	float piece = floor(along / 1.2);
+	float tone = chance(vec2(row, piece));
+	color *= 0.82 + tone * 0.34 + sin(p.x * 210.0 + sin(along * 7.0 + tone * 9.0) * 2.0) * 0.035;
+	float seam = min(fract(p.x / 0.16) * 0.16, fract(along / 1.2) * 1.2);
+	return color * mix(0.62, 1.0, smoothstep(0.004, 0.012, seam));
+}
+
+// Bej seramik: 40 cm karolar, açık derz, hafif benekli
+vec3 tiles(vec3 color, vec2 p, float speckle) {
+	vec2 cell = floor(p / 0.42);
+	vec2 inside = fract(p / 0.42) * 0.42;
+	color *= 0.9 + chance(cell) * 0.16 + (speckle - 0.5) * 0.3;
+	float grout = min(inside.x, inside.y);
+	return mix(vec3(0.82, 0.77, 0.7), color, smoothstep(0.008, 0.016, grout));
 }
 
 vec3 triplanar(sampler2D picture, vec3 p, vec3 weight) {
@@ -41,6 +68,11 @@ void fragment() {
 
 	// COLOR: zemine yakın köşe gölgesi
 	vec3 color = base.rgb * (0.93 + mottle.r * 0.14) * COLOR.rgb;
+	if (pattern == 1) {
+		color = planks(color, clay_position.xz);
+	} else if (pattern == 2) {
+		color = tiles(color, clay_position.xz, texture(grain, clay_position.xz * 2.3).r);
+	}
 	vec3 light_up = vec3(0.0);
 	if (use_map) {
 		vec3 p = clay_position * map_scale + map_offset + (mottle - 0.5) * 0.02;
@@ -54,10 +86,11 @@ void fragment() {
 			* upright * map_glow;
 	}
 
-	vec3 dent = (print - 0.5) * 0.34;
+	// Cilalı zeminler daha düz ve parlaktır.
+	vec3 dent = (print - 0.5) * (pattern == 0 ? 0.34 : 0.08);
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(dent, 0.0)).xyz);
 	ALBEDO = color;
-	ROUGHNESS = 0.62;
+	ROUGHNESS = pattern == 0 ? 0.62 : 0.3;
 	SPECULAR = 0.25;
 	EMISSION = glow * glow_energy + light_up;
 }

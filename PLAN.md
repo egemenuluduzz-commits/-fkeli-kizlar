@@ -30,6 +30,11 @@ Yeni eklenen her şey de köşeli değil bu tarzda olmalı. Şekiller `scripts/c
 değişince yeniden üretilir: `Godot.exe --headless --path . --script res://tools/bake_clay.gd`
 (üretme yöntemi değiştiyse önce `clay.gd` içindeki `VERSION` artırılır).
 
+## Türk dairesi ayrıntıları
+Kullanıcının verdiği gerçek daire fotoğraflarına göre: holde ve antrede bej seramik, salon ve odalarda kızıl kahve
+parke, kırık beyaz duvar, beyaz kartonpiyer, bal rengi geniş kapı kasaları ve camlı ahşap kapılar, antrasit kasalı
+beyaz çelik giriş kapısı, ahşap pencere ve balkon kapısı, panel radyatör. Yeni eklenenler de buna uymalı.
+
 ## Apartman
 Giriş kapısının önünde sahanlık: solda aşağı inen merdiven, sağda asansör, karşıda ev sahibi Nermin Hanım'ın dairesi.
 Yürüme modunda kapısına yaklaşınca "Kapıyı çal" çıkar; bölüm başına bir ara konuşma vardır
