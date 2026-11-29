@@ -11,6 +11,7 @@ const FRONT := 180.0
 const RIGHT := 270.0
 
 const Surfaces := preload("res://scripts/surfaces.gd")
+const TurkishDetails := preload("res://scripts/turkish_details.gd")
 
 # Bu modellerde ahşap olmayan açık yüzeyler kumaştır.
 const SOFT := ["bed", "lounge", "rug", "chair", "bear"]
@@ -33,6 +34,7 @@ func _ready() -> void:
 	_kitchen()
 	_other()
 	_landing_and_neighbour()
+	add_child(TurkishDetails.new()) # televizyonlar ve Türk evi ayrıntıları
 
 
 func _landing_and_neighbour() -> void:
@@ -49,7 +51,6 @@ func _neighbour_flat() -> void:
 	# Oturma odası
 	_put("rugRounded", 0.6, 15.6, 2.0, BACK, 0.0, rose)
 	_put("cabinetTelevision", 1.0, 14.35, 2.2)
-	_put("televisionModern", 1.2, 14.45, 2.0, BACK, 0.68)
 	_put("tableCoffee", 1.2, 16.2, 2.0)
 	_put("loungeSofa", 0.8, 17.4, 2.3, FRONT, 0.0, plum)
 	_put("loungeChair", 3.9, 16.0, 2.0, RIGHT, 0.0, plum)
@@ -137,9 +138,7 @@ func _bedrooms() -> void:
 
 
 func _living_room() -> void:
-	_put("rugRounded", 0.8, 7.0, 1.7, BACK, 0.0, Color("d8b48a"))
 	_put("cabinetTelevision", 1.2, 5.7, 2.2)
-	_put("televisionModern", 1.4, 5.8, 2.0, BACK, 0.68)
 	_put("speaker", 0.75, 5.7, 1.8)
 	_put("speaker", 3.05, 5.7, 1.8)
 	_put("tableCoffee", 1.4, 7.4, 2.0)

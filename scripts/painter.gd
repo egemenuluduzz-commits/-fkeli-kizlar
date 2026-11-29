@@ -38,7 +38,8 @@ func _repaint(node: Node) -> void:
 		for i in node.mesh.get_surface_count():
 			var original := node.get_active_material(i) as StandardMaterial3D
 			# Gölge/ışık lekeleri ve cam olduğu gibi kalır.
-			if original == null or original.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED \
+			if original == null or original.has_meta("keep") \
+					or original.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED \
 					or original.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA:
 				continue
 			node.set_surface_override_material(i, _clay(original, moving))

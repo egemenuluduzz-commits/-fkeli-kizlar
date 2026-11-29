@@ -38,6 +38,10 @@ Kullanıcının verdiği gerçek daire fotoğraflarına göre: holde ve antrede 
 parke, kırık beyaz duvar, beyaz kartonpiyer, bal rengi geniş kapı kasaları ve camlı ahşap kapılar, antrasit kasalı
 beyaz çelik giriş kapısı, ahşap pencere ve balkon kapısı, panel radyatör. Yeni eklenenler de buna uymalı.
 
+Ayrıntılar (`scripts/turkish_details.gd`): çaydanlık, cezve, ince belli bardaklar, bakır tepsi ve tavalar,
+kavanozlar, zeytinyağı tenekesi, kareli masa örtüsü, simit ve ekmek, damacana; kilimler ve yolluk, dantel,
+kolonya, nazar boncuğu, duvar saati, kırlentler, terlikler, kapı önü ayakkabıları, balkonda sardunya ve çamaşırlık.
+
 ## Apartman
 Giriş kapısının önünde sahanlık: solda aşağı inen merdiven, sağda asansör, karşıda ev sahibi Nermin Hanım'ın dairesi
 (bizimkinden büyük, yaklaşık 180 m²: oturma odası, salon, 2 yatak odası, mutfak, banyo).
