@@ -122,13 +122,13 @@ func _wet_rooms() -> void:
 	_put("bookcaseClosedDoors", 4.48, 2.35, 1.6, LEFT)
 	_put("bookcaseClosedDoors", 4.48, 3.0, 1.6, LEFT)
 	# Banyo
-	_put("bathtub", 9.62, 6.0, 1.35, RIGHT)
+	_put("bathtub", 9.98, 6.0, 1.6, RIGHT)
 	_put("bathroomSink", 8.28, 6.25, 1.6, LEFT)
 	_put("bathroomMirror", 8.28, 6.28, 1.6, LEFT, 1.05)
 	_put("washer", 8.28, 7.25, 1.6, LEFT)
 	_put("toilet", 8.95, 7.2, 1.5, FRONT)
 	# WC
-	_put("toilet", 9.55, 8.5, 1.6, RIGHT)
+	_put("toilet", 10.15, 8.5, 1.6, RIGHT)
 	_put("bathroomSink", 9.0, 8.08, 1.6)
 
 
@@ -146,9 +146,9 @@ func _kitchen() -> void:
 	_put("kitchenFridge", 13.84, 10.0, 2.0, RIGHT)
 	_put("trashcan", 12.9, 10.4, 1.4)
 	# Mutfak masası
-	_put("tableCross", 11.4, 7.95, 1.7)
-	_put("chair", 11.9, 7.45, 1.8)
-	_put("chair", 11.9, 8.75, 1.8, FRONT)
+	_put("tableCross", 11.75, 7.95, 1.6)
+	_put("chair", 12.2, 7.45, 1.8)
+	_put("chair", 12.2, 8.75, 1.8, FRONT)
 
 
 func _other() -> void:

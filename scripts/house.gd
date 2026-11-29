@@ -54,10 +54,10 @@ const ROOMS := [
 	["Hol", 0.0, 4.4, 14.5, 1.2, Color("a17c58")],
 	["Salon", 0.0, 5.6, 6.0, 5.4, Color("b58a5e")],
 	["Antre", 6.0, 5.6, 2.2, 5.4, Color("a17c58")],
-	["Banyo", 8.2, 5.6, 2.2, 2.4, Color("a9d3d6")],
-	["WC", 8.2, 8.0, 2.2, 1.5, Color("bfe0e2")],
-	["Kiler", 8.2, 9.5, 2.2, 1.5, Color("b9a58f")],
-	["Mutfak", 10.4, 5.6, 4.1, 5.4, Color("d9c89a")],
+	["Banyo", 8.2, 5.6, 2.8, 2.4, Color("a9d3d6")],
+	["WC", 8.2, 8.0, 2.8, 1.5, Color("bfe0e2")],
+	["Kiler", 8.2, 9.5, 2.8, 1.5, Color("b9a58f")],
+	["Mutfak", 11.0, 5.6, 3.5, 5.4, Color("d9c89a")],
 	["Balkon", -1.5, 6.4, 1.5, 4.4, Color("8d8d8d")],
 	["Balkon", 14.5, 7.6, 1.5, 3.4, Color("8d8d8d")], # mutfak balkonu
 	# Apartman sahanlığı (solda merdiven boşluğu) ve karşı daire
@@ -96,12 +96,12 @@ var _walls := [
 	[Vector2(12.2, 0), Vector2(12.2, 4.4), INNER_WALL_HEIGHT, []],
 	# Holün önü: salon, (antre açık), banyo, mutfak
 	[Vector2(0, 5.6), Vector2(6.0, 5.6), INNER_WALL_HEIGHT, [Vector2(4.6, 1.6)]],
-	[Vector2(8.2, 5.6), Vector2(14.5, 5.6), INNER_WALL_HEIGHT, [Vector2(1.1, 0.8), Vector2(3.3, 1.1)]],
+	[Vector2(8.2, 5.6), Vector2(14.5, 5.6), INNER_WALL_HEIGHT, [Vector2(1.4, 0.95), Vector2(3.75, 1.1)]],
 	[Vector2(6.0, 5.6), Vector2(6.0, 11), INNER_WALL_HEIGHT, []],
-	[Vector2(8.2, 5.6), Vector2(8.2, 11), INNER_WALL_HEIGHT, [Vector2(3.15, 0.8)]], # WC kapısı
-	[Vector2(8.2, 8.0), Vector2(10.4, 8.0), INNER_WALL_HEIGHT, []],
-	[Vector2(8.2, 9.5), Vector2(10.4, 9.5), INNER_WALL_HEIGHT, []],
-	[Vector2(10.4, 5.6), Vector2(10.4, 11), INNER_WALL_HEIGHT, [Vector2(4.65, 0.8)]], # kiler kapısı
+	[Vector2(8.2, 5.6), Vector2(8.2, 11), INNER_WALL_HEIGHT, [Vector2(3.15, 0.95)]], # WC kapısı
+	[Vector2(8.2, 8.0), Vector2(11.0, 8.0), INNER_WALL_HEIGHT, []],
+	[Vector2(8.2, 9.5), Vector2(11.0, 9.5), INNER_WALL_HEIGHT, []],
+	[Vector2(11.0, 5.6), Vector2(11.0, 11), INNER_WALL_HEIGHT, [Vector2(4.65, 0.95)]], # kiler kapısı
 	# Balkon korkulukları
 	[Vector2(-1.5, 6.4), Vector2(0, 6.4), RAILING_HEIGHT, []],
 	[Vector2(-1.5, 6.4), Vector2(-1.5, 10.8), RAILING_HEIGHT, []],
