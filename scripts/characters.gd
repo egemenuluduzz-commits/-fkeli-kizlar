@@ -88,7 +88,8 @@ func _ready() -> void:
 			"facing": deg_to_rad(CAST[speaker][2]), "pictures": pictures}
 
 
-const WALK_FPS := 8.0
+const WALK_FPS := 11.0
+const WALK_FRAMES := 8
 
 
 func position_of(speaker: String) -> Vector3:
@@ -105,14 +106,15 @@ func walk(speaker: String, to: Vector3, heading: float, seconds: float) -> void:
 	var actor: Dictionary = _actors[speaker]
 	actor.root.position = to
 	actor.facing = heading
-	actor.step = int(seconds * WALK_FPS) % 4
+	# İlk adım hemen atılsın diye geçiş karesinden başlar.
+	actor.step = (int(seconds * WALK_FPS) + 2) % WALK_FRAMES
 	if not actor.has("ghost"):
 		_add_ghost(actor)
 	actor.ghost.visible = true
 	if not actor.has("walk"):
 		var frames := []
 		for view in VIEWS:
-			for step in 4:
+			for step in WALK_FRAMES:
 				frames.append(picture(speaker, "walk_%d_%d" % [view, step]))
 		actor.walk = frames
 
@@ -153,7 +155,7 @@ func _process(_delta: float) -> void:
 	for actor: Dictionary in _actors.values():
 		var view := view_index(toward_camera, actor.facing)
 		var step: int = actor.get("step", -1)
-		var image: Texture2D = actor.pictures[view] if step < 0 else actor.walk[view * 4 + step]
+		var image: Texture2D = actor.pictures[view] if step < 0 else actor.walk[view * WALK_FRAMES + step]
 		Cutout.show_picture(actor.body, image)
 		actor.shadow.texture = image
 		if actor.has("ghost"):

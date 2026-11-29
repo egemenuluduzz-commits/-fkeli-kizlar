@@ -2,7 +2,7 @@ extends RefCounted
 ## Küçük (18x30) piksel karakterler: kızıl-bordo dış çizgi, sıcak tonlu katmanlı saç,
 ## iri iki tonlu gözler, ağızsız küçük yüz. Kullanıcının verdiği örnek tarza göre özgün çizim.
 ## view: 0 karşıdan, 1 çapraz ön, 2 çapraz arka, 3 arkadan, 4 ve 5 aynaları.
-## step: -1 duruyor, 0..3 yürüme karesi.
+## step: -1 duruyor, 0..7 yürüme karesi (temas, çökme, geçiş, yükselme; iki adım).
 ##
 ## Şablonlar yarım (9 sütun) yazılır ve aynalanır.
 
@@ -81,8 +81,8 @@ func draw(look: Dictionary, view: int, step: int) -> Image:
 		for y in range(6, 10):
 			_put(3, y, "S" if y < 9 else "s")
 			_put(2, y, "O")
-	if step == 0 or step == 2:
-		_lift_leg(step == 0)
+	if step >= 0:
+		_walk(step, kind)
 	if view > 3:
 		_image.flip_x()
 	return _image
@@ -243,11 +243,78 @@ func _turn_face() -> void:
 		_put(13, y, "s")
 
 
-func _lift_leg(left: bool) -> void:
-	var x := 0 if left else W / 2
-	var top := 23 + TOP
-	var leg := _image.get_region(Rect2i(x, top, W / 2, H - top))
-	for y in range(top, H):
-		for i in W / 2:
-			_image.set_pixel(x + i, y, Color.TRANSPARENT)
-	_image.blit_rect(leg, Rect2i(0, 1, W / 2, leg.get_height() - 1), Vector2i(x, top))
+## Yürüme karesi: bacaklar yeniden çizilir, kollar sallanır, gövde inip kalkar.
+func _walk(step: int, kind: int) -> void:
+	var hip := 23 + TOP # bacakların başladığı satır
+	var bob: int = [0, 1, 0, -1, 0, 1, 0, -1][step]
+	var upright := kind == 0 or kind == 3 # karşıdan / arkadan
+
+	_swing_arms(step)
+	var upper := _image.get_region(Rect2i(0, 0, W, hip))
+	_image.fill(Color.TRANSPARENT)
+
+	# İki bacak: [x, yatay kayma, havaya kalkma]. Havadaki bacak öne geçen bacaktır.
+	var lift_a: int = [0, 0, 0, 0, 0, 1, 2, 1][step]
+	var lift_b: int = [0, 1, 2, 1, 0, 0, 0, 0][step]
+	var shift := 0
+	var columns := [5, 11]
+	if not upright:
+		# Öne doğru: çapraz önde sola, çapraz arkada da sola bakar.
+		shift = [-3, -2, 0, 2, 3, 2, 0, -2][step]
+		columns = [8, 8] # aynı merkez: iki adım da eşit açılır
+	var legs := [[columns[0], shift, lift_a, -1], [columns[1], -shift, lift_b, 1]]
+	# Geride kalan bacak önce çizilir ve koyulaşır.
+	if not upright and legs[0][1] > legs[1][1]:
+		_leg(legs[0], hip + bob, true)
+		_leg(legs[1], hip + bob, false)
+	elif not upright:
+		_leg(legs[1], hip + bob, true)
+		_leg(legs[0], hip + bob, false)
+	else:
+		_leg(legs[0], hip + bob, lift_a > 0)
+		_leg(legs[1], hip + bob, lift_b > 0)
+
+	_image.blend_rect(upper, Rect2i(0, 0, W, hip), Vector2i(0, bob))
+
+
+## leg: [x, kayma, kalkma, dış taraf]. Ayaklar yerdeyken en alt satıra basar.
+func _leg(leg: Array, top: int, behind: bool) -> void:
+	var x: int = leg[0]
+	var shift: int = leg[1]
+	var outward: int = leg[3]
+	var sole: int = H - 1 - leg[2]
+	var skin: String = "s" if behind else "S"
+	var fill: String = skin if _look.skirt else ("k" if behind else "K")
+	for y in range(top, sole - 1):
+		# Bacak kalçadan ayağa doğru açılır.
+		var at := x + roundi(shift * float(y - top + 1) / maxi(sole - 1 - top, 1))
+		_dot(at - 1, y, "D")
+		_dot(at, y, fill)
+		_dot(at + 1, y, fill)
+		_dot(at + 2, y, "D")
+	var foot := x + shift - (1 if outward < 0 else 0)
+	var shoe := ["F", "f", "V", "F"] if outward < 0 else ["F", "V", "f", "F"]
+	for i in 4:
+		_dot(foot - 1 + i, sole - 1, "F" if behind else shoe[i])
+		_dot(foot - 1 + i, sole, "F")
+
+
+func _dot(x: int, y: int, key: String) -> void:
+	if x >= 0 and x < W and y >= 0 and y < H:
+		_image.set_pixel(x, y, _colors[key])
+
+
+## Kollar bacakların tersine sallanır.
+func _swing_arms(step: int) -> void:
+	var swing: int = [1, 1, 0, -1, -1, -1, 0, 1][step]
+	if swing == 0:
+		return
+	var top := 15 + TOP
+	for side: Array in [[1, swing], [W - 5, -swing]]:
+		var area := Rect2i(side[0], top, 4, 4)
+		var arm := _image.get_region(area)
+		_image.fill_rect(area, Color.TRANSPARENT)
+		# Biri yukarı (öne), öteki aşağı (geriye); omuzdan kopmaz.
+		_image.blend_rect(arm, Rect2i(0, 0, 4, 4), area.position + Vector2i(0, side[1]))
+		if side[1] > 0: # aşağı inen kolun üstünde boşluk kalmasın
+			_image.blit_rect(arm, Rect2i(0, 0, 4, 1), area.position)

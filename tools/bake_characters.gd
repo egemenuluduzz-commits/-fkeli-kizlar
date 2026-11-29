@@ -42,7 +42,7 @@ func _initialize() -> void:
 		for view in 6:
 			painter.draw(look, view, -1).save_png("%s/%d.png" % [folder, view])
 			if id in WALKERS:
-				for step in 4:
+				for step in 8:
 					painter.draw(look, view, step).save_png("%s/walk_%d_%d.png" % [folder, view, step])
 		await _portrait(look, folder + "/portrait.png")
 		print("hazir: ", id)
