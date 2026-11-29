@@ -1,0 +1,183 @@
+extends Node3D
+## Karakterler odada ayakları yere basan 2D "karton figür" gibi durur; kamera kayınca
+## yerlerinden oynamazlar. 6 yönden çizilmişlerdir: hangi resmin görüneceğini kameranın
+## bakış yönü ile karakterin baktığı yön arasındaki açı belirler. Karakter önden
+## bakılan alandaysa (±30°) önü görünür.
+## Resimler assets/characters/<ad>/0.png ... 5.png (0 = karşıdan, 3 = arkadan).
+
+# ad: [klasör, yer (x, z), karakterin baktığı yön (derece, 0 = evin önü)]
+const CAST := {
+	"Derya": ["derya", Vector2(2.9, 2.5), 0.0],
+	"Elif": ["elif", Vector2(7.4, 2.6), 0.0],
+	"Zeynep": ["zeynep", Vector2(10.65, 2.5), 0.0],
+	"Melis": ["melis", Vector2(13.0, 2.6), 0.0],
+	"Nermin Hanım": ["nermin", Vector2(7.1, 9.2), 0.0],
+	"Kerem": ["kerem", Vector2(5.0, 7.4), 0.0],
+}
+const Fonts := preload("res://scripts/fonts.gd")
+const Cutout := preload("res://scripts/cutout.gd")
+
+const VIEWS := 6
+const NAME_COLORS := {
+	"Derya": Color("ffb3ad"), "Elif": Color("b3d1ff"), "Zeynep": Color("bdeec0"),
+	"Melis": Color("e8c2ff"), "Nermin Hanım": Color("ffe0a3"), "Kerem": Color("b0ecec"),
+}
+# Resim 80x120 piksel ve 2 metrelik alanı kaplar.
+const PIXEL_SIZE := 2.0 / 120.0
+# Akşam ışığına uysun diye resimlere hafif sıcak ton.
+const EVENING_TINT := Color(0.97, 0.9, 0.86)
+const FLOOR := 0.02
+# Gölge kartonu güneşe dönüktür (main.tscn içindeki Sun'ın yatay yönü), böylece
+# kamera dönse de gölge incelip kaybolmaz.
+const SUN_YAW := 55.0
+
+# ad: {root, body, shadow, facing (radyan), pictures}
+var _actors := {}
+
+
+static func picture(speaker: String, file: String) -> Texture2D:
+	return load("res://assets/characters/%s/%s.png" % [CAST[speaker][0], file])
+
+
+func _ready() -> void:
+	# İsimler 2D katmanda durur: hep net okunur ve diyalog kutusunun altında kalır.
+	var names := CanvasLayer.new()
+	names.layer = 0
+	add_child(names)
+	var font := Fonts.fancy()
+
+	for speaker: String in CAST:
+		var at: Vector2 = CAST[speaker][1]
+		var pictures := []
+		for i in VIEWS:
+			pictures.append(picture(speaker, str(i)))
+
+		var holder := Node3D.new()
+		holder.name = CAST[speaker][0]
+		holder.position = Vector3(at.x, FLOOR, at.y)
+		add_child(holder)
+
+		# Ayak tabanının resimdeki yeri: dönme noktası tam orası olur.
+		var image: Image = pictures[0].get_image()
+		var feet := image.get_used_rect().end.y - image.get_height() / 2.0
+
+		var size := Vector2(image.get_size()) * PIXEL_SIZE
+		var body := Cutout.create(size, feet * PIXEL_SIZE, EVENING_TINT)
+		Cutout.show_picture(body, pictures[0])
+		holder.add_child(body)
+
+		# Yalnızca gölge düşüren, görünmeyen dik karton.
+		var shadow := _cutout(pictures[0], feet)
+		shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		holder.add_child(shadow)
+
+		var label := Label.new()
+		label.text = speaker
+		label.add_theme_font_override("font", font)
+		label.add_theme_font_size_override("font_size", 24)
+		label.add_theme_color_override("font_color", NAME_COLORS[speaker])
+		label.add_theme_color_override("font_outline_color", Color("2a1420"))
+		label.add_theme_constant_override("outline_size", 6)
+		names.add_child(label)
+
+		# Resimdeki baş tepesi: isim oranın üstünde durur.
+		var top := (feet + image.get_height() / 2.0 - image.get_used_rect().position.y) * PIXEL_SIZE
+
+		_actors[speaker] = {"root": holder, "body": body, "shadow": shadow, "label": label, "top": top,
+			"size": size, "feet": feet * PIXEL_SIZE,
+			"facing": deg_to_rad(CAST[speaker][2]), "pictures": pictures}
+
+
+const WALK_FPS := 8.0
+
+
+func position_of(speaker: String) -> Vector3:
+	return _actors[speaker].root.position
+
+
+func node_of(speaker: String) -> Node3D:
+	return _actors[speaker].root
+
+
+## Yürüyen karakter: yerini, yönünü ve adım resmini günceller. Yalnızca yürüme
+## resimleri olan karakterler için (assets/characters/<ad>/walk_<yön>_<kare>.png).
+func walk(speaker: String, to: Vector3, heading: float, seconds: float) -> void:
+	var actor: Dictionary = _actors[speaker]
+	actor.root.position = to
+	actor.facing = heading
+	actor.step = int(seconds * WALK_FPS) % 4
+	if not actor.has("ghost"):
+		_add_ghost(actor)
+	actor.ghost.visible = true
+	if not actor.has("walk"):
+		var frames := []
+		for view in VIEWS:
+			for step in 4:
+				frames.append(picture(speaker, "walk_%d_%d" % [view, step]))
+		actor.walk = frames
+
+
+## Durur; at verilirse karakter oraya, ilk yönüne döner.
+func stop(speaker: String, back_home := false) -> void:
+	var actor: Dictionary = _actors[speaker]
+	actor.step = -1
+	if back_home:
+		var at: Vector2 = CAST[speaker][1]
+		actor.root.position = Vector3(at.x, FLOOR, at.y)
+		actor.facing = deg_to_rad(CAST[speaker][2])
+		if actor.has("ghost"):
+			actor.ghost.visible = false
+
+
+## Duvarın arkasında kalınca kaybolmasın diye üstten çizilen soluk kopya.
+func _add_ghost(actor: Dictionary) -> void:
+	var ghost := Cutout.create(actor.size, actor.feet, Color.WHITE, true)
+	actor.root.add_child(ghost)
+	actor.ghost = ghost
+
+
+func _process(_delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	# Kameranın konumu değil bakış yönü kullanılır: kaydırma ve yakınlaşma hiçbir şeyi değiştirmez.
+	var toward_camera := camera.global_basis.z
+	for actor: Dictionary in _actors.values():
+		var view := view_index(toward_camera, actor.facing)
+		var step: int = actor.get("step", -1)
+		var image: Texture2D = actor.pictures[view] if step < 0 else actor.walk[view * 4 + step]
+		Cutout.show_picture(actor.body, image)
+		actor.shadow.texture = image
+		if actor.has("ghost"):
+			Cutout.show_picture(actor.ghost, image)
+		actor.shadow.rotation.y = deg_to_rad(SUN_YAW)
+		actor.picture = image
+
+		var head: Vector3 = actor.root.global_position + camera.global_basis.y * actor.top
+		var label: Label = actor.label
+		label.visible = not camera.is_position_behind(head)
+		label.position = camera.unproject_position(head) - Vector2(label.size.x / 2.0, label.size.y)
+
+
+## Karakteri döndürür (derece, 0 = evin önü). Hikâye sırasında kullanılır.
+func turn_to(speaker: String, degrees: float) -> void:
+	_actors[speaker].facing = deg_to_rad(degrees)
+
+
+## Kameraya doğru olan yöne göre 0..5 arası resim numarası.
+func view_index(toward_camera: Vector3, facing: float) -> int:
+	var angle := atan2(toward_camera.x, toward_camera.z) - facing
+	return posmod(roundi(angle / (TAU / VIEWS)), VIEWS)
+
+
+func _cutout(texture: Texture2D, feet: float) -> Sprite3D:
+	var sprite := Sprite3D.new()
+	sprite.texture = texture
+	sprite.pixel_size = PIXEL_SIZE
+	sprite.offset = Vector2(0, feet)
+	sprite.modulate = EVENING_TINT
+	# Pikseller bulanıklaşmasın.
+	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	# Saydam kenarlar kesilir: duvar arkasında doğru görünür, gölge figür şeklinde olur.
+	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	return sprite

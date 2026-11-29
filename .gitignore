@@ -1,0 +1,9 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Build output and Apple keys (never commit keys)
+/build/
+*.p8
+*.p12
+*.mobileprovision

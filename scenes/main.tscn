@@ -1,0 +1,85 @@
+[gd_scene format=3 uid="uid://dwkk4ckobmjf3"]
+
+[ext_resource type="Script" uid="uid://cknn8lyau4rcu" path="res://scripts/house.gd" id="1_house"]
+[ext_resource type="Script" uid="uid://dtiarq6juu7h2" path="res://scripts/clock_hud.gd" id="2_clock"]
+[ext_resource type="Script" uid="uid://x2mya0c0rco8" path="res://scripts/dialogue_box.gd" id="3_dialogue"]
+[ext_resource type="Script" uid="uid://cvcaukqvca8ph" path="res://scripts/furniture.gd" id="4_furniture"]
+[ext_resource type="Script" uid="uid://7n8mghjvaa3q" path="res://scripts/camera_director.gd" id="5_camera"]
+[ext_resource type="Script" uid="uid://bv3nyjxk4ur1s" path="res://scripts/characters.gd" id="6_characters"]
+[ext_resource type="Script" uid="uid://bp2qvum25vju0" path="res://scripts/walker.gd" id="7_walker"]
+[ext_resource type="Script" uid="uid://dc6kclbux7oy3" path="res://scripts/city.gd" id="8_city"]
+[ext_resource type="Script" uid="uid://b4xauic4vn7rs" path="res://scripts/painter.gd" id="9_painter"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
+sky_top_color = Color(0.13, 0.14, 0.33, 1)
+sky_horizon_color = Color(0.93, 0.52, 0.38, 1)
+sky_curve = 0.09
+ground_bottom_color = Color(0.1, 0.09, 0.14, 1)
+ground_horizon_color = Color(0.6, 0.38, 0.38, 1)
+
+[sub_resource type="Sky" id="Sky_dusk"]
+sky_material = SubResource("Sky_material")
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 1
+background_color = Color(0.065, 0.06, 0.13, 1)
+sky = SubResource("Sky_dusk")
+ambient_light_source = 2
+ambient_light_color = Color(0.66, 0.68, 0.95, 1)
+ambient_light_energy = 0.36
+tonemap_mode = 2
+tonemap_exposure = 0.95
+glow_enabled = true
+glow_intensity = 0.7
+glow_bloom = 0.03
+glow_hdr_threshold = 1.05
+fog_enabled = true
+fog_light_color = Color(0.29, 0.27, 0.44, 1)
+fog_density = 0.0
+fog_sky_affect = 0.1
+fog_height = -1.5
+fog_height_density = 0.07
+
+[node name="Main" type="Node3D" unique_id=36310038]
+
+[node name="House" type="Node3D" parent="." unique_id=2049223660]
+script = ExtResource("1_house")
+
+[node name="City" type="Node3D" parent="." unique_id=436907765]
+script = ExtResource("8_city")
+
+[node name="Furniture" type="Node3D" parent="." unique_id=2105007746]
+script = ExtResource("4_furniture")
+
+[node name="Characters" type="Node3D" parent="." unique_id=1371681639]
+script = ExtResource("6_characters")
+
+[node name="Camera" type="Camera3D" parent="." unique_id=856548226]
+transform = Transform3D(1, 0, 0, 0, 0.5736, 0.8192, 0, -0.8192, 0.5736, 7.25, 16.6, 16)
+current = true
+fov = 40.0
+script = ExtResource("5_camera")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=56421380]
+transform = Transform3D(0.574, -0.548, 0.609, 0, 0.743, 0.669, -0.819, -0.384, 0.426, 0, 8, 0)
+light_color = Color(1, 0.7, 0.47, 1)
+light_energy = 0.7
+shadow_enabled = true
+shadow_blur = 1.5
+directional_shadow_max_distance = 70.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1847847183]
+environment = SubResource("Environment_main")
+
+[node name="DialogueBox" type="CanvasLayer" parent="." unique_id=1193703851]
+script = ExtResource("3_dialogue")
+
+[node name="ClockHud" type="CanvasLayer" parent="." unique_id=1591880862]
+layer = 2
+script = ExtResource("2_clock")
+
+[node name="Walker" type="Node" parent="." unique_id=2033395771]
+script = ExtResource("7_walker")
+
+[node name="Painter" type="Node" parent="." unique_id=1675662151]
+script = ExtResource("9_painter")

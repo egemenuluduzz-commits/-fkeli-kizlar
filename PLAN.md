@@ -1,0 +1,81 @@
+# 4 Öfkeli Kız: Oyun Planı
+
+Tek kişilik, 2.5D görsel roman. Üniversiteli 4 kız aynı evde yaşıyor ve kira yüzünden anlaşamıyor.
+Hikâye tek bir akşamda, 5 saatte geçiyor. Her saat bir bölüm ve 10 dakika sürüyor (toplam 50 dakika).
+
+> İsimler, kişilikler ve olaylar **öneridir**. İstediğini değiştir.
+
+## Görünüm (2.5D)
+- Ev 3D, kamera üstten ve önden bakar (bebek evi gibi).
+- Karakterler 3D dünyanın içinde duran özgün piksel resimlerdir; 6 yönden çizilmiştir ve kameraya göre değişir.
+  Resimler `assets/characters` klasöründe, `tools/bake_characters.gd` ile üretilir.
+- Konuşmalar ekranın altındaki diyalog kutusunda, saat ekranın üstünde.
+
+## Dış dünya
+Daire 2. katta, Ankara'dan esinlenen bir apartman mahallesinde. Kameranın eğimi hiç değişmez;
+balkona yürüyünce kamera yalnızca biraz dışarı kayar ve arabaların geçtiği sokak görünür.
+
+## Kendi arayüz resimlerin
+`assets/ui` klasörüne `dialogue_box.png`, `clock.png`, `button.png` koyulursa oyun bunları kullanır.
+Köşelerden 24 piksellik pay gerilmez.
+
+## Yürüme
+"Yürü" düğmesi Derya'yı WASD / ok tuşları ya da ekran joystick'i ile gezdirir (şimdilik yalnızca Derya'nın yürüme resimleri var).
+
+## Boya görünümü
+Ev ve şehir, pastel renkli özgün bir yağlı boya görünümüyle çizilir; piksel karakterler net kalır.
+Ayarlar `scripts/painter.gd` ve `shaders/` içinde. Eski görünüm için `main.tscn` içindeki Painter düğümü silinir.
+
+## Ev
+4+1 daire: 4 yatak odası, salon, mutfak, 2 banyo (biri giyinme dolaplı, ikisinin de girişi holden), WC, kiler, antre, hol ve 2 balkon.
+Odaların hepsi farklı büyüklükte (kira kavgasının sebeplerinden biri): Oda 1 yaklaşık 19 m², Oda 2 14 m², Oda 3 12 m², Oda 4 10 m².
+
+Eşya modelleri: [Kenney Furniture Kit](https://kenney.nl/assets/furniture-kit), CC0 lisansı (`assets/furniture/License.txt`).
+
+Yazı tipleri: Great Vibes (isimler) ve Marcellus (konuşmalar), SIL OFL lisansı (`assets/fonts`).
+
+## Karakterler (6)
+| İsim | Kim | Kira konusundaki derdi | Oda |
+|---|---|---|---|
+| Derya | Hukuk 3. sınıf, sözleşme onun üstüne | Her ay açığı o kapatıyor | Oda 1 (en büyük) |
+| Elif | Güzel sanatlar | Parası hep geç geliyor | Oda 2 |
+| Zeynep | Tıp, sürekli ders çalışıyor | Sessizlik istiyor, fazla ödediğini düşünüyor | Oda 3 |
+| Melis | İşletme, sosyal | En küçük oda onda ama herkes eşit ödüyor | Oda 4 (en küçük) |
+| Nermin Hanım | Ev sahibi | Kiraya zam istiyor | |
+| Kerem | Melis'in arkadaşı | Evde çok kalıyor, faturaya katılmıyor | |
+
+## Bölümler
+| Bölüm | Saat | Başlık | Olay | Oyuncunun kararı |
+|---|---|---|---|---|
+| 1 | 18:00 | Zam Mesajı | Nermin Hanım zam mesajı atar | Diğerlerine hemen mi söylenecek? |
+| 2 | 19:00 | Hesap Kitap | Odalar ve paylar tartışılır | Eşit mi, oda büyüklüğüne göre mi? |
+| 3 | 20:00 | Saklananlar | Elif'in geçen ayı ödeyemediği ortaya çıkar | Elif'i savun ya da hesap sor |
+| 4 | 21:00 | Kapı Çalıyor | Nermin Hanım ve Kerem gelir | Pazarlık, rest ya da taviz |
+| 5 | 22:00 | Son Söz | Ev dağılacak mı? | Son karar |
+
+**Sonlar (öneri):** Birlikte kalırlar / Biri ayrılır / Ev dağılır.
+
+Oyuncu olayları Derya'nın gözünden yaşar. Seçimler her kızla ilişki puanını değiştirir, son bu puanlara göre belirlenir.
+
+## Süre
+- Saat gerçek zamanlı akar: 10 gerçek dakika = 1 oyun saati.
+- 50 dakika için yaklaşık 7.000 ila 9.000 kelimelik metin ve odalar arasında dolaşma gerekir.
+- **Karar verilecek:** Hızlı okuyan oyuncu bölümü erken bitirirse beklesin mi, "sonraki saate geç" düğmesi mi çıksın? Öneri: düğme.
+
+## Yapım sırası
+1. [x] Evin duvarları ve zeminleri, üstte saat, 5 bölüm geçişi
+2. [ ] Diyalog kutusu, seçimler, ilişki puanı
+3. [ ] Geçici karakter görselleri ve odalar arası geçiş
+4. [ ] 1. bölümün tam metni (oynanabilir deneme)
+5. [ ] 2–5. bölümler ve sonlar
+6. [ ] Kayıt sistemi, ana menü, ayarlar (50 dakikalık oyunda kayıt şart)
+7. [ ] Gerçek çizimler, eşyalar, ses ve müzik
+8. [ ] Telefonda test ve mağaza hazırlığı
+
+## App Store için gerekenler
+- **Mac ve Xcode:** iOS sürümü Windows'ta çıkarılamaz.
+- **Apple Developer Program:** yıllık 99 USD.
+- Uygulama kimliği (Bundle ID), simge, ekran görüntüleri, gizlilik politikası, yaş derecelendirmesi.
+- Dikey ekran (1080×1920 tasarım, iPhone 14 ve sonrası); ayrıntılar `IOS.md` dosyasında.
+- Çizim ve müziklerin kullanım hakkı sende olmalı.
+- Google Play de istenirse: Windows'tan çıkarılabilir, tek seferlik 25 USD.
