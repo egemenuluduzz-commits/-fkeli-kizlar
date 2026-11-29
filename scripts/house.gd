@@ -6,13 +6,17 @@ extends Node3D
 const Surfaces := preload("res://scripts/surfaces.gd")
 
 const TILED := ["Banyo", "Banyo 2", "WC", "Mutfak"]
-const STONE := ["Balkon", "Kiler"]
+const STONE := ["Balkon", "Kiler", "Sahanlık"]
+## Kapısı kapalı olduğu için yürünemeyen komşu daire.
+const NEIGHBOUR := "Komşu"
+const NEIGHBOUR_DOOR := Vector3(7.1, 0.0, 14.2)
 const PLANK := Color("b98a5e")
 
 # Sıcak ampul ışıkları: [x, z, güç]
 const LAMPS := [
 	[2.2, 2.2, 0.7], [7.8, 2.2, 0.5], [10.8, 2.2, 0.5], [13.3, 2.2, 0.5],
 	[3.0, 8.4, 0.9], [12.4, 8.4, 0.6], [7.1, 8.0, 0.4],
+	[7.4, 12.8, 0.4], [6.0, 15.6, 0.6],
 ]
 
 const WALL_HEIGHT := 2.2
@@ -38,6 +42,10 @@ const ROOMS := [
 	["Mutfak", 10.4, 5.6, 4.1, 5.4, Color("d9c89a")],
 	["Balkon", -1.5, 6.4, 1.5, 4.4, Color("8d8d8d")],
 	["Balkon", 14.5, 7.6, 1.5, 3.4, Color("8d8d8d")], # mutfak balkonu
+	# Apartman sahanlığı (solda merdiven boşluğu) ve karşı daire
+	["Sahanlık", 5.2, 11.0, 6.2, 3.2, Color("a9a29a")],
+	["Sahanlık", 3.0, 13.6, 2.2, 0.6, Color("a9a29a")],
+	["Komşu", 3.0, 14.2, 8.4, 2.8, Color("b58a5e")],
 ]
 
 # [başlangıç, bitiş] noktaları dış duvardaki pencerelerdir.
@@ -83,6 +91,15 @@ var _walls := [
 	[Vector2(14.5, 7.6), Vector2(16, 7.6), RAILING_HEIGHT, []],
 	[Vector2(16, 7.6), Vector2(16, 11), RAILING_HEIGHT, []],
 	[Vector2(14.5, 11), Vector2(16, 11), RAILING_HEIGHT, []],
+	# Sahanlık duvarları ve merdiven korkuluğu
+	[Vector2(3.0, 11), Vector2(3.0, 14.2), RAILING_HEIGHT, []],
+	[Vector2(11.4, 11), Vector2(11.4, 14.2), RAILING_HEIGHT, []],
+	[Vector2(5.2, 11.15), Vector2(5.2, 13.55), RAILING_HEIGHT, []],
+	# Karşı daire
+	[Vector2(3.0, 14.2), Vector2(11.4, 14.2), 0.55, [Vector2(4.1, 1.1)]], # alçak: sahanlık görünsün
+	[Vector2(3.0, 14.2), Vector2(3.0, 17), LOW_WALL_HEIGHT, []],
+	[Vector2(11.4, 14.2), Vector2(11.4, 17), LOW_WALL_HEIGHT, []],
+	[Vector2(3.0, 17), Vector2(11.4, 17), LOW_WALL_HEIGHT, []],
 ]
 
 
@@ -95,6 +112,9 @@ func _ready() -> void:
 		_add_wall(wall[0], wall[1], wall[2], wall[3])
 	for window in WINDOWS:
 		_add_window(window[0], window[1])
+	_add_doors()
+	_add_stairs()
+	_add_elevator()
 	for lamp in LAMPS:
 		var light := OmniLight3D.new()
 		light.position = Vector3(lamp[0], 1.9, lamp[1])
@@ -102,6 +122,59 @@ func _ready() -> void:
 		light.light_energy = lamp[2] * 1.5
 		light.omni_range = 4.2
 		add_child(light)
+
+
+## Komşu kapısını açar ya da kapatır.
+func open_neighbour_door(open: bool) -> void:
+	var tween := create_tween()
+	tween.tween_property(get_node("NeighbourDoor"), "rotation:y", -1.7 if open else 0.0, 0.5)
+
+
+func _add_doors() -> void:
+	var wood := Surfaces.material("grain", Color("7a4a32"))
+	var gold := Surfaces.material("grain", Color("d4a94a"))
+	# Daire girişi: kasa ve sahanlığa açılmış kapı kanadı
+	for x: float in [6.52, 7.68]:
+		_add_box(Vector3(x, 0.68, 11.0), Vector3(0.13, 1.36, 0.22), wood)
+	_add_box(Vector3(7.74, 0.65, 11.55), Vector3(0.09, 1.28, 0.95), wood)
+	_add_box(Vector3(7.81, 0.66, 11.88), Vector3(0.07, 0.1, 0.1), gold)
+
+	for x: float in [6.52, 7.68]:
+		_add_box(Vector3(x, 0.55, 14.2), Vector3(0.13, 1.1, 0.22), wood)
+	# Komşu kapısı menteşesinden döner.
+	var hinge := Node3D.new()
+	hinge.name = "NeighbourDoor"
+	hinge.position = Vector3(6.58, 0, 14.2)
+	add_child(hinge)
+	_add_box(Vector3(0.52, 0.5, 0), Vector3(1.02, 0.98, 0.09), wood, hinge)
+	_add_box(Vector3(0.88, 0.52, -0.08), Vector3(0.1, 0.1, 0.09), gold, hinge)
+	_add_box(Vector3(0.52, 0.8, -0.06), Vector3(0.36, 0.13, 0.05), gold, hinge) # isimlik
+
+
+## Aşağı inen merdiven: basamaklar sahanlıktan uzaklaştıkça alçalır.
+func _add_stairs() -> void:
+	var stone := Surfaces.material("stone", Color("b6aea4"))
+	for i in 8:
+		var top := -0.19 * (i + 1)
+		var height := top + 1.9
+		_add_box(Vector3(4.1, top - height / 2.0, 13.45 - i * 0.31), Vector3(2.05, height, 0.31), stone)
+
+
+func _add_elevator() -> void:
+	var shell := Surfaces.material("plaster", Color("d8cfc2"))
+	var steel := Surfaces.material("grain", Color("9aa6b4"))
+	var dark := Surfaces.material("grain", Color("4c5566"))
+	_add_box(Vector3(10.05, 0.9, 11.72), Vector3(1.7, 1.8, 1.15), shell)
+	_add_box(Vector3(10.05, 0.76, 12.3), Vector3(1.32, 1.52, 0.07), dark)
+	for side: float in [-1.0, 1.0]:
+		_add_box(Vector3(10.05 + side * 0.31, 0.73, 12.35), Vector3(0.58, 1.42, 0.07), steel)
+	_add_box(Vector3(9.12, 0.85, 12.3), Vector3(0.14, 0.26, 0.08), dark) # çağırma düğmesi
+	var light := StandardMaterial3D.new()
+	light.albedo_color = Color("ffb04a")
+	light.emission_enabled = true
+	light.emission = Color("ffb04a")
+	_add_box(Vector3(9.12, 0.9, 12.36), Vector3(0.07, 0.07, 0.05), light)
+	_add_box(Vector3(10.05, 1.66, 12.32), Vector3(0.36, 0.13, 0.07), light) # kat göstergesi
 
 
 func _add_window(from: Vector2, to: Vector2) -> void:
@@ -164,11 +237,11 @@ func _add_wall_piece(from: Vector2, to: Vector2, start: float, end: float, heigh
 		Surfaces.material("grain", Color("6e4c34")))
 
 
-func _add_box(at: Vector3, size: Vector3, material: Material) -> void:
+func _add_box(at: Vector3, size: Vector3, material: Material, parent: Node3D = self) -> void:
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	mesh.material = material
 	var instance := MeshInstance3D.new()
 	instance.mesh = mesh
 	instance.position = at
-	add_child(instance)
+	parent.add_child(instance)

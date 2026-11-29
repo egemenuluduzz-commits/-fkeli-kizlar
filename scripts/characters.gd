@@ -11,7 +11,7 @@ const CAST := {
 	"Elif": ["elif", Vector2(7.4, 2.6), 0.0],
 	"Zeynep": ["zeynep", Vector2(10.65, 2.5), 0.0],
 	"Melis": ["melis", Vector2(13.0, 2.6), 0.0],
-	"Nermin Hanım": ["nermin", Vector2(7.1, 9.2), 0.0],
+	"Nermin Hanım": ["nermin", Vector2(7.1, 15.6), 0.0], # karşı dairede oturur
 	"Kerem": ["kerem", Vector2(5.0, 7.4), 0.0],
 }
 const Fonts := preload("res://scripts/fonts.gd")
@@ -115,6 +115,14 @@ func walk(speaker: String, to: Vector3, heading: float, seconds: float) -> void:
 			for step in 4:
 				frames.append(picture(speaker, "walk_%d_%d" % [view, step]))
 		actor.walk = frames
+
+
+## Karakteri bir yere koyar (heading: radyan, baktığı yön).
+func place(speaker: String, at: Vector3, heading: float) -> void:
+	var actor: Dictionary = _actors[speaker]
+	actor.root.position = at
+	actor.facing = heading
+	actor.step = -1
 
 
 ## Durur; at verilirse karakter oraya, ilk yönüne döner.

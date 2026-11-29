@@ -46,6 +46,16 @@ func toggle() -> void:
 		_dialogue.refocus()
 
 
+## Komşuyla konuşurken yürüme durur ve yürüme düğmeleri saklanır.
+func set_busy(busy: bool) -> void:
+	set_process(not busy)
+	_time = 0.0
+	_cast.stop(PLAYER)
+	_joystick.visible = not busy
+	_hint.visible = not busy
+	_button.visible = not busy
+
+
 func _process(delta: float) -> void:
 	if not walking:
 		return
@@ -99,6 +109,8 @@ func is_free(at: Vector2) -> bool:
 func _collect_obstacles() -> void:
 	var house := get_node("../House")
 	for room in house.ROOMS:
+		if room[0] == house.NEIGHBOUR:
+			continue
 		_floors.append(Rect2(room[1], room[2], room[3], room[4]).grow(0.01))
 	_add_meshes(house)
 	_add_meshes(get_node("../Furniture"))

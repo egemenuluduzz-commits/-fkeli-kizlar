@@ -12,6 +12,8 @@
 
 [ext_resource type="Script" path="res://scripts/clay.gd" id="10_clay"]
 
+[ext_resource type="Script" path="res://scripts/neighbour.gd" id="11_neighbour"]
+
 [sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
 sky_top_color = Color(0.13, 0.14, 0.33, 1)
 sky_horizon_color = Color(0.93, 0.52, 0.38, 1)
@@ -82,6 +84,9 @@ script = ExtResource("2_clock")
 
 [node name="Walker" type="Node" parent="." unique_id=2033395771]
 script = ExtResource("7_walker")
+
+[node name="Neighbour" type="Node" parent="."]
+script = ExtResource("11_neighbour")
 
 [node name="Clay" type="Node" parent="."]
 script = ExtResource("10_clay")

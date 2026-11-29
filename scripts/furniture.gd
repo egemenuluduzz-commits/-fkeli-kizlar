@@ -32,6 +32,21 @@ func _ready() -> void:
 	_wet_rooms()
 	_kitchen()
 	_other()
+	_landing_and_neighbour()
+
+
+func _landing_and_neighbour() -> void:
+	_put("rugDoormat", 6.65, 11.12, 1.9, BACK, 0.0, Color("8a6a4a"))
+	_put("rugDoormat", 6.65, 13.55, 1.9, BACK, 0.0, Color("8a4a52"))
+	_put("pottedPlant", 8.35, 13.6, 1.4)
+	# Nermin Hanım'ın salonu
+	_put("rugRounded", 4.0, 15.0, 1.5, BACK, 0.0, Color("a86a7a"))
+	_put("loungeSofa", 3.3, 15.9, 2.0, FRONT, 0.0, Color("8a5a7a"))
+	_put("tableCoffee", 3.9, 15.0, 1.6)
+	_put("lampRoundFloor", 5.5, 16.3, 1.8)
+	_put("bookcaseClosedWide", 9.4, 14.35, 1.7)
+	_put("loungeChair", 9.6, 15.7, 1.8, RIGHT, 0.0, Color("8a5a7a"))
+	_put("pottedPlant", 10.8, 16.4, 1.6)
 
 
 func _bedrooms() -> void:

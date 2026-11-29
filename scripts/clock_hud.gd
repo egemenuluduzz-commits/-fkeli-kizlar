@@ -43,6 +43,11 @@ func _process(delta: float) -> void:
 		story_finished.emit()
 
 
+## Şu anki bölüm (0'dan başlar).
+func chapter() -> int:
+	return maxi(_chapter, 0)
+
+
 func total_seconds() -> float:
 	return SECONDS_PER_CHAPTER * CHAPTERS.size()
 

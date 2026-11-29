@@ -56,8 +56,16 @@ func _own_building() -> void:
 	var trim := _material(color.darkened(0.3))
 	for level in 2:
 		_box(Vector3(7.25, GROUND + (level + 1) * FLOOR_HEIGHT - 0.14, 5.5), Vector3(14.8, 0.14, 11.3), trim)
-	_box(Vector3(6.1, GROUND + 1.15, 11.1), Vector3(1.5, 2.3, 0.08), _material(Color("4a2e24")))
-	_box(Vector3(6.1, GROUND + 2.5, 11.5), Vector3(2.2, 0.12, 0.9), trim)
+	# Sahanlık ve karşı dairenin altı; merdiven boşluğu çukur kalır.
+	for part: Array in [[Rect2(5.2, 11.0, 6.2, 6.1), -0.12], [Rect2(3.0, 13.6, 2.2, 3.5), -0.12],
+			[Rect2(3.0, 11.0, 2.2, 2.6), -1.95]]:
+		var area: Rect2 = part[0]
+		var height: float = part[1] - GROUND
+		_box(Vector3(area.get_center().x, GROUND + height / 2.0, area.get_center().y),
+			Vector3(area.size.x, height, area.size.y), _facade(color))
+	# Apartman giriş kapısı ve saçağı
+	_box(Vector3(6.1, GROUND + 1.15, 17.15), Vector3(1.5, 2.3, 0.08), _material(Color("4a2e24")))
+	_box(Vector3(6.1, GROUND + 2.5, 17.55), Vector3(2.2, 0.12, 0.9), trim)
 	# Alt kat balkonları
 	for balcony: Rect2 in [Rect2(-1.5, 6.4, 1.5, 4.4), Rect2(14.5, 7.6, 1.5, 3.4)]:
 		var center := balcony.get_center()
@@ -206,7 +214,7 @@ func _garden(area: Rect2) -> void:
 	for i in 26:
 		var at := Vector2(_random.randf_range(area.position.x + 1, area.end.x - 1),
 			_random.randf_range(area.position.y + 1, area.end.y - 1))
-		if not Rect2(-2.5, -1.5, 19.5, 14.5).has_point(at):
+		if not Rect2(-2.5, -1.5, 19.5, 20.5).has_point(at):
 			_tree(Vector3(at.x, GROUND, at.y), _random.randf_range(0.7, 1.1))
 
 

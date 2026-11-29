@@ -19,10 +19,10 @@ const SPOTS := {
 	"Elif": [Vector2(7.8, 2.2), 7.5], # Oda 2
 	"Zeynep": [Vector2(10.8, 2.2), 7.5], # Oda 3
 	"Melis": [Vector2(13.3, 2.2), 7.5], # Oda 4
-	"Nermin Hanım": [Vector2(7.1, 8.8), 8.0], # Antre
+	"Nermin Hanım": [Vector2(7.1, 15.3), 8.0], # karşı daire
 	"Kerem": [Vector2(3.8, 7.8), 9.0], # Salon
 }
-const HOUSE_CENTER := Vector3(7.25, 0.5, 5.4)
+const HOUSE_CENTER := Vector3(7.25, 0.5, 7.8) # sahanlık ve karşı daire de görünür
 const MOVE_SECONDS := 0.9
 const STEP := TAU / 6.0
 
@@ -44,6 +44,8 @@ var _yaw_goal := 0.0
 var _move: Tween
 
 var _followed: Node3D
+## Yürürken konuşma açılınca karakter ekranda yukarıda dursun (metre).
+var lift := 0.0
 var _slide := 0.0 # -1 sol balkon, 0 ev içi, +1 sağ balkon
 
 
@@ -74,7 +76,8 @@ func _ready() -> void:
 
 func focus_on(speaker: String) -> void:
 	_speaker = speaker if SPOTS.has(speaker) else ""
-	_go()
+	if _followed == null:
+		_go()
 
 
 func show_overview() -> void:
@@ -110,7 +113,8 @@ func _process(delta: float) -> void:
 
 	var weight := 1.0 - exp(-6.0 * delta)
 	var outward := signf(_slide) * smoothstep(0.0, 1.0, absf(_slide)) * BALCONY_SLIDE
-	_target = _target.lerp(at + Vector3(outward, 0.5, 0), weight)
+	var raised := Basis(Vector3.UP, _yaw) * Vector3(0, 0, lift)
+	_target = _target.lerp(at + Vector3(outward, 0.5, 0) + raised, weight)
 	_distance = lerpf(_distance, FOLLOW_DISTANCE, weight)
 	_yaw = lerpf(_yaw, _yaw_goal, weight)
 	_apply()

@@ -30,6 +30,11 @@ Yeni eklenen her şey de köşeli değil bu tarzda olmalı. Şekiller `scripts/c
 değişince yeniden üretilir: `Godot.exe --headless --path . --script res://tools/bake_clay.gd`
 (üretme yöntemi değiştiyse önce `clay.gd` içindeki `VERSION` artırılır).
 
+## Apartman
+Giriş kapısının önünde sahanlık: solda aşağı inen merdiven, sağda asansör, karşıda ev sahibi Nermin Hanım'ın dairesi.
+Yürüme modunda kapısına yaklaşınca "Kapıyı çal" çıkar; bölüm başına bir ara konuşma vardır
+(replikler `scripts/neighbour.gd` içinde ve şimdilik örnek).
+
 ## Ev
 4+1 daire: 4 yatak odası, salon, mutfak, 2 banyo (biri giyinme dolaplı, ikisinin de girişi holden), WC, kiler, antre, hol ve 2 balkon.
 Odaların hepsi farklı büyüklükte (kira kavgasının sebeplerinden biri): Oda 1 yaklaşık 19 m², Oda 2 14 m², Oda 3 12 m², Oda 4 10 m².
@@ -45,7 +50,7 @@ Yazı tipleri: Great Vibes (isimler) ve Marcellus (konuşmalar), SIL OFL lisans�
 | Elif | Güzel sanatlar | Parası hep geç geliyor | Oda 2 |
 | Zeynep | Tıp, sürekli ders çalışıyor | Sessizlik istiyor, fazla ödediğini düşünüyor | Oda 3 |
 | Melis | İşletme, sosyal | En küçük oda onda ama herkes eşit ödüyor | Oda 4 (en küçük) |
-| Nermin Hanım | Ev sahibi | Kiraya zam istiyor | |
+| Nermin Hanım | Ev sahibi | Kiraya zam istiyor | Karşı daire |
 | Kerem | Melis'in arkadaşı | Evde çok kalıyor, faturaya katılmıyor | |
 
 ## Bölümler

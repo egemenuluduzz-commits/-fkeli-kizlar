@@ -34,7 +34,10 @@ const DEMO_CHOICES := ["Birinci seçenek", "İkinci seçenek", "Üçüncü seçe
 
 const LETTERS_PER_SECOND := 45.0
 
+var _script: Array = DEMO
 var _line := 0
+var _done := Callable() # ara konuşma bitince çağrılır
+var _saved := {}
 var _typing: Tween
 
 var _left: TextureRect
@@ -56,7 +59,33 @@ func refocus() -> void:
 	if _choices.visible:
 		choices_shown.emit()
 	else:
-		speaker_changed.emit(DEMO[_line][0])
+		_show_line(_line)
+
+
+## Ana konuşmayı bekletip kısa bir ara konuşma oynatır. lines: DEMO ile aynı biçimde.
+func play(lines: Array, done: Callable) -> void:
+	_saved = {"line": _line, "choices": _choices.visible}
+	_script = lines
+	_done = done
+	_choices.visible = false
+	_left.visible = false
+	_right.visible = false
+	visible = true
+	process_mode = Node.PROCESS_MODE_INHERIT
+	_show_line(0)
+
+
+func _finish() -> void:
+	var done := _done
+	_done = Callable()
+	_script = DEMO
+	_line = _saved.line
+	_choices.visible = _saved.choices
+	_left.visible = false
+	_right.visible = false
+	visible = false
+	process_mode = Node.PROCESS_MODE_DISABLED
+	done.call()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -78,16 +107,18 @@ func _advance() -> void:
 		_typing.kill()
 		_text.visible_ratio = 1.0
 		_hint.visible = true
-	elif _line + 1 < DEMO.size():
+	elif _line + 1 < _script.size():
 		_show_line(_line + 1)
+	elif _done.is_valid():
+		_finish()
 	else:
 		_show_choices(DEMO_CHOICES)
 
 
 func _show_line(index: int) -> void:
 	_line = index
-	var speaker: String = DEMO[index][0]
-	var on_left: bool = DEMO[index][1]
+	var speaker: String = _script[index][0]
+	var on_left: bool = _script[index][1]
 	var color: Color = CHARACTERS[speaker]
 	speaker_changed.emit(speaker)
 
@@ -101,7 +132,7 @@ func _show_line(index: int) -> void:
 	_name_label.text = speaker
 	_name_panel.add_theme_stylebox_override("panel", GreekStyle.plate(color.darkened(0.55)))
 
-	_text.text = DEMO[index][2]
+	_text.text = _script[index][2]
 	_text.visible_ratio = 0.0
 	_hint.visible = false
 	if _typing:
