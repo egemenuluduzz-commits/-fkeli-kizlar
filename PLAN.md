@@ -55,9 +55,10 @@ Yürüme modunda kapısına yaklaşınca "Kapıyı çal" çıkar; bölüm başı
 (replikler `scripts/neighbour.gd` içinde ve şimdilik örnek).
 
 ## Ev
-4 yatak odası, girişte misafir odası, salon, mutfak, 2 banyo, WC, kiler, çamaşırlık, antre, sofa (hol) ve 2 balkon.
+4 yatak odası, girişte misafir odası, salon, mutfak, 2 banyo, antreye açık çamaşır nişi, antre, sofa (hol) ve 2 balkon.
 Odaların hepsi farklı büyüklük ve şekilde (kira kavgasının sebeplerinden biri): Oda 1 L biçiminde yaklaşık 15 m²,
-Oda 2 13 m² ve cumbalı, Oda 3 10 m², Oda 4 9 m².
+Oda 2 14 m² ve cumbalı, Oda 3 ve Oda 4 yaklaşık 11 m².
+İlk Balkan planı yürümek için fazla dardı; oda küçültürken ya da eşya eklerken geçiş payı bırak.
 
 Eşya modelleri: [Kenney Furniture Kit](https://kenney.nl/assets/furniture-kit), CC0 lisansı (`assets/furniture/License.txt`).
 

@@ -67,12 +67,12 @@ func _kitchen() -> void:
 		_box(pan + Vector3(0, 0.2, 0), Vector3(0.03, 0.13, 0.025), _material(DARK))
 
 	# Masa: kareli örtü, ince belli bardaklar, simit ve ekmek
-	_cloth(Vector3(12.43, 0.568, 8.31), Vector2(1.42, 0.8), _gingham(), 8.0)
-	for spot: Vector2 in [Vector2(12.0, 8.1), Vector2(12.25, 8.52), Vector2(12.75, 8.08)]:
+	_cloth(Vector3(12.68, 0.568, 8.31), Vector2(1.42, 0.8), _gingham(), 8.0)
+	for spot: Vector2 in [Vector2(12.25, 8.1), Vector2(12.5, 8.52), Vector2(13.0, 8.08)]:
 		_tea_glass(Vector3(spot.x, 0.575, spot.y))
-	_torus(Vector3(12.7, 0.6, 8.48), 0.055, 0.11, _material(Color("b9732f")))
-	_cylinder(Vector3(12.42, 0.585, 8.18), 0.15, 0.15, 0.015, _material(COPPER))
-	_soft(Vector3(12.42, 0.64, 8.18), Vector3(0.24, 0.09, 0.12), _material(Color("d99a4e")), 0.045)
+	_torus(Vector3(12.95, 0.6, 8.48), 0.055, 0.11, _material(Color("b9732f")))
+	_cylinder(Vector3(12.67, 0.585, 8.18), 0.15, 0.15, 0.015, _material(COPPER))
+	_soft(Vector3(12.67, 0.64, 8.18), Vector3(0.24, 0.09, 0.12), _material(Color("d99a4e")), 0.045)
 
 	# Damacana ve sebili
 	_soft(Vector3(12.3, 0.36, 10.65), Vector3(0.36, 0.72, 0.34), _material(CREAM), 0.05)
@@ -150,7 +150,7 @@ func _neighbour() -> void:
 ## Eski Balkan evi: cumbada ve misafir odasında sedir, salonda borulu soba.
 func _balkan() -> void:
 	_sedir(Vector3(7.1, 0, -0.45), 1.9, true)
-	_sedir(Vector3(10.66, 0, 9.7), 2.3, false)
+	_sedir(Vector3(10.66, 0, 9.7), 1.9, false)
 	_cloth(Vector3(9.7, 0.012, 9.5), Vector2(1.5, 1.3), _kilim(Color("8a2f3a"), Color("27406e")), 1.0)
 	_cloth(Vector3(7.0, 0.012, 1.7), Vector2(1.9, 1.4), _kilim(Color("27406e"), Color("8a2f3a")), 1.0)
 	# Soba: döküm gövde, ayaklar, kor ağzı, üstünde güğüm ve duvara giden boru
@@ -187,7 +187,7 @@ func _sedir(at: Vector3, length: float, wide: bool) -> void:
 func _student_life() -> void:
 	_laptop(Vector3(2.85, 0.66, 0.42), Color("d9d9de"))
 	_laptop(Vector3(10.95, 0.62, 0.4), Color("8a8f9c"))
-	_laptop(Vector3(5.85, 0.57, 3.0), Color("e6b8c4"))
+	_laptop(Vector3(5.85, 0.57, 3.4), Color("e6b8c4"))
 	_laptop(Vector3(12.2, 0.55, 0.38), Color("c9b8e0"))
 	_laptop(Vector3(9.1, 0.55, 10.55), Color("7c8aa6"))
 	# Ada'nın yer yatağı
@@ -197,7 +197,7 @@ func _student_life() -> void:
 	for poster: Array in [[0.62, 0.06, Color("e2564f")], [3.0, 0.06, Color("3f7fc4")], [11.15, 0.06, Color("e0a030")],
 			[11.98, 0.06, Color("7a4fa8")], [5.62, 0.06, Color("3f8f6a")]]:
 		_poster(Vector3(poster[0], 1.32, poster[1]), poster[2])
-	for pile: Array in [[0.25, 3.15, 5], [9.25, 3.65, 7], [0.35, 10.5, 4], [10.75, 8.65, 3], [14.25, 2.75, 3]]:
+	for pile: Array in [[0.25, 3.15, 5], [9.25, 3.95, 7], [0.35, 10.5, 4], [10.75, 8.65, 3], [14.25, 3.55, 3]]:
 		for i in int(pile[2]):
 			var book := Color.from_hsv(fmod(i * 0.23 + pile[0], 1.0), 0.55, 0.75)
 			var piece := _soft(Vector3(pile[0], 0.03 + i * 0.055, pile[1]), Vector3(0.26, 0.05, 0.2), _material(book), 0.012)

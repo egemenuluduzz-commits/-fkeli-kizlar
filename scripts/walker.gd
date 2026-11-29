@@ -8,7 +8,7 @@ const SafeArea := preload("res://scripts/safe_area.gd")
 
 const PLAYER := "Derya"
 const SPEED := 2.2 # metre/saniye
-const RADIUS := 0.26 # omuzlar yan duvara girmesin
+const RADIUS := 0.23 # omuzlar yan duvara girmesin
 
 var walking := false
 

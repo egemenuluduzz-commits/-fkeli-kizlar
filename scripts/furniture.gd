@@ -102,8 +102,8 @@ func _bedrooms() -> void:
 
 	# Oda 2: Elif ve yeğeni Ada; şövale
 	_put("bedSingle", 5.28, 0.12, 1.6, LEFT, 0.0, ELIF)
-	_put("desk", 5.3, 2.7, 1.5, FRONT)
-	_put("chairDesk", 5.6, 2.05, 1.5, BACK, 0.0, ELIF)
+	_put("desk", 5.3, 3.1, 1.5, FRONT)
+	_put("chairDesk", 5.6, 2.45, 1.5, BACK, 0.0, ELIF)
 	_box(8.75, 1.0, 0.08, 0.75, 0.85, Color("f4f4f2"), 0.4) # tuval
 	_box(8.76, 1.33, 0.06, 0.08, 0.4, Color("5e3d29"))
 
@@ -120,12 +120,12 @@ func _bedrooms() -> void:
 	_put("bear", 13.75, 1.2, 1.0, BACK, 0.58)
 	_put("desk", 11.7, 0.1, 1.4)
 	_put("chairDesk", 11.75, 0.62, 1.1, FRONT, 0.0, MELIS)
-	_put("bookcaseClosedDoors", 14.1, 2.05, 1.25, RIGHT)
+	_put("bookcaseClosedDoors", 14.1, 2.75, 1.25, RIGHT)
 
 
 func _living_room() -> void:
 	_put("cabinetTelevision", 1.2, 5.7, 2.2)
-	_put("tableCoffee", 1.4, 7.4, 2.0)
+	_put("tableCoffee", 1.55, 7.4, 1.6)
 	_put("loungeSofa", 0.95, 8.55, 2.3, FRONT, 0.0, LIVING)
 	_put("loungeChair", 3.4, 7.0, 1.8, RIGHT, 0.0, Color("8a5a3a"))
 	_put("lampRoundFloor", 0.3, 9.9, 2.0)
@@ -133,7 +133,6 @@ func _living_room() -> void:
 	# Küçük yemek masası, birbirine uymayan sandalyeler
 	_put("table", 4.25, 8.8, 1.7, LEFT)
 	_put("chairCushion", 3.85, 8.95, 1.8, LEFT, 0.0, LIVING)
-	_put("chair", 3.85, 9.55, 1.8, LEFT)
 	_put("chair", 5.1, 8.95, 1.8, RIGHT)
 
 
@@ -146,9 +145,7 @@ func _wet_rooms() -> void:
 	_put("showerRound", 10.1, 5.7, 1.5)
 	_put("bathroomSink", 8.48, 6.3, 1.5, LEFT)
 	_put("bathroomCabinet", 8.5, 5.68, 1.5, BACK, 0.9)
-	# WC
-	_put("toilet", 10.42, 7.7, 1.15, RIGHT)
-	_put("bathroomSink", 10.55, 7.08, 1.0)
+	_put("toilet", 10.4, 7.65, 1.3, RIGHT)
 	# Çamaşırlık
 	_put("washer", 4.68, 5.68, 1.25)
 	_put("bookcaseOpen", 4.68, 6.45, 1.15, LEFT)
@@ -167,22 +164,20 @@ func _kitchen() -> void:
 	_put("kitchenFridge", 13.84, 10.0, 2.0, RIGHT)
 	_put("trashcan", 12.9, 10.4, 1.4)
 	# Mutfak masası
-	_put("tableCross", 11.75, 7.95, 1.6)
-	_put("chair", 12.2, 7.45, 1.8)
-	_put("chair", 12.2, 8.75, 1.8, FRONT)
+	_put("tableCross", 12.0, 7.95, 1.6)
+	_put("chair", 12.45, 7.45, 1.8)
+	_put("chair", 12.45, 8.75, 1.8, FRONT)
 
 
 func _other() -> void:
-	# Antre ve ayakkabılık girintisi
-	_put("sideTableDrawers", 8.5, 7.08, 1.4)
+	# Antre
 	_put("coatRackStanding", 6.12, 10.3, 1.6)
 	# Misafir odası
 	_put("desk", 8.55, 10.4, 1.25, FRONT)
 	_put("chairDesk", 9.6, 10.35, 1.1, FRONT, 0.0, LIVING)
 	_put("lampRoundTable", 8.65, 10.45, 1.4, BACK, 0.53)
-	# Kiler
-	_put("bookcaseOpen", 14.0, 3.1, 1.5, RIGHT)
-	_put("cardboardBoxClosed", 13.95, 3.95, 1.5)
+	# Holün ucundaki raf
+	_put("bookcaseOpen", 14.05, 4.45, 1.2, RIGHT)
 	# Salon balkonu: kapının önü ve korkuluk boyu açık kalır.
 	_put("tableCoffee", -1.42, 9.85, 1.2, LEFT)
 	_put("chair", -1.38, 9.35, 1.7)

@@ -20,8 +20,8 @@ const STEEL_WHITE := Color("ecebe6")
 const BRASS := Color("cda349")
 # Yatak odası kapı kanatları: [menteşe (x, z), açıldığı yön]
 const LEAVES := [
-	[Vector2(7.6, 3.57), Vector2(1, 0)], # Oda 2 ve 3: holde duvara yaslı
-	[Vector2(10.8, 4.07), Vector2(1, 0)],
+	[Vector2(7.6, 3.97), Vector2(1, 0)], # Oda 2 ve 3: holde duvara yaslı
+	[Vector2(10.8, 4.37), Vector2(1, 0)],
 ]
 const DOOR_HEIGHT := 1.55
 ## Kapısı kapalı olduğu için yürünemeyen komşu daire (oda adları bununla başlar).
@@ -46,28 +46,25 @@ const WALL_THICKNESS := 0.15
 # Aynı adlı birkaç dikdörtgen birlikte L ya da zikzak biçimli tek bir mekândır.
 # [ad, x, z, genişlik, derinlik, zemin rengi]
 const ROOMS := [
-	["Oda 1", 0.0, 0.0, 3.6, 3.4, Color("c98f8f")], # L biçimli, yüklük girintili
-	["Oda 1", 0.0, 3.4, 2.0, 1.2, Color("c98f8f")],
-	["Banyo 2", 3.6, 0.0, 1.6, 2.4, Color("a9d3d6")],
-	["Oda 2", 5.2, 0.0, 3.8, 3.4, Color("8fa9c9")],
+	["Oda 1", 0.0, 0.0, 3.6, 3.8, Color("c98f8f")], # L biçimli, yüklük girintili
+	["Oda 1", 0.0, 3.8, 2.0, 0.8, Color("c98f8f")],
+	["Banyo 2", 3.6, 0.0, 1.6, 2.8, Color("a9d3d6")],
+	["Oda 2", 5.2, 0.0, 3.8, 3.8, Color("8fa9c9")],
 	["Cumba", 6.0, -0.8, 2.2, 0.8, Color("8fa9c9")],
-	["Oda 3", 9.0, 0.0, 2.6, 3.9, Color("9cc29a")],
-	["Oda 4", 11.6, 0.0, 2.9, 3.0, Color("c4a3cf")],
-	["Kiler", 13.0, 3.0, 1.5, 1.4, Color("b9a58f")],
-	["Hol", 3.6, 2.4, 1.6, 2.2, Color("a17c58")],
-	["Hol", 2.0, 3.4, 1.6, 1.2, Color("a17c58")],
-	["Hol", 5.2, 3.4, 3.8, 1.2, Color("a17c58")],
-	["Hol", 11.6, 3.0, 1.4, 1.4, Color("a17c58")],
-	["Hol", 9.0, 3.9, 2.6, 0.7, Color("a17c58")],
+	["Oda 3", 9.0, 0.0, 2.6, 4.2, Color("9cc29a")],
+	["Oda 4", 11.6, 0.0, 2.9, 3.8, Color("c4a3cf")],
+	["Hol", 3.6, 2.8, 1.6, 1.8, Color("a17c58")],
+	["Hol", 2.0, 3.8, 1.6, 0.8, Color("a17c58")],
+	["Hol", 5.2, 3.8, 3.8, 0.8, Color("a17c58")],
+	["Hol", 11.6, 3.8, 2.9, 0.6, Color("a17c58")],
+	["Hol", 9.0, 4.2, 2.6, 0.4, Color("a17c58")],
 	["Hol", 0.0, 4.6, 11.6, 1.0, Color("a17c58")],
 	["Hol", 11.6, 4.4, 2.9, 1.2, Color("a17c58")],
 	["Salon", 0.0, 5.6, 4.6, 5.4, Color("b58a5e")],
 	["Salon", 4.6, 7.8, 1.4, 3.2, Color("b58a5e")],
 	["Çamaşır", 4.6, 5.6, 1.4, 2.2, Color("b9a58f")],
 	["Antre", 6.0, 5.6, 2.4, 5.4, Color("a17c58")],
-	["Antre", 8.4, 7.0, 1.2, 1.4, Color("a17c58")], # ayakkabılık girintisi
-	["Banyo", 8.4, 5.6, 2.6, 1.4, Color("a9d3d6")],
-	["WC", 9.6, 7.0, 1.4, 1.4, Color("bfe0e2")],
+	["Banyo", 8.4, 5.6, 2.6, 2.8, Color("a9d3d6")],
 	["Misafir", 8.4, 8.4, 2.6, 2.6, Color("b58a5e")], # girişteki küçük oda
 	["Mutfak", 11.0, 5.6, 3.5, 5.4, Color("d9c89a")],
 	["Balkon", -1.5, 6.4, 1.5, 4.4, Color("8d8d8d")],
@@ -113,36 +110,31 @@ var _walls := [
 	[Vector2(14.5, 0), Vector2(14.5, 11), WALL_HEIGHT, [Vector2(9.3, 0.9)]], # mutfak balkon kapısı
 	[Vector2(0, 11), Vector2(14.5, 11), LOW_WALL_HEIGHT, [Vector2(7.1, 1.1)]], # giriş kapısı
 	# Oda 1 (yüklük girintisiyle) ve küçük banyo
-	[Vector2(3.6, 0), Vector2(3.6, 3.4), INNER_WALL_HEIGHT, []],
-	[Vector2(2.0, 3.4), Vector2(3.6, 3.4), INNER_WALL_HEIGHT, [Vector2(0.8, 0.95)]],
-	[Vector2(2.0, 3.4), Vector2(2.0, 4.6), INNER_WALL_HEIGHT, []],
+	[Vector2(3.6, 0), Vector2(3.6, 3.8), INNER_WALL_HEIGHT, []],
+	[Vector2(2.0, 3.8), Vector2(3.6, 3.8), INNER_WALL_HEIGHT, [Vector2(0.8, 1.15)]],
+	[Vector2(2.0, 3.8), Vector2(2.0, 4.6), INNER_WALL_HEIGHT, []],
 	[Vector2(0, 4.6), Vector2(2.0, 4.6), INNER_WALL_HEIGHT, []],
-	[Vector2(3.6, 2.4), Vector2(5.2, 2.4), INNER_WALL_HEIGHT, [Vector2(0.8, 0.95)]],
-	[Vector2(5.2, 0), Vector2(5.2, 3.4), INNER_WALL_HEIGHT, []],
+	[Vector2(3.6, 2.8), Vector2(5.2, 2.8), INNER_WALL_HEIGHT, [Vector2(0.8, 1.15)]],
+	[Vector2(5.2, 0), Vector2(5.2, 3.8), INNER_WALL_HEIGHT, []],
 	# Diğer yatak odaları, farklı derinliklerde
-	[Vector2(5.2, 3.4), Vector2(9.0, 3.4), INNER_WALL_HEIGHT, [Vector2(1.9, 0.95)]],
-	[Vector2(9.0, 0), Vector2(9.0, 3.9), INNER_WALL_HEIGHT, []],
-	[Vector2(9.0, 3.9), Vector2(11.6, 3.9), INNER_WALL_HEIGHT, [Vector2(1.3, 0.95)]],
-	[Vector2(11.6, 0), Vector2(11.6, 3.9), INNER_WALL_HEIGHT, []],
-	[Vector2(11.6, 3.0), Vector2(14.5, 3.0), INNER_WALL_HEIGHT, [Vector2(0.75, 0.95)]],
-	[Vector2(13.0, 3.0), Vector2(13.0, 4.4), INNER_WALL_HEIGHT, [Vector2(0.7, 0.9)]], # kiler
-	[Vector2(13.0, 4.4), Vector2(14.5, 4.4), INNER_WALL_HEIGHT, []],
+	[Vector2(5.2, 3.8), Vector2(9.0, 3.8), INNER_WALL_HEIGHT, [Vector2(1.9, 1.15)]],
+	[Vector2(9.0, 0), Vector2(9.0, 4.2), INNER_WALL_HEIGHT, []],
+	[Vector2(9.0, 4.2), Vector2(11.6, 4.2), INNER_WALL_HEIGHT, [Vector2(1.3, 1.15)]],
+	[Vector2(11.6, 0), Vector2(11.6, 4.2), INNER_WALL_HEIGHT, []],
+	[Vector2(11.6, 3.8), Vector2(14.5, 3.8), INNER_WALL_HEIGHT, [Vector2(0.8, 1.15)]],
 	# Sofanın önü
-	[Vector2(0, 5.6), Vector2(4.6, 5.6), INNER_WALL_HEIGHT, [Vector2(3.4, 1.2)]], # salon
+	[Vector2(0, 5.6), Vector2(4.6, 5.6), INNER_WALL_HEIGHT, [Vector2(3.4, 1.35)]], # salon
 	[Vector2(4.6, 5.6), Vector2(6.0, 5.6), INNER_WALL_HEIGHT, []],
-	[Vector2(8.4, 5.6), Vector2(11.0, 5.6), INNER_WALL_HEIGHT, [Vector2(1.3, 0.95)]], # banyo
-	[Vector2(11.0, 5.6), Vector2(14.5, 5.6), INNER_WALL_HEIGHT, [Vector2(0.95, 1.1)]], # mutfak
+	[Vector2(8.4, 5.6), Vector2(11.0, 5.6), INNER_WALL_HEIGHT, [Vector2(1.3, 1.15)]], # banyo
+	[Vector2(11.0, 5.6), Vector2(14.5, 5.6), INNER_WALL_HEIGHT, [Vector2(0.95, 1.25)]], # mutfak
 	# Çamaşırlık ve salon
 	[Vector2(4.6, 5.6), Vector2(4.6, 7.8), INNER_WALL_HEIGHT, []],
 	[Vector2(4.6, 7.8), Vector2(6.0, 7.8), INNER_WALL_HEIGHT, []],
-	[Vector2(6.0, 5.6), Vector2(6.0, 7.8), INNER_WALL_HEIGHT, [Vector2(1.1, 0.95)]],
-	[Vector2(6.0, 7.8), Vector2(6.0, 11), INNER_WALL_HEIGHT, [Vector2(1.8, 1.0)]],
-	# Giriş tarafı: banyo, ayakkabılık girintisi, WC, misafir odası
-	[Vector2(8.4, 5.6), Vector2(8.4, 7.0), INNER_WALL_HEIGHT, []],
-	[Vector2(8.4, 7.0), Vector2(11.0, 7.0), INNER_WALL_HEIGHT, []],
-	[Vector2(9.6, 7.0), Vector2(9.6, 8.4), INNER_WALL_HEIGHT, [Vector2(0.7, 0.95)]], # WC
+	[Vector2(6.0, 7.8), Vector2(6.0, 11), INNER_WALL_HEIGHT, [Vector2(1.8, 1.3)]],
+	# Giriş tarafı: banyo ve misafir odası
+	[Vector2(8.4, 5.6), Vector2(8.4, 8.4), INNER_WALL_HEIGHT, []],
 	[Vector2(8.4, 8.4), Vector2(11.0, 8.4), INNER_WALL_HEIGHT, []],
-	[Vector2(8.4, 8.4), Vector2(8.4, 11), INNER_WALL_HEIGHT, [Vector2(1.2, 1.0)]], # misafir
+	[Vector2(8.4, 8.4), Vector2(8.4, 11), INNER_WALL_HEIGHT, [Vector2(1.2, 1.2)]], # misafir
 	[Vector2(11.0, 5.6), Vector2(11.0, 11), INNER_WALL_HEIGHT, []],
 	# Balkon korkulukları
 	[Vector2(-1.5, 6.4), Vector2(0, 6.4), RAILING_HEIGHT, []],
