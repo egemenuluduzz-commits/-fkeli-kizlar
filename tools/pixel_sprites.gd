@@ -1,252 +1,253 @@
 extends RefCounted
-## Çiftlik oyunu tarzında iri başlı piksel karakterler (24x40), piksel piksel çizilir.
+## Küçük (18x30) piksel karakterler: kızıl-bordo dış çizgi, sıcak tonlu katmanlı saç,
+## iri iki tonlu gözler, ağızsız küçük yüz. Kullanıcının verdiği örnek tarza göre özgün çizim.
 ## view: 0 karşıdan, 1 çapraz ön, 2 çapraz arka, 3 arkadan, 4 ve 5 aynaları.
 ## step: -1 duruyor, 0..3 yürüme karesi.
+##
+## Şablonlar yarım (9 sütun) yazılır ve aynalanır.
 
-const W := 24
-const H := 40
+const W := 18
+const H := 30
+const TOP := 3 # topuz için üstte bırakılan pay
+
+# O kızıl çizgi, D bordo çizgi, H/h/l/w saç, S/s ten, E/e/c/W göz, T/t/u üst giysi,
+# M kol, B kemer, g toka, K/k/j/J alt giysi, p mor çizgi, F/f/V ayakkabı
+const BODY := [
+	"......OOO", "....OOHHh", "...OHHHHh", "..OwlHHHh", "..OlwwHOO", "..OHHhOss", ".OhHhEESS",
+	".OllEcESS", ".OwwwWeSS", ".OllDSSSS", ".OllhDSSS", ".OHHDtDss", "OHHhDTsSS", "OHhDMTTtt",
+	".OhDMTuuu", "..ODMTuuu", "..DsStTTT", "..DSDBBgg", ".DSsDpTTT",
+]
+const SKIRT := ["..DDKKjjj", "..pKjKjjj", "...pKJJJJ", "....pKKKK", "....DssDD", "....DSsDD"]
+const PANTS := ["..DDDKKKK", "....DKkKK", "....DKKkD", "....DKKDD", "....DKkD.", "....DKkD."]
+const SHOES := ["...FfVF..", "...FFFF.."]
+# Uzun olmayan saçlarda 9. satırdan itibaren
+const SHORT_SIDES := [
+	".OHhDSSSS", "..OODDSSS", "....DtDss", "...DDTsSS", "...DMTTtt", "..DMMTuuu", "..DSDTuuu",
+]
+const LONG_BACK := [
+	".OllHHHHh", ".OHHHHHHh", ".OHHHHHhh", "OHHHHHHHh", "OHhHHHHHh", ".OhHHhHHh", "..OhHHhHh",
+	"..OOhHHhh", "....OOOOO",
+]
+const PIGTAIL := ["OOO", "NNH", "OHH", "OlH", "OHh", "OHh", ".Oh", "..O"]
+# Erkek: düz saç çizgisi, kısa favori, yarım satırlar 4. satırdan başlar
+const MALE_HEAD := ["..OlwwHHH", "..OHHhHHH", "..OHhSSSS", "..ODsEESS", "...DSeWSS", "...DSSSSS", "...ODSSSS"]
+const BUN := ["......OOO", ".....OHll", ".....OHHH"]
 
 var _image: Image
 var _look: Dictionary
+var _colors := {}
 
 
 func draw(look: Dictionary, view: int, step: int) -> Image:
 	_look = look
+	_make_palette()
 	_image = Image.create(W, H, false, Image.FORMAT_RGBA8)
-	var mirrored := view > 3
 	var kind: int = [0, 1, 2, 3, 2, 1][view]
-	var bob := 1 if step == 0 or step == 2 else 0
-	_legs(kind, step)
-	_body(kind, bob, step)
-	_head(kind, bob)
-	var result := _outline()
-	if mirrored:
-		result.flip_x()
-	return result
-
-
-func _px(x: int, y: int, w: int, h: int, color: Color) -> void:
-	_image.fill_rect(Rect2i(x, y, w, h).intersection(Rect2i(0, 0, W, H)), color)
-
-
-## Satır satır yuvarlak şekil: her satır için [ilk sütun, son sütun].
-func _rows(top: int, spans: Array, color: Color) -> void:
-	for i in spans.size():
-		_px(spans[i][0], top + i, spans[i][1] - spans[i][0] + 1, 1, color)
-
-
-func _legs(kind: int, step: int) -> void:
-	var skirt: bool = _look.skirt
-	var leg: Color = _look.skin if skirt else _look.bottom
-	var lift_left := 2 if step == 0 else 0
-	var lift_right := 2 if step == 2 else 0
-	var columns := [8, 13]
-	if kind == 1:
-		columns = [8, 12]
-	elif kind == 2:
-		columns = [9, 13]
-	for i in 2:
-		var x: int = columns[i]
-		var lift: int = lift_left if i == 0 else lift_right
-		# Yandan görünüşte adım atan ayak öne de kayar.
-		var forward := -1 if lift > 0 and (kind == 1 or kind == 2) else 0
-		_px(x, 29, 3, 8 - lift, leg if i == 0 else leg.darkened(0.12))
-		if skirt:
-			_px(x, 34 - lift, 3, 3, Color("f4f0e6")) # çorap
-		_px(x - 1 + forward, 37 - lift, 4, 2, _look.shoes)
-		_px(x - 1 + forward, 38 - lift, 4, 1, _look.shoes.darkened(0.3))
-
-
-func _body(kind: int, bob: int, step: int) -> void:
-	var shirt: Color = _look.shirt
-	var shade := shirt.darkened(0.2)
-	var light := shirt.lightened(0.18)
-	var left := 7
-	var width := 10
-	if kind == 1 or kind == 2:
-		left = 8
-		width = 9
-	var y := 19 + bob
-	_px(left, y, width, 10, shirt)
-	_px(left, y, 2, 9, light)
-	_px(left + width - 3, y + 1, 3, 9, shade)
-	# Kollar: yürürken ters yönlü sallanır.
-	var swing := 0
-	if step == 0:
-		swing = 1
-	elif step == 2:
-		swing = -1
-	var arms := [[left - 2, swing], [left + width, -swing]]
-	for i in 2:
-		var x: int = arms[i][0]
-		var offset: int = arms[i][1]
-		_px(x, y + 1 + offset, 2, 7, shade if i == 1 else shirt)
-		_px(x, y + 8 + offset, 2, 2, _look.skin)
-	if _look.skirt:
-		_rows(y + 8, [[left, left + width - 1], [left - 1, left + width], [left - 1, left + width],
-			[left - 2, left + width + 1]], _look.bottom)
-		_px(left - 2, y + 11, width + 4, 1, _look.bottom.darkened(0.25))
-		_px(left + 3, y + 9, 1, 2, _look.bottom.darkened(0.18))
-		_px(left + 7, y + 9, 1, 2, _look.bottom.darkened(0.18))
-	else:
-		_px(left, y + 9, width, 2, _look.bottom)
-		_px(left, y + 8, width, 1, Color("4a3030")) # kemer
+	var style: String = look.style
+	var rows := BODY.duplicate()
+	rows.append_array(SKIRT if look.skirt else PANTS)
+	rows.append_array(SHOES)
+	if style != "long":
+		for i in SHORT_SIDES.size():
+			rows[9 + i] = SHORT_SIDES[i]
+	_stamp(rows, 0)
 	if kind <= 1:
-		_details(left - (1 if kind == 1 else 0), width, y)
-	elif _look.style == "ponytail" or _look.outfit == "hoodie":
-		_px(left + 2, y, width - 4, 3, shade)
+		_outfit()
+		if look.glasses:
+			_glasses()
+		if look.get("male", false):
+			for y in range(4, 11):
+				for x in W:
+					_clear(x, y)
+			_stamp(MALE_HEAD, 4)
+	else:
+		_back_of_head()
+		if style == "long":
+			_stamp(LONG_BACK, 9)
+		elif look.outfit == "shawl":
+			_shawl()
+	if style == "pigtails":
+		_stamp(PIGTAIL, 7)
+		_stamp(["...", "...", "..O"], 5)
+	elif style == "bun":
+		_stamp(BUN, -3)
+		_put(7, 0, "g")
+		_put(10, 0, "g")
+	elif style == "ponytail":
+		_ponytail(kind)
+	if kind == 1:
+		_turn_face()
+	elif kind == 2: # yanaktan küçük bir parça
+		for y in range(6, 10):
+			_put(3, y, "S" if y < 9 else "s")
+			_put(2, y, "O")
+	if step == 0 or step == 2:
+		_lift_leg(step == 0)
+	if view > 3:
+		_image.flip_x()
+	return _image
 
 
-func _details(left: int, width: int, y: int) -> void:
-	var middle := left + width / 2
-	var cream := Color("f7eedb")
+func _make_palette() -> void:
+	var hair: Color = _look.hair
+	var skin: Color = _look.skin
+	var top: Color = _look.shirt
+	var bottom: Color = _look.bottom
+	var shoes: Color = _look.shoes
+	var crimson := Color("a82a55")
+	var maroon := Color("7a0f2c")
+	_colors = {
+		"O": crimson, "D": maroon, "p": bottom.lerp(Color("5a2a68"), 0.65),
+		"H": hair, "h": _warm(hair, -0.16), "l": _cool(hair, 0.16), "w": _cool(hair, 0.36),
+		"S": skin, "s": _warm(skin, -0.09),
+		"E": Color("123f52"), "e": _look.eyes, "c": Color("cfdaec"), "W": Color("fbfbfb"),
+		"T": top, "t": _warm(top, -0.2), "u": _cool(top, 0.18), "M": top,
+		"B": crimson, "g": Color("ff9e24"),
+		"K": bottom, "k": _warm(bottom, -0.18), "j": _cool(bottom, 0.18), "J": _cool(bottom, 0.38),
+		"F": shoes.lerp(maroon, 0.35), "f": _cool(shoes, 0.15), "V": shoes, "G": Color("6a3d7a"),
+		"A": Color("f6ecd6"), "P": Color("7d4f8e"), "N": Color("ff6f9f"), "X": Color("34303f"),
+	}
+
+
+## Gölge kızıla, ışık sarıya kayar: düz koyulaştırmadan daha canlı.
+func _warm(color: Color, amount: float) -> Color:
+	var hue := lerpf(color.h, 0.0 if color.h < 0.5 else 1.0, 0.25)
+	return Color.from_hsv(hue, minf(color.s + 0.1, 1.0), clampf(color.v + amount, 0.0, 1.0))
+
+
+func _cool(color: Color, amount: float) -> Color:
+	var hue := lerpf(color.h, 0.15, 0.2) if color.h < 0.6 else color.h
+	return Color.from_hsv(hue, color.s * (1.0 - amount), minf(color.v + amount, 1.0))
+
+
+func _put(x: int, y: int, key: String) -> void:
+	if x >= 0 and x < W and y + TOP >= 0 and y + TOP < H:
+		_image.set_pixel(x, y + TOP, _colors[key])
+
+
+func _clear(x: int, y: int) -> void:
+	_image.set_pixel(x, y + TOP, Color.TRANSPARENT)
+
+
+## Yarım şablonu ve aynasını basar; "." olan yer olduğu gibi kalır.
+func _stamp(rows: Array, at: int) -> void:
+	for r in rows.size():
+		var row: String = rows[r]
+		for x in row.length():
+			var key := row[x]
+			if key != ".":
+				_put(x, at + r, key)
+				_put(W - 1 - x, at + r, key)
+
+
+func _both(x: int, y: int, key: String) -> void:
+	_put(x, y, key)
+	_put(W - 1 - x, y, key)
+
+
+func _outfit() -> void:
 	match _look.outfit:
 		"blazer":
-			_px(middle - 2, y, 4, 2, cream)
-			_px(middle - 1, y + 2, 2, 2, cream)
-			_px(middle, y + 5, 1, 1, Color("ffd24a"))
-			_px(middle, y + 7, 1, 1, Color("ffd24a"))
+			for y in [12, 13, 14]:
+				_both(8, y, "A")
+			_both(7, 12, "A")
+			_both(7, 13, "t")
 		"apron":
-			_px(middle - 3, y + 3, 6, 8, Color("e9d3a6"))
-			_px(middle - 3, y, 1, 3, Color("e9d3a6"))
-			_px(middle + 2, y, 1, 3, Color("e9d3a6"))
-			_px(middle - 2, y + 5, 2, 1, Color("e2564f"))
-			_px(middle + 1, y + 7, 1, 2, Color("47a86a"))
-			_px(middle - 1, y + 8, 1, 1, Color("4a7fd0"))
-		"hoodie":
-			_px(middle - 3, y, 6, 1, _look.shirt.darkened(0.3))
-			_px(middle - 1, y + 1, 1, 3, cream)
-			_px(middle + 1, y + 1, 1, 3, cream)
-			_px(middle - 3, y + 6, 6, 3, _look.shirt.darkened(0.14))
+			for y in range(16, 22):
+				for x in [7, 8]:
+					_both(x, y, "A")
+			_both(6, 12, "A")
+			_both(7, 13, "A")
+			_put(8, 18, "N")
+			_put(10, 19, "g")
+		"hoodie", "headphones":
+			_both(7, 12, "A")
+			_both(7, 13, "A")
+			_both(7, 14, "A")
+			if _look.outfit == "headphones":
+				_both(6, 11, "X")
+				_both(5, 11, "X")
+				_both(6, 12, "X")
 		"phone":
-			_px(middle - 2, y, 4, 1, cream)
-			_px(middle - 1, y + 1, 2, 1, Color("5fd0d8"))
-			_px(left - 1, y + 6, 2, 4, Color("ff7fae"))
+			_both(8, 12, "A")
+			_put(14, 16, "N")
+			_put(14, 17, "N")
+			_put(15, 16, "N")
+			_put(15, 17, "N")
 		"shawl":
-			_rows(y, [[left - 1, left + width], [left, left + width - 1], [left + 2, left + width - 3],
-				[left + 4, left + width - 5]], Color("7d5c8c"))
-			_px(middle - 1, y + 2, 2, 2, Color("ffd24a"))
-		"headphones":
-			_px(left, y, 2, 3, Color("33333f"))
-			_px(left + width - 2, y, 2, 3, Color("33333f"))
-			_px(middle - 3, y + 6, 6, 3, _look.shirt.darkened(0.22))
+			_shawl()
+			_both(8, 13, "g")
 
 
-func _head(kind: int, bob: int) -> void:
-	var skin: Color = _look.skin
-	var hair: Color = _look.hair
-	var dark := hair.darkened(0.28)
-	var shine := hair.lightened(0.24)
-	var y := 4 + bob
-	var style: String = _look.style
+func _shawl() -> void:
+	for x in range(4, 9):
+		_both(x, 12, "P")
+		_both(x, 13, "P")
+	for x in range(6, 9):
+		_both(x, 14, "P")
+	_both(8, 15, "P")
 
-	# Arkada kalan saç parçaları
-	if style == "long":
-		_rows(y + 6, [[4, 19], [4, 19], [4, 19], [4, 19], [4, 19], [4, 19], [4, 19], [4, 19], [4, 19], [4, 19],
-			[4, 19], [5, 18], [5, 18], [6, 17], [7, 16]], hair)
-		_px(16, y + 8, 3, 11, dark)
-	elif style == "pigtails":
-		for x: int in [1, 19]:
-			_rows(y + 8, [[x + 1, x + 2], [x, x + 3], [x, x + 3], [x, x + 3], [x, x + 3], [x, x + 3],
-				[x + 1, x + 3], [x + 1, x + 2]], hair)
-			_px(x + 1, y + 7, 2, 2, Color("ff6f9f"))
-	elif style == "ponytail" and kind == 1:
-		_rows(y + 6, [[17, 20], [18, 21], [18, 22], [19, 22], [19, 22], [19, 22], [19, 21], [20, 21]], hair)
 
-	# Yüz
-	_rows(y + 2, [[7, 16], [6, 17], [5, 18], [5, 18], [5, 18], [5, 18], [5, 18], [5, 18], [5, 18], [5, 18],
-		[5, 18], [6, 17], [7, 16], [9, 14]], skin)
-	_px(16, y + 8, 3, 6, skin.darkened(0.1))
+func _glasses() -> void:
+	for x in [4, 5, 6]:
+		_both(x, 9, "G")
+	for y in [6, 7, 8]:
+		_both(3, y, "G")
+	_both(8, 7, "G")
 
+
+func _back_of_head() -> void:
+	# Yüzün yerine saç
+	for y in range(2, 11):
+		for x in range(3, 15):
+			var here := _image.get_pixel(x, y + TOP)
+			if here.a > 0.0 and (y < 10 or (x > 4 and x < 13)):
+				_put(x, y, "H")
+	for y in range(1, 9):
+		_both(8, y, "h") # ayrım
+	for x in [5, 6]:
+		_both(x, 9, "h")
+	_put(4, 3, "w")
+	_put(5, 3, "l")
+	_put(12, 3, "w")
+	_put(13, 3, "l")
+	for x in range(5, 13):
+		_put(x, 10, "D")
+
+
+func _ponytail(kind: int) -> void:
 	if kind >= 2:
-		# Arkadan: kafanın tamamı saç
-		_rows(y, [[8, 15], [6, 17], [5, 18], [4, 19], [4, 19], [4, 19], [4, 19], [4, 19], [4, 19], [4, 19],
-			[4, 19], [5, 18], [6, 17], [7, 16]], hair)
-		_px(14, y + 3, 4, 9, dark)
-		_px(7, y + 3, 3, 2, shine)
-		if kind == 2: # yanaktan küçük bir parça
-			_px(4, y + 9, 2, 4, skin)
-			_px(6, y + 9, 1, 2, skin.darkened(0.12))
-		match style:
-			"ponytail":
-				var x := 10 if kind == 3 else 14
-				_px(x, y + 8, 4, 2, Color("ffd24a"))
-				_rows(y + 10, [[x, x + 3], [x - 1, x + 4], [x - 1, x + 4], [x - 1, x + 4], [x - 1, x + 4],
-					[x, x + 3], [x, x + 3], [x, x + 3], [x + 1, x + 2], [x + 1, x + 2]], hair)
-				_px(x + 2, y + 11, 2, 7, dark)
-			"long":
-				_rows(y + 12, [[4, 19], [4, 19], [4, 19], [4, 19], [4, 19], [4, 19], [5, 18], [5, 18], [6, 17]], hair)
-				_px(9, y + 9, 1, 11, dark)
-				_px(14, y + 10, 1, 10, dark)
-			"bun":
-				_rows(y - 3, [[10, 13], [9, 14], [9, 14], [10, 13]], hair)
-				_px(9, y, 6, 1, Color("e0634f"))
-			"pigtails":
-				_px(11, y + 2, 1, 11, dark) # ayrım çizgisi
-		return
-
-	# Önden ve çapraz: yüz hatları
-	var shift := -2 if kind == 1 else 0
-	for side: int in [0, 1]:
-		var x := 7 + side * 8 + shift + (1 if kind == 1 and side == 0 else 0)
-		_px(x, y + 8, 2, 1, dark) # kaş
-		_px(x, y + 9, 2, 3, Color("2b1d2b"))
-		_px(x, y + 11, 2, 1, _look.eyes)
-		_px(x, y + 9, 1, 1, Color.WHITE)
-		_px(x + (-1 if side == 0 else 1), y + 13, 2, 1, skin.lerp(Color("f0708a"), 0.5))
-		if _look.glasses:
-			# İnce çerçeve: yalnızca alt kenar ve dış yan, gözler kapanmasın.
-			var frame := Color("8a6a9a")
-			_px(x - 1, y + 12, 4, 1, frame)
-			_px(x + (-1 if side == 0 else 2), y + 9, 1, 3, frame)
-	if _look.glasses:
-		_px(10 + shift, y + 9, 4, 1, Color("8a6a9a"))
-	_px(11 + shift, y + 14, 2, 1, Color("b0485e"))
-	if _look.get("lipstick", false):
-		_px(11 + shift, y + 13, 2, 1, Color("d0566e"))
-
-	# Saç: üst kısım ve kâkül
-	_rows(y, [[8, 15], [6, 17], [5, 18], [4, 19], [4, 19], [4, 19]], hair)
-	_px(7, y + 2, 4, 1, shine)
-	_px(15, y + 3, 4, 3, dark)
-	match style:
-		"ponytail", "long":
-			_rows(y + 6, [[4, 11], [4, 9], [4, 6]], hair)
-			_px(15, y + 6, 5, 1, hair)
-			_px(17, y + 7, 3, 3, hair)
-			_px(4, y + 9, 2, 4, hair)
-			_px(18, y + 9, 2, 4, dark)
-		"pigtails":
-			for x: int in [5, 8, 11, 14, 17]:
-				_px(x, y + 6, 2, 2, hair)
-			_px(4, y + 6, 2, 6, hair)
-			_px(18, y + 6, 2, 6, hair)
-		"bun":
-			_rows(y - 3, [[10, 13], [9, 14], [9, 14]], hair)
-			_px(4, y + 6, 3, 2, hair)
-			_px(17, y + 6, 3, 2, hair)
-			_px(4, y + 8, 2, 4, hair)
-			_px(18, y + 8, 2, 4, dark)
-		"short":
-			_rows(y - 1, [[9, 16]], hair)
-			_px(4, y + 6, 9, 1, hair)
-			_px(4, y + 7, 2, 4, hair)
-			_px(18, y + 6, 2, 5, dark)
-	if kind == 1: # çapraz bakışta arka taraf daha çok saç
-		_px(17, y + 6, 3, 8, hair)
-		_px(18, y + 9, 1, 2, skin.darkened(0.15)) # kulak
+		var x := 7 if kind == 3 else 9
+		for i in 4:
+			_put(x + i, 9, "g")
+		var shape := ["OHHHHO", "OlHHhO", "OlHHhO", "OHHhhO", ".OHhO.", ".OHhO.", ".OhhO.", "..OO.."]
+		for r in shape.size():
+			for c in 6:
+				if shape[r][c] != ".":
+					_put(x - 1 + c, 10 + r, shape[r][c])
+	else: # önden: omzun arkasından görünür
+		var side := [".O", "OH", "OlO", "OHO", "OHO", ".OhO", ".OhO", "..OO"]
+		for r in side.size():
+			for c in side[r].length():
+				if side[r][c] != ".":
+					_put(14 + c, 6 + r, side[r][c])
+		_put(14, 6, "g")
 
 
-## Koyu ama renkli dış çizgi.
-func _outline() -> Image:
-	var result: Image = _image.duplicate()
-	for y in H:
-		for x in W:
-			if _image.get_pixel(x, y).a > 0.0:
-				continue
-			for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-				var next := Vector2i(x, y) + step
-				if Rect2i(0, 0, W, H).has_point(next) and _image.get_pixelv(next).a > 0.0:
-					result.set_pixel(x, y, _image.get_pixelv(next).lerp(Color("2c1530"), 0.72))
-					break
-	return result
+## Çapraz bakış: yüz hatları bir piksel yana kayar.
+func _turn_face() -> void:
+	var face := _image.get_region(Rect2i(4, 5 + TOP, 10, 5))
+	_image.blit_rect(face, Rect2i(0, 0, 10, 5), Vector2i(3, 5 + TOP))
+	for y in range(5, 10):
+		_put(12, y, "S")
+		_put(13, y, "s")
+
+
+func _lift_leg(left: bool) -> void:
+	var x := 0 if left else W / 2
+	var top := 23 + TOP
+	var leg := _image.get_region(Rect2i(x, top, W / 2, H - top))
+	for y in range(top, H):
+		for i in W / 2:
+			_image.set_pixel(x + i, y, Color.TRANSPARENT)
+	_image.blit_rect(leg, Rect2i(0, 1, W / 2, leg.get_height() - 1), Vector2i(x, top))

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Karakter resimlerini üretir (tamamı kodla çizilen özgün resimler):
-## - assets/characters/<ad>/0.png ... 5.png: 24x40 piksel karakter, 6 açı (pixel_sprites.gd)
+## - assets/characters/<ad>/0.png ... 5.png: 18x30 piksel karakter, 6 açı (pixel_sprites.gd)
 ## - walk_<açı>_<kare>.png: yürüme (yalnızca WALKERS)
 ## - portrait.png: konuşma balonundaki ayrıntılı çizim, 480x600 (portrait_art.gd)
 ## Kendi çizimlerini aynı ad ve boyutla koyabilirsin; o zaman bu aracı çalıştırma.
