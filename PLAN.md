@@ -26,7 +26,9 @@ Köşelerden 24 piksellik pay gerilmez.
 Ev, eşya ve şehir pastel oyun hamuru gibi: yuvarlak, yumrulu, biraz yamuk; piksel karakterler net kalır.
 Yeni eklenen her şey de köşeli değil bu tarzda olmalı. Şekiller `scripts/clay.gd`, renk ve ışık
 `scripts/painter.gd` ile `shaders/clay_surface.gdshader` içinde.
-Yapılacak: açılış süresi uzadı (bilgisayarda yaklaşık 4 sn); şekiller önceden hazırlanıp kaydedilmeli.
+Şekiller `assets/clay_meshes.res` içinde hazır durur (açılış hızlı olsun diye). Ev, eşya, şehir ya da `clay.gd`
+değişince yeniden üretilir: `Godot.exe --headless --path . --script res://tools/bake_clay.gd`
+(üretme yöntemi değiştiyse önce `clay.gd` içindeki `VERSION` artırılır).
 
 ## Ev
 4+1 daire: 4 yatak odası, salon, mutfak, 2 banyo (biri giyinme dolaplı, ikisinin de girişi holden), WC, kiler, antre, hol ve 2 balkon.

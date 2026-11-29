@@ -9,8 +9,41 @@ const WORLD := {
 	"../City": [0.6, 0.32, 1.6],
 }
 
+## Şekiller açılışta üretilmez, bu dosyadan yüklenir. Bir şekil dosyada yoksa o anda
+## üretilir; açılış yavaşlarsa tools/bake_clay.gd yeniden çalıştırılır.
+const LIBRARY := "res://assets/clay_meshes.res"
+## Şekil üretme yöntemi değişirse artır: eski dosya yok sayılır.
+const VERSION := 1
+
 static var _noise: FastNoiseLite
-var _cache := {}
+static var _cache := {}
+static var _loaded := false
+static var built := 0 # bu açılışta yeniden üretilen şekil sayısı
+
+
+static func _shapes() -> Dictionary:
+	if not _loaded:
+		_loaded = true
+		if ResourceLoader.exists(LIBRARY):
+			var library: Resource = load(LIBRARY)
+			if library.get_meta("version", 0) == VERSION:
+				_cache = library.meshes.duplicate()
+	return _cache
+
+
+## Hazırlama aracı için: dosyayı yok sayıp her şeyi baştan üretir.
+static func start_fresh() -> void:
+	_cache = {}
+	_loaded = true
+	built = 0
+
+
+static func save_library() -> int:
+	var library: Resource = preload("res://scripts/clay_library.gd").new()
+	library.meshes = _cache
+	library.set_meta("version", VERSION)
+	ResourceSaver.save(library, LIBRARY, ResourceSaver.FLAG_COMPRESS)
+	return _cache.size()
 
 
 func _ready() -> void:
@@ -52,14 +85,12 @@ func _clayify(instance: MeshInstance3D, style: Array) -> void:
 		var bump := 0.003 if flat else minf(smallest * 0.48, style[1])
 		if maxf(size.x, size.z) > 60.0:
 			bump = 0.0
-		var key := "box %s %.3f %.3f %d" % [size, radius, bump, variant]
-		if not _cache.has(key):
-			_cache[key] = rounded_box(size, radius, style[2], bump, variant)
-		mesh = _cache[key]
+		mesh = rounded_box(size, radius, style[2], bump, variant)
 	else:
-		var key := "%d %.2f %d" % [instance.mesh.get_instance_id(), scale, variant]
-		if not _cache.has(key):
+		var key := "soft %s %.2f %.3f %.3f %d" % [_source_key(instance.mesh), scale, style[1], style[2], variant]
+		if not _shapes().has(key):
 			_cache[key] = _soften(instance.mesh, style[2] / scale, style[1] / scale, scale, variant)
+			built += 1
 		mesh = _cache[key]
 
 	# Şehirde yüksek parçalar hafif yana yatar: elle dikilmiş gibi.
@@ -82,8 +113,34 @@ static func _lump(p: Vector3, variant: int) -> float:
 	return _noise.get_noise_3dv(q * 1.1) + _noise.get_noise_3dv(q * 4.0) * 0.25
 
 
+## Her açılışta (ve her cihazda) aynı kalan kaynak adı.
+func _source_key(source: Mesh) -> String:
+	if source.resource_path != "":
+		return source.resource_path
+	var parts := [source.get_class()]
+	if source is PrimitiveMesh:
+		for property in source.get_property_list():
+			if property.usage & PROPERTY_USAGE_STORAGE and property.type in [TYPE_FLOAT, TYPE_INT, TYPE_BOOL, TYPE_VECTOR2, TYPE_VECTOR3]:
+				var value = source.get(property.name)
+				parts.append("%.3f" % value if value is float else str(value))
+	else:
+		# Kodla kurulan şekiller (çatılar): köşe konumlarından
+		for surface in source.get_surface_count():
+			for vertex: Vector3 in source.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+				parts.append("%.2f,%.2f,%.2f" % [vertex.x, vertex.y, vertex.z])
+	return str(" ".join(PackedStringArray(parts)).md5_text())
+
+
 ## Yuvarlak köşeli, yumrulu kutu. bump: yumru yüksekliği.
 static func rounded_box(size: Vector3, radius: float, spacing: float, bump: float, variant := 0) -> ArrayMesh:
+	var key := "box %.3f %.3f %.3f %.3f %.3f %.3f %d" % [size.x, size.y, size.z, radius, spacing, bump, variant % 3]
+	if not _shapes().has(key):
+		_cache[key] = _build_box(size, radius, spacing, bump, variant % 3)
+		built += 1
+	return _cache[key]
+
+
+static func _build_box(size: Vector3, radius: float, spacing: float, bump: float, variant: int) -> ArrayMesh:
 	var half := size / 2.0
 	var r := minf(radius, minf(half.x, minf(half.y, half.z)) * 0.98)
 	var inner := half - Vector3.ONE * r
