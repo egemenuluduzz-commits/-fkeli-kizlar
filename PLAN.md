@@ -22,9 +22,11 @@ Köşelerden 24 piksellik pay gerilmez.
 ## Yürüme
 "Yürü" düğmesi Derya'yı WASD / ok tuşları ya da ekran joystick'i ile gezdirir (şimdilik yalnızca Derya'nın yürüme resimleri var).
 
-## Boya görünümü
-Ev ve şehir, pastel renkli özgün bir yağlı boya görünümüyle çizilir; piksel karakterler net kalır.
-Ayarlar `scripts/painter.gd` ve `shaders/` içinde. Eski görünüm için `main.tscn` içindeki Painter düğümü silinir.
+## Kil görünümü
+Ev, eşya ve şehir pastel oyun hamuru gibi: yuvarlak, yumrulu, biraz yamuk; piksel karakterler net kalır.
+Yeni eklenen her şey de köşeli değil bu tarzda olmalı. Şekiller `scripts/clay.gd`, renk ve ışık
+`scripts/painter.gd` ile `shaders/clay_surface.gdshader` içinde.
+Yapılacak: açılış süresi uzadı (bilgisayarda yaklaşık 4 sn); şekiller önceden hazırlanıp kaydedilmeli.
 
 ## Ev
 4+1 daire: 4 yatak odası, salon, mutfak, 2 banyo (biri giyinme dolaplı, ikisinin de girişi holden), WC, kiler, antre, hol ve 2 balkon.

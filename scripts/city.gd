@@ -3,6 +3,8 @@ extends Node3D
 ## için yalnızca yakın çevre kurulur (ufuk hiç görünmez).
 ## Daire 2. kattadır; sokak, salon ve mutfak balkonlarının hemen altından geçer.
 
+const Clay := preload("res://scripts/clay.gd")
+
 const FLOOR_HEIGHT := 3.0
 const GROUND := -6.1 # iki kat aşağısı
 const STREETS := [-5.4, 19.9] # z boyunca uzanan iki sokağın x konumu
@@ -248,21 +250,48 @@ func _car(at: Vector3, kind: String, color: Color, heading: float) -> Node3D:
 	# Altındaki yumuşak gölge ve farların yola vuran ışığı
 	_flat(Vector3(0, 0.03, 0), Vector2(2.6, long + 1.2), _shadow_material, car)
 	_flat(Vector3(0, 0.04, long / 2.0 + 1.3), Vector2(1.7, 2.8), _pool_material, car)
+	# Elle yoğrulmuş gibi tombul araba: gövde, burun, kubbe kabin, simit tekerlekler.
 	var paint := _material(color)
-	var glass := _material(Color("2a3550"))
-	var tall := 0.8 if kind == "dolmus" else 0.42
-	_box(Vector3(0, 0.55, 0), Vector3(1.5, 0.5, long), paint, car)
-	_box(Vector3(0, 0.8 + tall / 2.0, -0.2), Vector3(1.38, tall, cabin), glass, car)
-	_box(Vector3(0, 0.84 + tall, -0.25), Vector3(1.42, 0.1, cabin - 0.3), paint, car)
+	var glass := _material(Color("4a5a7c"))
+	var tall := 0.85 if kind == "dolmus" else 0.58
+	var lumps := absi(hash(at)) % 3
+	_blob(Vector3(0, 0.6, 0), Vector3(1.55, 0.6, long), 0.29, paint, car, lumps)
+	_blob(Vector3(0, 0.72, long * 0.27), Vector3(1.32, 0.46, long * 0.42), 0.23, paint, car, lumps + 1)
+	_blob(Vector3(0, 0.78 + tall / 2.0, -0.22), Vector3(1.36, tall, cabin), minf(tall * 0.48, 0.36), glass, car, lumps)
+	_blob(Vector3(0, 0.78 + tall, -0.26), Vector3(1.3, 0.24, cabin * 0.8), 0.12, paint, car, lumps + 2)
 	if kind == "taksi":
-		_box(Vector3(0, 1.4, -0.2), Vector3(0.5, 0.18, 0.24), _material(Color("fff3c0"), 1.2), car)
-	for x: float in [-0.72, 0.72]:
+		_blob(Vector3(0, 1.48, -0.26), Vector3(0.52, 0.24, 0.3), 0.11, _material(Color("fff3c0"), 1.0), car, 0)
+	var tyre := TorusMesh.new()
+	tyre.inner_radius = 0.09
+	tyre.outer_radius = 0.34
+	tyre.rings = 12
+	tyre.ring_segments = 8
+	tyre.material = _material(Color("2b2a33"))
+	for x: float in [-0.74, 0.74]:
 		for z: float in [-long * 0.31, long * 0.31]:
-			_box(Vector3(x, 0.3, z), Vector3(0.2, 0.56, 0.58), _material(Color("17171c")), car)
-	for x: float in [-0.48, 0.48]:
-		_box(Vector3(x, 0.6, long / 2.0 + 0.01), Vector3(0.32, 0.14, 0.04), _material(Color("fff0b8"), 2.5), car)
-		_box(Vector3(x, 0.6, -long / 2.0 - 0.01), Vector3(0.32, 0.12, 0.04), _material(Color("ff3a2a"), 1.8), car)
+			_mesh(tyre, Vector3(x, 0.32, z), car).rotation_degrees.z = 90
+			_ball(Vector3(x * 1.06, 0.32, z), 0.11, _material(Color("cfc9c0")), car)
+	for x: float in [-0.46, 0.46]:
+		_ball(Vector3(x, 0.66, long / 2.0 - 0.02), 0.14, _material(Color("fff0b8"), 2.0), car)
+		_ball(Vector3(x, 0.66, -long / 2.0 + 0.03), 0.1, _material(Color("ff5a4a"), 1.4), car)
 	return car
+
+
+## Hazır yuvarlatılmış parça (Clay tekrar işlemez).
+func _blob(at: Vector3, size: Vector3, radius: float, material: Material, parent: Node3D, variant: int) -> void:
+	var instance := _mesh(Clay.rounded_box(size, radius, 0.7, 0.07, variant), at, parent)
+	instance.set_surface_override_material(0, material)
+	instance.set_meta("clay", true)
+
+
+func _ball(at: Vector3, radius: float, material: Material, parent: Node3D) -> void:
+	var ball := SphereMesh.new()
+	ball.radius = radius
+	ball.height = radius * 2.0
+	ball.radial_segments = 12
+	ball.rings = 6
+	ball.material = material
+	_mesh(ball, at, parent).set_meta("clay", true)
 
 
 ## Yere yatık, kenarları yumuşayan leke (gölge ya da ışık).
@@ -317,18 +346,33 @@ func _make_facade_textures() -> void:
 		facade.fill_rect(Rect2i(0, row * 64, 256, 3), Color(0.78, 0.78, 0.78)) # kat silmesi
 		for column in 4:
 			var origin := Vector2i(column * 64, row * 64)
-			var glass := Rect2i(origin + Vector2i(18, 16), Vector2i(28, 32))
-			facade.fill_rect(glass.grow(3), Color(0.92, 0.92, 0.92))
-			facade.fill_rect(glass, Color(0.25, 0.31, 0.43))
-			facade.fill_rect(Rect2i(origin + Vector2i(31, 16), Vector2i(2, 32)), Color(0.88, 0.88, 0.88))
-			facade.fill_rect(Rect2i(origin + Vector2i(14, 51), Vector2i(36, 3)), Color(0.68, 0.68, 0.68)) # denizlik
+			# Her pencere biraz farklı ve yuvarlak köşeli: elle yapılmış gibi.
+			var glass := Rect2i(origin + Vector2i(17 + _random.randi_range(-2, 2), 15 + _random.randi_range(-2, 2)),
+				Vector2i(28 + _random.randi_range(-2, 2), 32 + _random.randi_range(-3, 2)))
+			_round_rect(facade, glass.grow(4), 11, Color(0.92, 0.92, 0.92))
+			_round_rect(facade, glass, 9, Color(0.36, 0.44, 0.58))
+			_round_rect(facade, Rect2i(glass.position + Vector2i(glass.size.x / 2 - 1, 1), Vector2i(3, glass.size.y - 2)), 1,
+				Color(0.88, 0.88, 0.88))
+			_round_rect(facade, Rect2i(glass.position + Vector2i(-5, glass.size.y + 2), Vector2i(glass.size.x + 10, 5)), 2,
+				Color(0.72, 0.72, 0.72)) # denizlik
 			if _random.randf() < 0.25:
-				lit.fill_rect(glass, Color(1.0, 0.72, 0.4) * _random.randf_range(0.6, 1.0))
-				lit.fill_rect(Rect2i(origin + Vector2i(31, 16), Vector2i(2, 32)), Color.BLACK)
+				_round_rect(lit, glass, 9, Color(1.0, 0.72, 0.4) * _random.randf_range(0.6, 1.0))
+				_round_rect(lit, Rect2i(glass.position + Vector2i(glass.size.x / 2 - 1, 0), Vector2i(3, glass.size.y)), 0,
+					Color.BLACK)
 	facade.generate_mipmaps()
 	lit.generate_mipmaps()
 	_facade_texture = ImageTexture.create_from_image(facade)
 	_lit_texture = ImageTexture.create_from_image(lit)
+
+
+func _round_rect(image: Image, area: Rect2i, radius: int, color: Color) -> void:
+	var r := mini(radius, mini(area.size.x, area.size.y) / 2)
+	for y in range(area.position.y, area.end.y):
+		for x in range(area.position.x, area.end.x):
+			var dx := maxi(maxi(area.position.x + r - x, x - (area.end.x - 1 - r)), 0)
+			var dy := maxi(maxi(area.position.y + r - y, y - (area.end.y - 1 - r)), 0)
+			if dx * dx + dy * dy <= r * r and x >= 0 and y >= 0 and x < image.get_width() and y < image.get_height():
+				image.set_pixel(x, y, color)
 
 
 func _facade(color: Color) -> StandardMaterial3D:

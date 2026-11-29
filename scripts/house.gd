@@ -107,7 +107,7 @@ func _ready() -> void:
 func _add_window(from: Vector2, to: Vector2) -> void:
 	var center := (from + to) / 2.0
 	# Duvardan biraz taşar, iki yüzden de görünür.
-	var size := Vector3(WALL_THICKNESS + 0.04, 0.9, WALL_THICKNESS + 0.04)
+	var size := Vector3(WALL_THICKNESS + 0.12, 0.9, WALL_THICKNESS + 0.12)
 	if absf(to.x - from.x) > absf(to.y - from.y):
 		size.x = from.distance_to(to)
 	else:
