@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Diyaloğun görünümü: karakter yer tutucuları, isim etiketi, metin kutusu ve seçimler.
+## Diyaloğun görünümü: içinde konuşanın ayrıntılı çizimi olan konuşma balonu, isim ve seçimler.
 ## Hikâye burada yok; DEMO sadece görünümü denemek için örnek metindir.
 
 signal speaker_changed(speaker: String)
@@ -12,8 +12,8 @@ const GreekStyle := preload("res://scripts/greek_style.gd")
 const SafeArea := preload("res://scripts/safe_area.gd")
 
 # Dikey ekran ölçüleri (arayüz birimi)
-const BOX_HEIGHT := 230.0
-const PORTRAIT_SIZE := Vector2(210, 280)
+const BOX_HEIGHT := 250.0
+const PORTRAIT_SIZE := Vector2(144, 180)
 
 const CHARACTERS := {
 	"Derya": Color("d9645f"),
@@ -27,7 +27,7 @@ const CHARACTERS := {
 # [konuşan, sol mu, metin]
 const DEMO := [
 	["Derya", true, "Bu bir örnek diyalog satırı. Konuşan karakterin adı yukarıda yazar."],
-	["Elif", false, "Karşıdaki karakter konuşunca o parlar, diğeri kararır. Uzun cümleler kutunun içinde alt satıra geçer."],
+	["Elif", false, "Konuşanın çizimi balonun içinde görünür. Uzun cümleler alt satıra geçer."],
 	["Melis", true, "Sırada seçim ekranı var."],
 ]
 const DEMO_CHOICES := ["Birinci seçenek", "İkinci seçenek", "Üçüncü seçenek"]
@@ -40,8 +40,10 @@ var _done := Callable() # ara konuşma bitince çağrılır
 var _saved := {}
 var _typing: Tween
 
-var _left: TextureRect
-var _right: TextureRect
+var _bubble: Control
+var _row: HBoxContainer
+var _frame: PanelContainer
+var _portrait: TextureRect
 var _name_panel: PanelContainer
 var _name_label: Label
 var _text: Label
@@ -68,8 +70,6 @@ func play(lines: Array, done: Callable) -> void:
 	_script = lines
 	_done = done
 	_choices.visible = false
-	_left.visible = false
-	_right.visible = false
 	visible = true
 	process_mode = Node.PROCESS_MODE_INHERIT
 	_show_line(0)
@@ -81,8 +81,6 @@ func _finish() -> void:
 	_script = DEMO
 	_line = _saved.line
 	_choices.visible = _saved.choices
-	_left.visible = false
-	_right.visible = false
 	visible = false
 	process_mode = Node.PROCESS_MODE_DISABLED
 	done.call()
@@ -122,13 +120,21 @@ func _show_line(index: int) -> void:
 	var color: Color = CHARACTERS[speaker]
 	speaker_changed.emit(speaker)
 
-	var active := _left if on_left else _right
-	var other := _right if on_left else _left
-	active.texture = Characters.picture(speaker, "portrait")
-	active.visible = true
-	active.modulate = Color.WHITE
-	other.modulate = Color(0.45, 0.45, 0.5)
+	# Konuşanın çizimi kendi tarafında, balonun içinde.
+	_portrait.texture = Characters.picture(speaker, "portrait")
+	var backdrop := GreekStyle.plate(color.lightened(0.62))
+	for side in ["content_margin_left", "content_margin_right", "content_margin_bottom"]:
+		backdrop.set(side, 0.0)
+	_frame.add_theme_stylebox_override("panel", backdrop)
+	_row.move_child(_frame, 0 if on_left else 1)
+	_bubble.tail = 0.52 if on_left else 0.48
 
+	var anchor := 0.0 if on_left else 1.0
+	_name_panel.anchor_left = anchor
+	_name_panel.anchor_right = anchor
+	_name_panel.grow_horizontal = Control.GROW_DIRECTION_END if on_left else Control.GROW_DIRECTION_BEGIN
+	_name_panel.offset_left = 30.0 if on_left else -30.0
+	_name_panel.offset_right = _name_panel.offset_left
 	_name_label.text = speaker
 	_name_panel.add_theme_stylebox_override("panel", GreekStyle.plate(color.darkened(0.55)))
 
@@ -160,8 +166,6 @@ func _show_choices(options: Array) -> void:
 func _on_choice() -> void:
 	# Örnek baştan başlar.
 	_choices.visible = false
-	_left.visible = false
-	_right.visible = false
 	_show_line(0)
 
 
@@ -175,10 +179,8 @@ func _build_ui() -> void:
 	var floor_line := SafeArea.bottom(self) + 6.0
 	var box_top := floor_line + BOX_HEIGHT
 
-	_left = _make_portrait(screen, 0.25, box_top - 24.0)
-	_right = _make_portrait(screen, 0.75, box_top - 24.0)
-
 	var panel: Control = GreekPanel.new()
+	_bubble = panel
 	panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	panel.offset_left = 12.0
 	panel.offset_right = -12.0
@@ -187,26 +189,43 @@ func _build_ui() -> void:
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	screen.add_child(panel)
 
-	# Yazılar sütunların ve meander şeritlerinin içinde kalır.
+	_row = HBoxContainer.new()
+	_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_row.offset_left = 14.0
+	_row.offset_right = -14.0
+	_row.offset_top = 32.0 # İsim levhasına yer bırak.
+	_row.offset_bottom = -14.0
+	_row.add_theme_constant_override("separation", 14)
+	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(_row)
+
+	_frame = PanelContainer.new()
+	_frame.custom_minimum_size = PORTRAIT_SIZE
+	_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_row.add_child(_frame)
+	_portrait = TextureRect.new()
+	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frame.add_child(_portrait)
+
 	var box := VBoxContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	box.offset_left = 26.0
-	box.offset_right = -26.0
-	box.offset_top = 36.0 # İsim levhasına yer bırak.
-	box.offset_bottom = -18.0
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(box)
+	_row.add_child(box)
 
 	_text = Label.new()
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_text.add_theme_font_override("font", Fonts.classic())
-	_text.add_theme_font_size_override("font_size", 23)
+	_text.add_theme_font_size_override("font_size", 21)
 	_text.add_theme_color_override("font_color", GreekPanel.INK)
 	box.add_child(_text)
 
 	_hint = Label.new()
-	_hint.text = "Devam etmek için dokun ▶"
+	_hint.text = "Dokun ▶"
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hint.add_theme_font_override("font", Fonts.classic())
 	_hint.add_theme_font_size_override("font_size", 16)
@@ -217,8 +236,8 @@ func _build_ui() -> void:
 	_name_panel = PanelContainer.new()
 	_name_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_name_panel.offset_left = 30.0
-	_name_panel.offset_top = -box_top - 26.0
-	_name_panel.offset_bottom = -box_top + 24.0
+	_name_panel.offset_top = -box_top - 30.0
+	_name_panel.offset_bottom = -box_top + 20.0
 	_name_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	screen.add_child(_name_panel)
 
@@ -239,22 +258,3 @@ func _build_ui() -> void:
 	_choices.add_theme_constant_override("separation", 14)
 	_choices.visible = false
 	center.add_child(_choices)
-
-
-func _make_portrait(parent: Control, anchor_x: float, above: float) -> TextureRect:
-	var portrait := TextureRect.new()
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	portrait.anchor_left = anchor_x
-	portrait.anchor_right = anchor_x
-	portrait.anchor_top = 1.0
-	portrait.anchor_bottom = 1.0
-	portrait.offset_left = -PORTRAIT_SIZE.x / 2.0
-	portrait.offset_right = PORTRAIT_SIZE.x / 2.0
-	portrait.offset_top = -above - PORTRAIT_SIZE.y
-	portrait.offset_bottom = -above
-	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	portrait.visible = false
-	parent.add_child(portrait)
-	return portrait

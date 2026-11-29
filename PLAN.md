@@ -9,6 +9,8 @@ Hikâye tek bir akşamda, 5 saatte geçiyor. Her saat bir bölüm ve 10 dakika s
 - Ev 3D, kamera üstten ve önden bakar (bebek evi gibi).
 - Karakterler 3D dünyanın içinde duran özgün piksel resimlerdir; 6 yönden çizilmiştir ve kameraya göre değişir.
   Resimler `assets/characters` klasöründe, `tools/bake_characters.gd` ile üretilir.
+  Sprite'lar çiftlik oyunu tarzında iri başlı 24x40 piksel (`tools/pixel_sprites.gd`); konuşma balonunun
+  içinde ayrıntılı çizim portreler görünür (480x600, `tools/portrait_art.gd`).
 - Konuşmalar ekranın altındaki diyalog kutusunda, saat ekranın üstünde.
 
 ## Dış dünya

@@ -10,6 +10,11 @@ const SKIN_MARGIN := 24 # PNG'nin köşelerinden gerilmeyen pay (piksel)
 
 ## PNG dosyasının adı (uzantısız).
 var skin := "dialogue_box"
+## Konuşma balonu kuyruğu: genişliğin oranı (0..1), negatifse yok.
+var tail := -1.0:
+	set(value):
+		tail = value
+		queue_redraw()
 
 
 func _ready() -> void:
@@ -34,6 +39,11 @@ func _draw() -> void:
 	style.shadow_color = Color(0, 0, 0, 0.35)
 	style.shadow_size = 6
 	draw_style_box(style, area)
+	if tail >= 0.0:
+		var x := size.x * tail
+		var points := PackedVector2Array([Vector2(x - 16, 2.5), Vector2(x + 2, -22), Vector2(x + 16, 2.5)])
+		draw_colored_polygon(points, Color(style.bg_color, 1.0))
+		draw_polyline(points, GOLD, 2.0, true)
 	# Köşe süsü
 	for corner in [Vector2(10, 10), Vector2(size.x - 10, 10), Vector2(10, size.y - 10), size - Vector2(10, 10)]:
 		var inward := Vector2(signf(size.x / 2.0 - corner.x), signf(size.y / 2.0 - corner.y))

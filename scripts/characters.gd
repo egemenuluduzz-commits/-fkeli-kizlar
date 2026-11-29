@@ -22,8 +22,8 @@ const NAME_COLORS := {
 	"Derya": Color("ffb3ad"), "Elif": Color("b3d1ff"), "Zeynep": Color("bdeec0"),
 	"Melis": Color("e8c2ff"), "Nermin Hanım": Color("ffe0a3"), "Kerem": Color("b0ecec"),
 }
-# Resim 80x120 piksel ve 2 metrelik alanı kaplar.
-const PIXEL_SIZE := 2.0 / 120.0
+# Resim 24x40 piksel; iri pikselli, iri başlı karakterler.
+const PIXEL_SIZE := 1.65 / 40.0
 # Akşam ışığına uysun diye resimlere hafif sıcak ton.
 const EVENING_TINT := Color(0.97, 0.9, 0.86)
 const FLOOR := 0.02
