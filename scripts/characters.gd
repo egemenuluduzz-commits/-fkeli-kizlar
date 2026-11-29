@@ -7,13 +7,13 @@ extends Node3D
 
 # ad: [klasör, yer (x, z), karakterin baktığı yön (derece, 0 = evin önü)]
 const CAST := {
-	"Derya": ["derya", Vector2(2.9, 2.5), 0.0],
-	"Elif": ["elif", Vector2(7.4, 2.6), 0.0],
-	"Zeynep": ["zeynep", Vector2(10.65, 2.5), 0.0],
-	"Melis": ["melis", Vector2(13.0, 2.6), 0.0],
+	"Derya": ["derya", Vector2(2.6, 2.2), 0.0],
+	"Elif": ["elif", Vector2(6.9, 1.6), 0.0],
+	"Zeynep": ["zeynep", Vector2(10.5, 2.4), 0.0],
+	"Melis": ["melis", Vector2(13.1, 1.75), 0.0],
 	"Nermin Hanım": ["nermin", Vector2(7.1, 15.6), 0.0], # karşı dairede oturur
-	"Kerem": ["kerem", Vector2(5.0, 7.4), 0.0],
-	"Ada": ["ada", Vector2(8.3, 2.65), -30.0], # Elif'in liseli yeğeni, onun odasında
+	"Kerem": ["kerem", Vector2(9.75, 9.15), 0.0],
+	"Ada": ["ada", Vector2(8.0, 2.4), -30.0], # Elif'in liseli yeğeni, onun odasında
 }
 # Boyu diğerlerinden kısa olanlar
 const HEIGHTS := {"Ada": 0.9}

@@ -92,84 +92,67 @@ func _neighbour_flat() -> void:
 
 
 func _bedrooms() -> void:
-	# Oda 1: Derya
-	_put("rugRectangle", 1.4, 0.8, 1.8, LEFT, 0.0, DERYA.lightened(0.5))
-	_put("bedDouble", 0.1, 1.15, 2.0, LEFT, 0.0, DERYA)
-	for z in [0.4, 3.1]:
-		_put("sideTableDrawers", 0.1, z, 1.4, LEFT)
-		_put("lampSquareTable", 0.15, z + 0.27, 1.4, LEFT, 0.53)
-	_put("desk", 2.6, 0.1, 2.0)
-	_put("computerScreen", 2.95, 0.2, 1.8, BACK, 0.76)
-	_put("computerKeyboard", 3.05, 0.55, 1.5, BACK, 0.76)
-	_put("chairDesk", 3.05, 0.9, 1.7, FRONT, 0.0, DERYA)
-	_put("bookcaseClosedWide", 3.82, 1.2, 2.0, RIGHT)
-	_put("pottedPlant", 0.15, 3.85, 1.6)
+	# Oda 1: Derya (L biçimli; yüklük girintide)
+	_put("rugRound", 1.3, 1.9, 1.3, BACK, 0.0, DERYA.lightened(0.5))
+	_put("bedDouble", 0.1, 0.12, 1.75, LEFT, 0.0, DERYA)
+	_put("desk", 2.25, 0.1, 1.7)
+	_put("chairDesk", 2.65, 0.85, 1.6, FRONT, 0.0, DERYA)
+	_put("bookcaseClosedDoors", 0.1, 3.55, 1.7, LEFT)
+	_put("pottedPlant", 1.5, 4.1, 1.3)
 
-	# Oda 2: Elif, şövale
-	_put("rugRound", 7.1, 1.9, 1.3, BACK, 0.0, ELIF.lightened(0.4))
-	_put("bedSingle", 8.3, 0.1, 1.7, BACK, 0.0, ELIF)
-	_put("desk", 6.3, 0.1, 1.8)
-	_put("laptop", 6.7, 0.2, 1.6, BACK, 0.69)
-	_put("chairDesk", 6.65, 0.85, 1.6, FRONT, 0.0, ELIF)
-	_put("bookcaseClosedDoors", 8.87, 2.9, 1.8, RIGHT)
-	_box(6.35, 2.3, 0.08, 0.8, 0.9, Color("f4f4f2"), 0.4) # tuval
-	_box(6.36, 2.66, 0.06, 0.08, 0.4, Color("5e3d29"))
+	# Oda 2: Elif ve yeğeni Ada; şövale
+	_put("bedSingle", 5.28, 0.12, 1.6, LEFT, 0.0, ELIF)
+	_put("desk", 5.3, 2.7, 1.5, FRONT)
+	_put("chairDesk", 5.6, 2.05, 1.5, BACK, 0.0, ELIF)
+	_box(8.75, 1.0, 0.08, 0.75, 0.85, Color("f4f4f2"), 0.4) # tuval
+	_box(8.76, 1.33, 0.06, 0.08, 0.4, Color("5e3d29"))
 
-	# Oda 3: Zeynep, kitaplar
-	_put("rugRound", 9.95, 1.9, 1.2, BACK, 0.0, ZEYNEP.lightened(0.4))
-	_put("bedSingle", 11.12, 0.1, 1.7, BACK, 0.0, ZEYNEP)
-	_put("desk", 9.5, 0.1, 1.8)
-	_put("computerScreen", 9.8, 0.18, 1.6, BACK, 0.69)
-	_put("books", 10.4, 0.35, 1.8, BACK, 0.69)
-	_put("chairDesk", 9.85, 0.85, 1.6, FRONT, 0.0, ZEYNEP)
-	for z in [1.4, 2.15]:
-		_put("bookcaseOpen", 9.48, z, 1.8, LEFT)
-		_put("books", 9.55, z + 0.2, 1.8, LEFT, 0.62)
-	_put("bookcaseClosedDoors", 11.67, 2.9, 1.8, RIGHT)
+	# Oda 3: Zeynep; kitaplar
+	_put("bedSingle", 9.08, 0.12, 1.6, BACK, 0.0, ZEYNEP)
+	_put("desk", 10.35, 0.1, 1.6)
+	_put("chairDesk", 10.7, 0.8, 1.5, FRONT, 0.0, ZEYNEP)
+	for z in [2.15, 2.85]:
+		_put("bookcaseOpen", 9.08, z, 1.35, LEFT)
+		_put("books", 9.15, z + 0.2, 1.7, LEFT, 0.56)
 
-	# Oda 4: Melis, küçük oda
-	_put("bedSingle", 13.5, 0.1, 1.6, BACK, 0.0, MELIS)
-	_put("bear", 13.75, 1.3, 1.0, BACK, 0.6)
-	_put("desk", 12.3, 0.1, 1.4)
-	_put("laptop", 12.6, 0.15, 1.4, BACK, 0.53)
-	_put("chairDesk", 12.55, 0.7, 1.5, FRONT, 0.0, MELIS)
-	_put("lampRoundFloor", 12.32, 1.6, 1.8)
-	_put("bookcaseClosedDoors", 13.99, 2.8, 1.7, RIGHT)
+	# Oda 4: Melis, küçücük
+	_put("bedSingle", 13.5, 0.1, 1.55, BACK, 0.0, MELIS)
+	_put("bear", 13.75, 1.2, 1.0, BACK, 0.58)
+	_put("desk", 11.7, 0.1, 1.4)
+	_put("chairDesk", 11.75, 0.62, 1.1, FRONT, 0.0, MELIS)
+	_put("bookcaseClosedDoors", 14.1, 2.05, 1.25, RIGHT)
 
 
 func _living_room() -> void:
 	_put("cabinetTelevision", 1.2, 5.7, 2.2)
-	_put("speaker", 0.75, 5.7, 1.8)
-	_put("speaker", 3.05, 5.7, 1.8)
 	_put("tableCoffee", 1.4, 7.4, 2.0)
 	_put("loungeSofa", 0.95, 8.55, 2.3, FRONT, 0.0, LIVING)
-	_put("loungeChair", 3.55, 7.0, 2.0, RIGHT, 0.0, LIVING)
+	_put("loungeChair", 3.4, 7.0, 1.8, RIGHT, 0.0, Color("8a5a3a"))
 	_put("lampRoundFloor", 0.3, 9.9, 2.0)
-	_put("pottedPlant", 5.4, 10.35, 2.0)
-	# Yemek masası: dört kız, dört sandalye
-	_put("table", 4.3, 8.6, 2.0, LEFT)
-	for z in [8.85, 9.65]:
-		_put("chairCushion", 3.85, z, 2.0, LEFT, 0.0, LIVING)
-		_put("chairCushion", 5.25, z, 2.0, RIGHT, 0.0, LIVING)
+	_put("pottedPlant", 5.45, 10.35, 1.8)
+	# Küçük yemek masası, birbirine uymayan sandalyeler
+	_put("table", 4.25, 8.8, 1.7, LEFT)
+	_put("chairCushion", 3.85, 8.95, 1.8, LEFT, 0.0, LIVING)
+	_put("chair", 3.85, 9.55, 1.8, LEFT)
+	_put("chair", 5.1, 8.95, 1.8, RIGHT)
 
 
 func _wet_rooms() -> void:
-	# Banyo 2 (giyinme dolapları da burada)
-	_put("showerRound", 5.22, 0.08, 1.6)
-	_put("toilet", 5.35, 1.2, 1.6, RIGHT)
-	_put("bathroomSink", 5.66, 1.95, 1.6, RIGHT)
-	_put("bathroomMirror", 5.9, 1.98, 1.6, RIGHT, 1.05)
-	_put("bookcaseClosedDoors", 4.48, 2.35, 1.6, LEFT)
-	_put("bookcaseClosedDoors", 4.48, 3.0, 1.6, LEFT)
+	# Banyo 2
+	_put("showerRound", 4.45, 0.08, 1.2)
+	_put("toilet", 3.66, 0.12, 1.15, LEFT)
+	_put("bathroomSink", 4.85, 1.3, 1.0, RIGHT)
 	# Banyo
-	_put("bathtub", 9.98, 6.0, 1.6, RIGHT)
-	_put("bathroomSink", 8.28, 6.25, 1.6, LEFT)
-	_put("bathroomMirror", 8.28, 6.28, 1.6, LEFT, 1.05)
-	_put("washer", 8.28, 7.25, 1.6, LEFT)
-	_put("toilet", 8.95, 7.2, 1.5, FRONT)
+	_put("showerRound", 10.1, 5.7, 1.5)
+	_put("bathroomSink", 8.48, 6.3, 1.5, LEFT)
+	_put("bathroomCabinet", 8.5, 5.68, 1.5, BACK, 0.9)
 	# WC
-	_put("toilet", 10.15, 8.5, 1.6, RIGHT)
-	_put("bathroomSink", 9.0, 8.08, 1.6)
+	_put("toilet", 10.42, 7.7, 1.15, RIGHT)
+	_put("bathroomSink", 10.55, 7.08, 1.0)
+	# Çamaşırlık
+	_put("washer", 4.68, 5.68, 1.25)
+	_put("bookcaseOpen", 4.68, 6.45, 1.15, LEFT)
+	_put("cardboardBoxOpen", 4.7, 7.25, 1.0)
 
 
 func _kitchen() -> void:
@@ -180,8 +163,6 @@ func _kitchen() -> void:
 	_put("kitchenCabinetDrawer", 13.52, 7.46, 2.0, RIGHT)
 	_put("hoodModern", 13.86, 6.6, 2.0, RIGHT, 1.4)
 	_put("kitchenCabinetUpperDouble", 13.98, 7.46, 2.0, RIGHT, 1.35)
-	_put("kitchenCoffeeMachine", 13.7, 5.8, 1.7, BACK, 0.9)
-	_put("toaster", 12.65, 5.75, 1.6, BACK, 0.9)
 	_put("kitchenMicrowave", 13.9, 7.6, 1.7, RIGHT, 0.9)
 	_put("kitchenFridge", 13.84, 10.0, 2.0, RIGHT)
 	_put("trashcan", 12.9, 10.4, 1.4)
@@ -192,15 +173,16 @@ func _kitchen() -> void:
 
 
 func _other() -> void:
-	# Antre
-	_put("rugDoormat", 6.7, 10.45, 1.8, BACK, 0.0, Color("8a6a4a"))
-	_put("sideTableDrawers", 6.1, 9.0, 1.5, LEFT)
-	_put("coatRackStanding", 6.15, 10.2, 1.8)
+	# Antre ve ayakkabılık girintisi
+	_put("sideTableDrawers", 8.5, 7.08, 1.4)
+	_put("coatRackStanding", 6.12, 10.3, 1.6)
+	# Misafir odası
+	_put("desk", 8.55, 10.4, 1.25, FRONT)
+	_put("chairDesk", 9.6, 10.35, 1.1, FRONT, 0.0, LIVING)
+	_put("lampRoundTable", 8.65, 10.45, 1.4, BACK, 0.53)
 	# Kiler
-	for z in [9.6, 10.27]:
-		_put("bookcaseOpen", 8.28, z, 1.6, LEFT)
-	_put("cardboardBoxClosed", 9.0, 9.6, 1.8)
-	_put("cardboardBoxOpen", 9.5, 9.6, 1.4)
+	_put("bookcaseOpen", 14.0, 3.1, 1.5, RIGHT)
+	_put("cardboardBoxClosed", 13.95, 3.95, 1.5)
 	# Salon balkonu: kapının önü ve korkuluk boyu açık kalır.
 	_put("tableCoffee", -1.42, 9.85, 1.2, LEFT)
 	_put("chair", -1.38, 9.35, 1.7)
@@ -209,7 +191,6 @@ func _other() -> void:
 	# Mutfak balkonu
 	_put("pottedPlant", 15.35, 7.8, 1.8)
 	_put("pottedPlant", 15.35, 10.3, 1.8)
-
 
 ## y: modelin altının yerden yüksekliği. tint: kumaş kısımlarının rengi.
 func _put(model: String, x: float, z: float, factor: float, back := BACK, y := 0.0,

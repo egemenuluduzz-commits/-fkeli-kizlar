@@ -6,11 +6,11 @@ extends Node3D
 const Surfaces := preload("res://scripts/surfaces.gd")
 
 const TILED := ["Banyo", "Banyo 2", "WC", "Mutfak", "Komşu banyo", "Komşu mutfak"]
-const STONE := ["Balkon", "Kiler", "Sahanlık"]
-const HALLS := ["Hol", "Antre", "Komşu antre", "Komşu hol"] # bej seramik
+const STONE := ["Balkon", "Kiler", "Sahanlık", "Çamaşır"]
+const HALLS := ["Antre", "Komşu antre", "Komşu hol"] # bej seramik; sofa ahşaptır
 # Türkiye'deki dairelerden: kızıl kahve parke, bej karo, kırık beyaz duvar, bal rengi
 # ahşap doğrama, beyaz çelik kapı ve antrasit kasa.
-const PARQUET := Color("8a4a2e")
+const PARQUET := Color("7c4630") # geniş, koyu ahşap döşeme
 const HALL_TILE := Color("c7a083")
 const PAINT := Color("eee7d8")
 const TRIM := Color("f7f4ee")
@@ -20,10 +20,8 @@ const STEEL_WHITE := Color("ecebe6")
 const BRASS := Color("cda349")
 # Yatak odası kapı kanatları: [menteşe (x, z), açıldığı yön]
 const LEAVES := [
-	# Yer olan kapılar holde duvara yaslanır (camı görünür); Banyo 2 kapısı içeri açılır.
-	[Vector2(2.82, 4.57), Vector2(-1, 0)], [Vector2(5.75, 4.4), Vector2(0, -1)],
-	[Vector2(7.48, 4.57), Vector2(1, 0)], [Vector2(10.58, 4.57), Vector2(1, 0)],
-	[Vector2(13.48, 4.57), Vector2(1, 0)],
+	[Vector2(7.6, 3.57), Vector2(1, 0)], # Oda 2 ve 3: holde duvara yaslı
+	[Vector2(10.8, 4.07), Vector2(1, 0)],
 ]
 const DOOR_HEIGHT := 1.55
 ## Kapısı kapalı olduğu için yürünemeyen komşu daire (oda adları bununla başlar).
@@ -33,31 +31,44 @@ const NEIGHBOUR_DOOR := Vector3(7.1, 0.0, 14.2)
 
 # Sıcak ampul ışıkları: [x, z, güç]
 const LAMPS := [
-	[2.2, 2.2, 0.7], [7.8, 2.2, 0.5], [10.8, 2.2, 0.5], [13.3, 2.2, 0.5],
-	[3.0, 8.4, 0.9], [12.4, 8.4, 0.6], [7.1, 8.0, 0.4],
+	[1.8, 1.8, 0.7], [7.1, 1.6, 0.6], [10.3, 2.0, 0.5], [13.0, 1.5, 0.5], [6.0, 4.8, 0.5],
+	[2.4, 8.4, 0.9], [9.7, 9.7, 0.5], [12.7, 8.4, 0.6], [7.2, 8.4, 0.4],
 	[7.4, 12.8, 0.4], [2.5, 16.6, 0.8], [12.0, 17.3, 0.9], [6.0, 22.6, 0.6],
 ]
-
 const WALL_HEIGHT := 2.2
 const INNER_WALL_HEIGHT := 1.6 # İç duvarlar biraz kısa, odalar görünsün.
 const LOW_WALL_HEIGHT := 0.35 # Öndeki duvar kısa, içerisi görünsün.
 const RAILING_HEIGHT := 0.9
 const WALL_THICKNESS := 0.15
 
-# 4+1 daire: yatak odaları arkada, ortada hol, önde salon, antre, ıslak hacimler ve mutfak.
+# Eski Balkan evinden esinlenen öğrenci evi: ortada kıvrılan "sofa" (hol), çevresinde küçük ve
+# düzensiz odalar, sokağa taşan cumba, girişte küçük misafir odası.
+# Aynı adlı birkaç dikdörtgen birlikte L ya da zikzak biçimli tek bir mekândır.
 # [ad, x, z, genişlik, derinlik, zemin rengi]
 const ROOMS := [
-	["Oda 1", 0.0, 0.0, 4.4, 4.4, Color("c98f8f")], # en büyük oda, 19 m²
-	["Banyo 2", 4.4, 0.0, 1.8, 4.4, Color("a9d3d6")], # girişi holden
-	["Oda 2", 6.2, 0.0, 3.2, 4.4, Color("8fa9c9")], # 14 m²
-	["Oda 3", 9.4, 0.0, 2.8, 4.4, Color("9cc29a")], # 12 m²
-	["Oda 4", 12.2, 0.0, 2.3, 4.4, Color("c4a3cf")], # 10 m²
-	["Hol", 0.0, 4.4, 14.5, 1.2, Color("a17c58")],
-	["Salon", 0.0, 5.6, 6.0, 5.4, Color("b58a5e")],
-	["Antre", 6.0, 5.6, 2.2, 5.4, Color("a17c58")],
-	["Banyo", 8.2, 5.6, 2.8, 2.4, Color("a9d3d6")],
-	["WC", 8.2, 8.0, 2.8, 1.5, Color("bfe0e2")],
-	["Kiler", 8.2, 9.5, 2.8, 1.5, Color("b9a58f")],
+	["Oda 1", 0.0, 0.0, 3.6, 3.4, Color("c98f8f")], # L biçimli, yüklük girintili
+	["Oda 1", 0.0, 3.4, 2.0, 1.2, Color("c98f8f")],
+	["Banyo 2", 3.6, 0.0, 1.6, 2.4, Color("a9d3d6")],
+	["Oda 2", 5.2, 0.0, 3.8, 3.4, Color("8fa9c9")],
+	["Cumba", 6.0, -0.8, 2.2, 0.8, Color("8fa9c9")],
+	["Oda 3", 9.0, 0.0, 2.6, 3.9, Color("9cc29a")],
+	["Oda 4", 11.6, 0.0, 2.9, 3.0, Color("c4a3cf")],
+	["Kiler", 13.0, 3.0, 1.5, 1.4, Color("b9a58f")],
+	["Hol", 3.6, 2.4, 1.6, 2.2, Color("a17c58")],
+	["Hol", 2.0, 3.4, 1.6, 1.2, Color("a17c58")],
+	["Hol", 5.2, 3.4, 3.8, 1.2, Color("a17c58")],
+	["Hol", 11.6, 3.0, 1.4, 1.4, Color("a17c58")],
+	["Hol", 9.0, 3.9, 2.6, 0.7, Color("a17c58")],
+	["Hol", 0.0, 4.6, 11.6, 1.0, Color("a17c58")],
+	["Hol", 11.6, 4.4, 2.9, 1.2, Color("a17c58")],
+	["Salon", 0.0, 5.6, 4.6, 5.4, Color("b58a5e")],
+	["Salon", 4.6, 7.8, 1.4, 3.2, Color("b58a5e")],
+	["Çamaşır", 4.6, 5.6, 1.4, 2.2, Color("b9a58f")],
+	["Antre", 6.0, 5.6, 2.4, 5.4, Color("a17c58")],
+	["Antre", 8.4, 7.0, 1.2, 1.4, Color("a17c58")], # ayakkabılık girintisi
+	["Banyo", 8.4, 5.6, 2.6, 1.4, Color("a9d3d6")],
+	["WC", 9.6, 7.0, 1.4, 1.4, Color("bfe0e2")],
+	["Misafir", 8.4, 8.4, 2.6, 2.6, Color("b58a5e")], # girişteki küçük oda
 	["Mutfak", 11.0, 5.6, 3.5, 5.4, Color("d9c89a")],
 	["Balkon", -1.5, 6.4, 1.5, 4.4, Color("8d8d8d")],
 	["Balkon", 14.5, 7.6, 1.5, 3.4, Color("8d8d8d")], # mutfak balkonu
@@ -76,40 +87,63 @@ const ROOMS := [
 
 # [başlangıç, bitiş] noktaları dış duvardaki pencerelerdir.
 const WINDOWS := [
-	[Vector2(1.3, 0), Vector2(3.1, 0)],
-	[Vector2(4.9, 0), Vector2(5.7, 0)],
-	[Vector2(7.0, 0), Vector2(8.6, 0)],
-	[Vector2(10.1, 0), Vector2(11.5, 0)],
-	[Vector2(12.8, 0), Vector2(13.9, 0)],
-	[Vector2(0, 1.3), Vector2(0, 3.1)],
+	[Vector2(1.2, 0), Vector2(2.4, 0)],
+	[Vector2(4.0, 0), Vector2(4.8, 0)],
+	[Vector2(6.35, -0.8), Vector2(7.85, -0.8)], # cumba
+	[Vector2(6.0, -0.65), Vector2(6.0, -0.15)],
+	[Vector2(8.2, -0.65), Vector2(8.2, -0.15)],
+	[Vector2(9.7, 0), Vector2(10.9, 0)],
+	[Vector2(12.4, 0), Vector2(13.4, 0)],
+	[Vector2(0, 1.2), Vector2(0, 2.4)],
 	[Vector2(0, 6.0), Vector2(0, 7.2)],
-	[Vector2(14.5, 1.3), Vector2(14.5, 3.1)],
+	[Vector2(14.5, 0.8), Vector2(14.5, 2.0)],
 	[Vector2(14.5, 6.0), Vector2(14.5, 7.2)],
 ]
 
 # [başlangıç, bitiş, yükseklik, kapılar]
 # Kapı: Vector2(duvarın başından kapı ortasına uzaklık, kapı genişliği)
 var _walls := [
-	# Dış duvarlar
-	[Vector2(0, 0), Vector2(14.5, 0), WALL_HEIGHT, []],
+	# Dış duvarlar ve cumba
+	[Vector2(0, 0), Vector2(6.0, 0), WALL_HEIGHT, []],
+	[Vector2(6.0, 0), Vector2(6.0, -0.8), WALL_HEIGHT, []],
+	[Vector2(6.0, -0.8), Vector2(8.2, -0.8), WALL_HEIGHT, []],
+	[Vector2(8.2, -0.8), Vector2(8.2, 0), WALL_HEIGHT, []],
+	[Vector2(8.2, 0), Vector2(14.5, 0), WALL_HEIGHT, []],
 	[Vector2(0, 0), Vector2(0, 11), WALL_HEIGHT, [Vector2(8.6, 1.4)]], # salon balkon kapısı
 	[Vector2(14.5, 0), Vector2(14.5, 11), WALL_HEIGHT, [Vector2(9.3, 0.9)]], # mutfak balkon kapısı
 	[Vector2(0, 11), Vector2(14.5, 11), LOW_WALL_HEIGHT, [Vector2(7.1, 1.1)]], # giriş kapısı
-	# Yatak odaları
-	[Vector2(0, 4.4), Vector2(14.5, 4.4), INNER_WALL_HEIGHT,
-		[Vector2(3.4, 0.9), Vector2(5.3, 0.9), Vector2(6.9, 0.9), Vector2(10.0, 0.9), Vector2(12.9, 0.9)]],
-	[Vector2(4.4, 0), Vector2(4.4, 4.4), INNER_WALL_HEIGHT, []],
-	[Vector2(6.2, 0), Vector2(6.2, 4.4), INNER_WALL_HEIGHT, []],
-	[Vector2(9.4, 0), Vector2(9.4, 4.4), INNER_WALL_HEIGHT, []],
-	[Vector2(12.2, 0), Vector2(12.2, 4.4), INNER_WALL_HEIGHT, []],
-	# Holün önü: salon, (antre açık), banyo, mutfak
-	[Vector2(0, 5.6), Vector2(6.0, 5.6), INNER_WALL_HEIGHT, [Vector2(4.6, 1.6)]],
-	[Vector2(8.2, 5.6), Vector2(14.5, 5.6), INNER_WALL_HEIGHT, [Vector2(1.4, 0.95), Vector2(3.75, 1.1)]],
-	[Vector2(6.0, 5.6), Vector2(6.0, 11), INNER_WALL_HEIGHT, []],
-	[Vector2(8.2, 5.6), Vector2(8.2, 11), INNER_WALL_HEIGHT, [Vector2(3.15, 0.95)]], # WC kapısı
-	[Vector2(8.2, 8.0), Vector2(11.0, 8.0), INNER_WALL_HEIGHT, []],
-	[Vector2(8.2, 9.5), Vector2(11.0, 9.5), INNER_WALL_HEIGHT, []],
-	[Vector2(11.0, 5.6), Vector2(11.0, 11), INNER_WALL_HEIGHT, [Vector2(4.65, 0.95)]], # kiler kapısı
+	# Oda 1 (yüklük girintisiyle) ve küçük banyo
+	[Vector2(3.6, 0), Vector2(3.6, 3.4), INNER_WALL_HEIGHT, []],
+	[Vector2(2.0, 3.4), Vector2(3.6, 3.4), INNER_WALL_HEIGHT, [Vector2(0.8, 0.95)]],
+	[Vector2(2.0, 3.4), Vector2(2.0, 4.6), INNER_WALL_HEIGHT, []],
+	[Vector2(0, 4.6), Vector2(2.0, 4.6), INNER_WALL_HEIGHT, []],
+	[Vector2(3.6, 2.4), Vector2(5.2, 2.4), INNER_WALL_HEIGHT, [Vector2(0.8, 0.95)]],
+	[Vector2(5.2, 0), Vector2(5.2, 3.4), INNER_WALL_HEIGHT, []],
+	# Diğer yatak odaları, farklı derinliklerde
+	[Vector2(5.2, 3.4), Vector2(9.0, 3.4), INNER_WALL_HEIGHT, [Vector2(1.9, 0.95)]],
+	[Vector2(9.0, 0), Vector2(9.0, 3.9), INNER_WALL_HEIGHT, []],
+	[Vector2(9.0, 3.9), Vector2(11.6, 3.9), INNER_WALL_HEIGHT, [Vector2(1.3, 0.95)]],
+	[Vector2(11.6, 0), Vector2(11.6, 3.9), INNER_WALL_HEIGHT, []],
+	[Vector2(11.6, 3.0), Vector2(14.5, 3.0), INNER_WALL_HEIGHT, [Vector2(0.75, 0.95)]],
+	[Vector2(13.0, 3.0), Vector2(13.0, 4.4), INNER_WALL_HEIGHT, [Vector2(0.7, 0.9)]], # kiler
+	[Vector2(13.0, 4.4), Vector2(14.5, 4.4), INNER_WALL_HEIGHT, []],
+	# Sofanın önü
+	[Vector2(0, 5.6), Vector2(4.6, 5.6), INNER_WALL_HEIGHT, [Vector2(3.4, 1.2)]], # salon
+	[Vector2(4.6, 5.6), Vector2(6.0, 5.6), INNER_WALL_HEIGHT, []],
+	[Vector2(8.4, 5.6), Vector2(11.0, 5.6), INNER_WALL_HEIGHT, [Vector2(1.3, 0.95)]], # banyo
+	[Vector2(11.0, 5.6), Vector2(14.5, 5.6), INNER_WALL_HEIGHT, [Vector2(0.95, 1.1)]], # mutfak
+	# Çamaşırlık ve salon
+	[Vector2(4.6, 5.6), Vector2(4.6, 7.8), INNER_WALL_HEIGHT, []],
+	[Vector2(4.6, 7.8), Vector2(6.0, 7.8), INNER_WALL_HEIGHT, []],
+	[Vector2(6.0, 5.6), Vector2(6.0, 7.8), INNER_WALL_HEIGHT, [Vector2(1.1, 0.95)]],
+	[Vector2(6.0, 7.8), Vector2(6.0, 11), INNER_WALL_HEIGHT, [Vector2(1.8, 1.0)]],
+	# Giriş tarafı: banyo, ayakkabılık girintisi, WC, misafir odası
+	[Vector2(8.4, 5.6), Vector2(8.4, 7.0), INNER_WALL_HEIGHT, []],
+	[Vector2(8.4, 7.0), Vector2(11.0, 7.0), INNER_WALL_HEIGHT, []],
+	[Vector2(9.6, 7.0), Vector2(9.6, 8.4), INNER_WALL_HEIGHT, [Vector2(0.7, 0.95)]], # WC
+	[Vector2(8.4, 8.4), Vector2(11.0, 8.4), INNER_WALL_HEIGHT, []],
+	[Vector2(8.4, 8.4), Vector2(8.4, 11), INNER_WALL_HEIGHT, [Vector2(1.2, 1.0)]], # misafir
+	[Vector2(11.0, 5.6), Vector2(11.0, 11), INNER_WALL_HEIGHT, []],
 	# Balkon korkulukları
 	[Vector2(-1.5, 6.4), Vector2(0, 6.4), RAILING_HEIGHT, []],
 	[Vector2(-1.5, 6.4), Vector2(-1.5, 10.8), RAILING_HEIGHT, []],
@@ -138,7 +172,6 @@ var _walls := [
 	[Vector2(11.2, 20.5), Vector2(11.2, 25.2), INNER_WALL_HEIGHT, []],
 ]
 
-
 func _ready() -> void:
 	for child in get_children():
 		child.free()
@@ -151,9 +184,8 @@ func _ready() -> void:
 	_add_doors()
 	_add_room_doors()
 	_add_balcony_door()
-	_add_radiator()
+	_add_timber()
 	_add_stairs()
-	_add_elevator()
 	for lamp in LAMPS:
 		var light := OmniLight3D.new()
 		light.position = Vector3(lamp[0], 1.9, lamp[1])
@@ -237,39 +269,33 @@ func _add_balcony_door() -> void:
 		_add_box(Vector3(-0.38, y, 7.9), Vector3(0.5, 0.5, 0.1), glass)
 
 
-## Pencere altındaki beyaz panel radyatör.
-func _add_radiator() -> void:
-	var white := _true("plaster", TRIM)
-	_add_box(Vector3(0.14, 0.4, 6.6), Vector3(0.08, 0.46, 1.15), white)
-	for i in 7:
-		_add_box(Vector3(0.2, 0.4, 6.12 + i * 0.16), Vector3(0.05, 0.4, 0.07), white)
+## Eski Balkan evi: köşelerde koyu ahşap dikmeler, cumbanın altında payandalar ve kepenkler.
+func _add_timber() -> void:
+	var timber := _true("grain", Color("5a3524"))
+	var shutter := _true("grain", Color("4f7f7a"))
+	for post: Vector2 in [Vector2(0, 0), Vector2(5.2, 0), Vector2(6.0, -0.8), Vector2(8.2, -0.8), Vector2(9.0, 0),
+			Vector2(11.6, 0), Vector2(14.5, 0), Vector2(0, 5.0), Vector2(14.5, 5.0), Vector2(0, 11), Vector2(14.5, 11)]:
+		_add_box(Vector3(post.x, WALL_HEIGHT / 2.0, post.y), Vector3(0.2, WALL_HEIGHT + 0.12, 0.2), timber)
+	# Cumbanın ahşap payandaları
+	for x: float in [6.2, 7.1, 8.0]:
+		var brace := _add_box(Vector3(x, -0.42, -0.36), Vector3(0.12, 0.12, 0.9), timber)
+		brace.rotation_degrees.x = -42
+	# Arka pencerelerin kepenkleri (dışta, iki yana açık)
+	for window: Array in [[1.2, 2.4], [9.7, 10.9], [12.4, 13.4]]:
+		for side: Array in [[window[0], -0.2], [window[1], 0.2]]:
+			_add_box(Vector3(side[0] + side[1], 1.3, -0.13), Vector3(0.28, 0.96, 0.07), shutter)
 
-
-## Aşağı inen merdiven: basamaklar sahanlıktan uzaklaştıkça alçalır.
+## Aşağı inen ahşap merdiven: basamaklar sahanlıktan uzaklaştıkça alçalır.
 func _add_stairs() -> void:
-	var stone := Surfaces.material("stone", Color("b6aea4"))
+	var wood := _true("grain", Color("8a5a38"))
+	var timber := _true("grain", Color("5a3524"))
 	for i in 8:
 		var top := -0.19 * (i + 1)
 		var height := top + 1.9
-		_add_box(Vector3(4.1, top - height / 2.0, 13.45 - i * 0.31), Vector3(2.05, height, 0.31), stone)
-
-
-func _add_elevator() -> void:
-	var shell := Surfaces.material("plaster", Color("d8cfc2"))
-	var steel := Surfaces.material("grain", Color("9aa6b4"))
-	var dark := Surfaces.material("grain", Color("4c5566"))
-	_add_box(Vector3(10.05, 0.9, 11.72), Vector3(1.7, 1.8, 1.15), shell)
-	_add_box(Vector3(10.05, 0.76, 12.3), Vector3(1.32, 1.52, 0.07), dark)
-	for side: float in [-1.0, 1.0]:
-		_add_box(Vector3(10.05 + side * 0.31, 0.73, 12.35), Vector3(0.58, 1.42, 0.07), steel)
-	_add_box(Vector3(9.12, 0.85, 12.3), Vector3(0.14, 0.26, 0.08), dark) # çağırma düğmesi
-	var light := StandardMaterial3D.new()
-	light.albedo_color = Color("ffb04a")
-	light.emission_enabled = true
-	light.emission = Color("ffb04a")
-	_add_box(Vector3(9.12, 0.9, 12.36), Vector3(0.07, 0.07, 0.05), light)
-	_add_box(Vector3(10.05, 1.66, 12.32), Vector3(0.36, 0.13, 0.07), light) # kat göstergesi
-
+		_add_box(Vector3(4.1, top - height / 2.0, 13.45 - i * 0.31), Vector3(2.05, height, 0.31), wood)
+	# Korkuluk babaları
+	for i in 5:
+		_add_box(Vector3(5.2, 0.55, 11.3 + i * 0.55), Vector3(0.1, 1.1, 0.1), timber)
 
 func _add_window(from: Vector2, to: Vector2) -> void:
 	var center := (from + to) / 2.0
@@ -359,7 +385,7 @@ func _add_casing(from: Vector2, to: Vector2, door: Vector2) -> void:
 	_add_box(Vector3(middle.x, DOOR_HEIGHT + 0.08, middle.y), _sized(direction, door.y + 0.18, 0.11, 0.29), wood)
 
 
-func _add_box(at: Vector3, size: Vector3, material: Material, parent: Node3D = self) -> void:
+func _add_box(at: Vector3, size: Vector3, material: Material, parent: Node3D = self) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	mesh.material = material
@@ -367,3 +393,4 @@ func _add_box(at: Vector3, size: Vector3, material: Material, parent: Node3D = s
 	instance.mesh = mesh
 	instance.position = at
 	parent.add_child(instance)
+	return instance

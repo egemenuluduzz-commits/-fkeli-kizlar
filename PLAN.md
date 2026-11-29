@@ -34,23 +34,30 @@ değişince yeniden üretilir: `Godot.exe --headless --path . --script res://too
 (üretme yöntemi değiştiyse önce `clay.gd` içindeki `VERSION` artırılır).
 
 ## Türk dairesi ayrıntıları
-Kullanıcının verdiği gerçek daire fotoğraflarına göre: holde ve antrede bej seramik, salon ve odalarda kızıl kahve
-parke, kırık beyaz duvar, beyaz kartonpiyer, bal rengi geniş kapı kasaları ve camlı ahşap kapılar, antrasit kasalı
-beyaz çelik giriş kapısı, ahşap pencere ve balkon kapısı, panel radyatör. Yeni eklenenler de buna uymalı.
+Kullanıcının verdiği gerçek daire fotoğraflarına göre: antrede bej seramik, sofada ve odalarda kızıl kahve
+parke, kırık beyaz duvar, bal rengi geniş kapı kasaları ve camlı ahşap kapılar, antrasit kasalı
+beyaz çelik giriş kapısı, ahşap pencere ve balkon kapısı. Yeni eklenenler de buna uymalı.
+
+## Balkan öğrenci evi
+Eski Balkan / Osmanlı evlerinden: odaların açıldığı orta sofa, cumba (Elif'in odasında), sedir (cumbada ve misafir
+odasında), ahşap dikmeler ve kepenkler, ahşap merdiven, kilimler, salonda soba. Öğrenci evi ayrıntıları: dizüstü
+bilgisayarlar, Ada'nın yer yatağı, posterler, kitap yığınları, pizza kutusu, gitar, ışık zinciri.
+Odalar küçük ve şekilleri farklı; kapı önlerine eşya koyarken yürünebilirliği kontrol et.
 
 Ayrıntılar (`scripts/turkish_details.gd`): çaydanlık, cezve, ince belli bardaklar, bakır tepsi ve tavalar,
 kavanozlar, zeytinyağı tenekesi, kareli masa örtüsü, simit ve ekmek, damacana; kilimler ve yolluk, dantel,
 kolonya, nazar boncuğu, duvar saati, kırlentler, terlikler, kapı önü ayakkabıları, balkonda sardunya ve çamaşırlık.
 
 ## Apartman
-Giriş kapısının önünde sahanlık: solda aşağı inen merdiven, sağda asansör, karşıda ev sahibi Nermin Hanım'ın dairesi
+Giriş kapısının önünde sahanlık: solda aşağı inen ahşap merdiven (asansör yok), karşıda ev sahibi Nermin Hanım'ın dairesi
 (bizimkinden büyük, yaklaşık 180 m²: oturma odası, salon, 2 yatak odası, mutfak, banyo).
 Yürüme modunda kapısına yaklaşınca "Kapıyı çal" çıkar; bölüm başına bir ara konuşma vardır
 (replikler `scripts/neighbour.gd` içinde ve şimdilik örnek).
 
 ## Ev
-4+1 daire: 4 yatak odası, salon, mutfak, 2 banyo (biri giyinme dolaplı, ikisinin de girişi holden), WC, kiler, antre, hol ve 2 balkon.
-Odaların hepsi farklı büyüklükte (kira kavgasının sebeplerinden biri): Oda 1 yaklaşık 19 m², Oda 2 14 m², Oda 3 12 m², Oda 4 10 m².
+4 yatak odası, girişte misafir odası, salon, mutfak, 2 banyo, WC, kiler, çamaşırlık, antre, sofa (hol) ve 2 balkon.
+Odaların hepsi farklı büyüklük ve şekilde (kira kavgasının sebeplerinden biri): Oda 1 L biçiminde yaklaşık 15 m²,
+Oda 2 13 m² ve cumbalı, Oda 3 10 m², Oda 4 9 m².
 
 Eşya modelleri: [Kenney Furniture Kit](https://kenney.nl/assets/furniture-kit), CC0 lisansı (`assets/furniture/License.txt`).
 
@@ -65,7 +72,7 @@ Yazı tipleri: Great Vibes (isimler) ve Marcellus (konuşmalar), SIL OFL lisans�
 | Melis | İşletme, sosyal | En küçük oda onda ama herkes eşit ödüyor | Oda 4 (en küçük) |
 | Ada | Elif'in liseli yeğeni | Evde kalıyor ama kiraya katılmıyor (öneri) | Elif'in odası |
 | Nermin Hanım | Ev sahibi | Kiraya zam istiyor | Karşı daire |
-| Kerem | Melis'in arkadaşı | Evde çok kalıyor, faturaya katılmıyor | |
+| Kerem | Melis'in arkadaşı | Evde çok kalıyor, faturaya katılmıyor | Girişteki misafir odası |
 
 ## Bölümler
 | Bölüm | Saat | Başlık | Olay | Oyuncunun kararı |
