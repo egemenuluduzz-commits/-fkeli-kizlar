@@ -100,26 +100,26 @@ func _bedrooms() -> void:
 	_put("bookcaseClosedDoors", 0.1, 3.55, 1.7, LEFT)
 	_put("pottedPlant", 1.5, 4.1, 1.3)
 
-	# Oda 2: Jale ve sevgilisi Arda (en büyük oda); şövale
-	_put("bedSingle", 5.28, 0.12, 1.6, LEFT, 0.0, ELIF)
+	# Oda 2: İrem (Demet ile aynı banyoyu kullanır)
+	_put("bedSingle", 5.28, 0.12, 1.6, LEFT, 0.0, MELIS)
 	_put("desk", 5.3, 3.1, 1.5, FRONT)
 	_put("chairDesk", 5.6, 2.45, 1.5, BACK, 0.0, ELIF)
-	_box(8.75, 1.0, 0.08, 0.75, 0.85, Color("f4f4f2"), 0.4) # tuval
-	_box(8.76, 1.33, 0.06, 0.08, 0.4, Color("5e3d29"))
+	_put("bear", 6.45, 0.3, 1.0, BACK, 0.58)
 
 	# Oda 3: Bilge ve kardeşi Zerrin; kitaplar
-	_put("bedSingle", 9.08, 0.12, 1.6, BACK, 0.0, ZEYNEP)
-	_put("desk", 10.35, 0.1, 1.6)
-	_put("chairDesk", 10.7, 0.8, 1.5, FRONT, 0.0, ZEYNEP)
+	_put("bedSingle", 8.28, 0.12, 1.6, BACK, 0.0, ZEYNEP)
+	_put("desk", 9.55, 0.1, 1.6)
+	_put("chairDesk", 9.9, 0.8, 1.5, FRONT, 0.0, ZEYNEP)
 	for z in [2.15]:
-		_put("bookcaseOpen", 9.08, z, 1.35, LEFT)
-		_put("books", 9.15, z + 0.2, 1.7, LEFT, 0.56)
+		_put("bookcaseOpen", 8.28, z, 1.35, LEFT)
+		_put("books", 8.35, z + 0.2, 1.7, LEFT, 0.56)
 
-	# Oda 4: İrem
-	_put("bedSingle", 13.5, 0.1, 1.55, BACK, 0.0, MELIS)
-	_put("bear", 13.75, 1.2, 1.0, BACK, 0.58)
-	_put("desk", 11.7, 0.1, 1.4)
-	_put("chairDesk", 11.75, 0.62, 1.1, FRONT, 0.0, MELIS)
+	# Oda 4: Jale ve sevgilisi Arda (en büyük oda, L biçimli); şövale
+	_put("bedSingle", 13.5, 0.1, 1.55, BACK, 0.0, ELIF)
+	_put("desk", 10.9, 0.1, 1.4)
+	_put("chairDesk", 10.95, 0.62, 1.1, FRONT, 0.0, ELIF)
+	_box(14.37, 4.5, 0.08, 0.75, 0.85, Color("f4f4f2"), 0.4) # tuval
+	_box(14.38, 4.83, 0.06, 0.08, 0.4, Color("5e3d29"))
 	_put("bookcaseClosedDoors", 14.1, 2.75, 1.25, RIGHT)
 
 
@@ -176,8 +176,6 @@ func _other() -> void:
 	_put("desk", 8.55, 10.4, 1.25, FRONT)
 	_put("chairDesk", 9.6, 10.35, 1.1, FRONT, 0.0, LIVING)
 	_put("lampRoundTable", 8.65, 10.45, 1.4, BACK, 0.53)
-	# Holün ucundaki raf
-	_put("bookcaseOpen", 14.05, 4.45, 1.2, RIGHT)
 	# Salon balkonu: kapının önü ve korkuluk boyu açık kalır.
 	_put("tableCoffee", -1.42, 9.85, 1.2, LEFT)
 	_put("chair", -1.38, 9.35, 1.7)

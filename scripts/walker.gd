@@ -118,6 +118,8 @@ func _collect_obstacles() -> void:
 		if speaker != PLAYER:
 			var at: Vector2 = _cast.CAST[speaker][1]
 			_blocked.append(Rect2(at - Vector2(0.15, 0.15), Vector2(0.3, 0.3)))
+	var cat: Vector3 = _cast.Cat.AT
+	_blocked.append(Rect2(cat.x - 0.2, cat.z - 0.12, 0.4, 0.24))
 
 
 func _add_meshes(node: Node) -> void:

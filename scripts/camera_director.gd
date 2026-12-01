@@ -16,11 +16,11 @@ const ROOM_LIFT := 0.11 # oda, ekran yüksekliğinin bu oranı kadar yukarıda d
 # karakter: [bakılan nokta (x, z), uzaklık]
 const SPOTS := {
 	"Demet": [Vector2(1.9, 2.0), 7.8], # Oda 1
-	"Jale": [Vector2(7.1, 1.9), 7.5], # Oda 2, en büyük oda
-	"Arda": [Vector2(7.1, 1.9), 7.5], # Jale'nin odası
-	"Bilge": [Vector2(10.3, 2.1), 7.0], # Oda 3
-	"Zerrin": [Vector2(10.3, 2.1), 7.0], # Bilge'nin odası
-	"İrem": [Vector2(13.0, 1.6), 7.0], # Oda 4
+	"Jale": [Vector2(12.6, 2.4), 7.5], # Oda 4, en büyük oda
+	"Arda": [Vector2(12.6, 2.4), 7.5], # Jale'nin odası
+	"Bilge": [Vector2(9.5, 2.1), 7.0], # Oda 3
+	"Zerrin": [Vector2(9.5, 2.1), 7.0], # Bilge'nin odası
+	"İrem": [Vector2(6.7, 1.9), 7.0], # Oda 2
 	"Nermin Hanım": [Vector2(7.1, 15.3), 8.0], # karşı daire
 }
 const HOUSE_CENTER := Vector3(7.25, 0.5, 12.4) # sahanlık ve karşı daire de görünür

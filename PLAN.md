@@ -39,14 +39,14 @@ parke, kırık beyaz duvar, bal rengi geniş kapı kasaları ve camlı ahşap ka
 beyaz çelik giriş kapısı, ahşap pencere ve balkon kapısı. Yeni eklenenler de buna uymalı.
 
 ## Balkan öğrenci evi
-Eski Balkan / Osmanlı evlerinden: odaların açıldığı orta sofa, cumba (Jale'nin odasında), sedir (cumbada ve misafir
+Eski Balkan / Osmanlı evlerinden: odaların açıldığı orta sofa, cumba (İrem'in odasında), sedir (cumbada ve misafir
 odasında), ahşap dikmeler ve kepenkler, ahşap merdiven, kilimler, salonda soba. Öğrenci evi ayrıntıları: dizüstü
 bilgisayarlar, Arda'nın ve Zerrin'in yer yatakları, posterler, kitap yığınları, pizza kutusu, gitar, ışık zinciri.
 Odalar küçük ve şekilleri farklı; kapı önlerine eşya koyarken yürünebilirliği kontrol et.
 
 Ayrıntılar (`scripts/turkish_details.gd`): çaydanlık, cezve, ince belli bardaklar, bakır tepsi ve tavalar,
 kavanozlar, zeytinyağı tenekesi, kareli masa örtüsü, simit ve ekmek, damacana; kilimler ve yolluk, dantel,
-kolonya, nazar boncuğu, duvar saati, kırlentler, terlikler, kapı önü ayakkabıları, balkonda sardunya ve çamaşırlık.
+kolonya, nazar boncuğu, antrede anahtar kâseli ayakkabılık, duvar saati, kırlentler, terlikler, kapı önü ayakkabıları, balkonda sardunya ve çamaşırlık.
 
 ## Apartman
 Giriş kapısının önünde sahanlık: solda aşağı inen ahşap merdiven (asansör yok), karşıda ev sahibi Nermin Hanım'ın dairesi
@@ -57,23 +57,27 @@ Yürüme modunda kapısına yaklaşınca "Kapıyı çal" çıkar; bölüm başı
 ## Ev
 4 yatak odası, girişte misafir odası, salon, mutfak, 2 banyo, antreye açık çamaşır nişi, antre, sofa (hol) ve 2 balkon.
 Odaların hepsi farklı büyüklük ve şekilde (kira kavgasının sebeplerinden biri): Oda 1 L biçiminde yaklaşık 15 m²,
-Oda 2 en büyüğü: 16 m² ve cumbalı (Jale ile Arda), Oda 3 ve Oda 4 yaklaşık 11 m².
+Oda 4 en büyüğü: L biçiminde yaklaşık 18 m² (Jale ile Arda), Oda 2 cumbalı 14 m² (İrem), Oda 3 yaklaşık 11 m² (Bilge ile Zerrin).
+Banyolar: arka banyoyu Demet ile İrem, girişteki banyoyu Bilge ile Jale kullanır.
 İlk Balkan planı yürümek için fazla dardı; oda küçültürken ya da eşya eklerken geçiş payı bırak.
 
 Eşya modelleri: [Kenney Furniture Kit](https://kenney.nl/assets/furniture-kit), CC0 lisansı (`assets/furniture/License.txt`).
 
 Yazı tipleri: Great Vibes (isimler) ve Marcellus (konuşmalar), SIL OFL lisansı (`assets/fonts`).
 
+## Kedi
+Salonda pencere dibinde oturan piksel tekir (scripts/cat.gd); göz kırpar, kuyruk sallar.
+
 ## Karakterler (7)
 Resim klasörleri eski adlarla duruyor: derya = Demet, elif = Jale, kerem = Arda, zeynep = Bilge, ada = Zerrin, melis = İrem.
 | İsim | Kim | Kira konusundaki derdi | Oda |
 |---|---|---|---|
 | Demet (oyuncu) | Psikoloji, kafelerde çalışıyor; grubun annesi | Herkesi bir arada tutmaktan yoruldu, Jale'yi de o doyuruyor | Oda 1 |
-| Jale | Resim, Ankaralı | Parası Arda'ya gidiyor, Arda'ya kötü davranılmasından şikâyetçi | Oda 2 (en büyük, Arda ile) |
+| Jale | Resim, Ankaralı | Parası Arda'ya gidiyor, Arda'ya kötü davranılmasından şikâyetçi | Oda 4 (en büyük, L biçimli; Arda ile) |
 | Arda | Jale'nin sevgilisi, istatistik | Eve bira alınmamasından şikâyetçi | Jale'nin odası, yer yatağı |
 | Bilge | Tıbbi sekreterlik, Mardinli, titiz | Jale tuvaleti temizlemiyor | Oda 3 (Zerrin ile) |
 | Zerrin | Bilge'nin liseli kardeşi (açıktan) | 2 haftalığına gelip 3 aydır kalıyor | Bilge'nin odası, yer yatağı |
-| İrem | Eve yeni gelen kız | Jale'nin büyük odasını istiyor, Nermin Hanım'la gizli iş birliği | Oda 4 |
+| İrem | Eve yeni gelen kız | Jale'nin büyük odasını istiyor, Nermin Hanım'la gizli iş birliği | Oda 2 (Demet ile aynı banyo) |
 | Nermin Hanım | Ev sahibi, karşı dairede | Kira gecikiyor; kentsel dönüşüme sıcak bakıyor | Karşı daire |
 
 ## Bölümler

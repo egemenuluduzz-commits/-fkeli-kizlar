@@ -9,11 +9,11 @@ extends Node3D
 # (Resim klasörleri eski adlarıyla duruyor.)
 const CAST := {
 	"Demet": ["derya", Vector2(2.6, 2.2), 0.0],
-	"Jale": ["elif", Vector2(6.9, 1.6), 0.0], # en büyük oda, Arda ile
-	"Arda": ["kerem", Vector2(7.85, 2.9), -30.0], # Jale'nin odasında, yer yatağında yatar
-	"Bilge": ["zeynep", Vector2(10.25, 2.15), 0.0],
-	"Zerrin": ["ada", Vector2(11.1, 2.75), 30.0], # Bilge'nin liseli kardeşi, yer yatağında
-	"İrem": ["melis", Vector2(13.1, 1.75), 0.0],
+	"Jale": ["elif", Vector2(12.9, 2.3), 0.0], # en büyük oda (Oda 4), Arda ile
+	"Arda": ["kerem", Vector2(11.4, 2.9), 30.0], # Jale'nin odasında, yer yatağında
+	"Bilge": ["zeynep", Vector2(9.45, 2.15), 0.0],
+	"Zerrin": ["ada", Vector2(10.3, 2.75), 30.0], # Bilge'nin liseli kardeşi, yer yatağında
+	"İrem": ["melis", Vector2(6.9, 1.7), 0.0], # Oda 2, Demet ile aynı banyo
 	"Nermin Hanım": ["nermin", Vector2(7.1, 15.6), 0.0], # karşı dairede oturur
 }
 # Boyu diğerlerinden kısa olanlar
@@ -22,6 +22,7 @@ const BREATH_SECONDS := 3.2
 const BLINK_SECONDS := 4.1
 const Fonts := preload("res://scripts/fonts.gd")
 const Cutout := preload("res://scripts/cutout.gd")
+const Cat := preload("res://scripts/cat.gd")
 
 const VIEWS := 6
 const NAME_COLORS := {
@@ -53,6 +54,7 @@ func _ready() -> void:
 	names.layer = 0
 	add_child(names)
 	var font := Fonts.fancy()
+	add_child(Cat.new())
 
 	for speaker: String in CAST:
 		var at: Vector2 = CAST[speaker][1]

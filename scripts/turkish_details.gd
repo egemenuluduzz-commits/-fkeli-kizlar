@@ -116,8 +116,39 @@ func _halls_and_entrance() -> void:
 	for pair: Array in [[5.7, 11.4, DARK], [5.7, 11.85, Color("8a4a2c")], [6.15, 11.4, Color("e8e4da")],
 			[8.35, 13.85, Color("5c3a2a")]]:
 		_pair(Vector3(pair[0], 0.05, pair[1]), pair[2], 0.1)
+	_shoe_cabinet()
 	# Açık giriş kapısında nazar boncuğu
 	_evil_eye(Vector3(8.22, 1.25, 11.27), 0.1)
+
+
+## Antrede ayakkabılık: üstünde anahtar kâsesi, duvarda anahtar askısı.
+func _shoe_cabinet() -> void:
+	var wood := _material(Color("a65f2a"))
+	var dark := _material(Color("6b3a22"))
+	var at := Vector3(8.2, 0, 7.7) # sırtı banyo duvarına (x = 8.4) dayalı
+	_soft(at + Vector3(0, 0.42, 0), Vector3(0.36, 0.8, 1.1), wood, 0.05)
+	_soft(at + Vector3(0, 0.84, 0), Vector3(0.4, 0.05, 1.16), dark, 0.02)
+	for z: float in [-0.27, 0.27]: # iki kapak ve tutamakları
+		_box(at + Vector3(-0.185, 0.42, z), Vector3(0.012, 0.66, 0.5), dark)
+		_box(at + Vector3(-0.2, 0.62, z - sign(z) * 0.18), Vector3(0.025, 0.08, 0.025), _material(GOLD))
+	# Kâse ve içindeki anahtarlar
+	var bowl := at + Vector3(0, 0.885, 0.25)
+	_cylinder(bowl, 0.12, 0.08, 0.06, _material(Color("2f6fa8")))
+	_cylinder(bowl + Vector3(0, 0.025, 0), 0.1, 0.1, 0.012, _material(CREAM))
+	for key: Array in [[Vector3(-0.03, 0.04, -0.02), 20], [Vector3(0.04, 0.045, 0.03), -35]]:
+		_torus(bowl + key[0], 0.012, 0.025, _material(GOLD))
+		_box(bowl + key[0] + Vector3(0.05, 0, 0), Vector3(0.07, 0.008, 0.016), _material(STEEL)).rotation_degrees.y = key[1]
+	# Ayakkabılığın üstünde küçük dantel ve ayna
+	_cloth(at + Vector3(0, 0.868, -0.2), Vector2(0.3, 0.42), _lace(), 1.0)
+	_soft(at + Vector3(0.17, 1.38, -0.15), Vector3(0.03, 0.5, 0.42), dark, 0.03)
+	_box(at + Vector3(0.15, 1.38, -0.15), Vector3(0.01, 0.42, 0.34), _material(Color("cfe2ea"), 0.15))
+	# Duvarda anahtar askısı: üç anahtar
+	var board := at + Vector3(0.18, 1.2, 0.33)
+	_soft(board, Vector3(0.03, 0.09, 0.3), dark, 0.015)
+	for i in 3:
+		var hook := board + Vector3(-0.03, -0.05, -0.1 + i * 0.1)
+		_torus(hook, 0.01, 0.022, _material([GOLD, STEEL, RED][i]))
+		_box(hook + Vector3(0, -0.055, 0), Vector3(0.008, 0.07, 0.016), _material(STEEL))
 
 
 func _balcony() -> void:
@@ -186,14 +217,14 @@ func _sedir(at: Vector3, length: float, wide: bool) -> void:
 ## gitar, birbirine uymayan kupalar ve ampul süsü.
 func _student_life() -> void:
 	_laptop(Vector3(2.85, 0.66, 0.42), Color("d9d9de"))
-	_laptop(Vector3(10.95, 0.62, 0.4), Color("8a8f9c"))
-	_laptop(Vector3(5.85, 0.57, 3.4), Color("e6b8c4"))
-	_laptop(Vector3(12.2, 0.55, 0.38), Color("c9b8e0"))
+	_laptop(Vector3(10.15, 0.62, 0.4), Color("8a8f9c"))
+	_laptop(Vector3(5.85, 0.57, 3.4), Color("c9b8e0"))
+	_laptop(Vector3(11.4, 0.55, 0.38), Color("e6b8c4"))
 	_laptop(Vector3(9.1, 0.55, 10.55), Color("7c8aa6"))
 	# Yer yatakları: Arda Jale'nin odasında, Zerrin ablası Bilge'nin odasında
-	_floor_bed(Vector3(8.45, 0, 0.95), Color("4f6a8a"))
-	_floor_bed(Vector3(11.1, 0, 2.25), Color("d0607a"))
-	for poster: Array in [[0.62, 0.06, Color("e2564f")], [3.0, 0.06, Color("3f7fc4")], [11.15, 0.06, Color("e0a030")],
+	_floor_bed(Vector3(11.4, 0, 2.6), Color("4f6a8a"))
+	_floor_bed(Vector3(10.3, 0, 2.25), Color("d0607a"))
+	for poster: Array in [[0.62, 0.06, Color("e2564f")], [3.0, 0.06, Color("3f7fc4")], [10.35, 0.06, Color("e0a030")],
 			[11.98, 0.06, Color("7a4fa8")], [5.62, 0.06, Color("3f8f6a")]]:
 		_poster(Vector3(poster[0], 1.32, poster[1]), poster[2])
 	for pile: Array in [[0.25, 3.15, 5], [0.35, 10.5, 4], [10.75, 8.65, 3], [14.25, 3.55, 3]]:
