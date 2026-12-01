@@ -9,10 +9,8 @@
 [ext_resource type="Script" uid="uid://bp2qvum25vju0" path="res://scripts/walker.gd" id="7_walker"]
 [ext_resource type="Script" uid="uid://dc6kclbux7oy3" path="res://scripts/city.gd" id="8_city"]
 [ext_resource type="Script" uid="uid://b4xauic4vn7rs" path="res://scripts/painter.gd" id="9_painter"]
-
-[ext_resource type="Script" path="res://scripts/clay.gd" id="10_clay"]
-
-[ext_resource type="Script" path="res://scripts/neighbour.gd" id="11_neighbour"]
+[ext_resource type="Script" uid="uid://dgqb8na5q5416" path="res://scripts/clay.gd" id="10_clay"]
+[ext_resource type="Script" uid="uid://b4kr11otls1nt" path="res://scripts/neighbour.gd" id="11_neighbour"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
 sky_top_color = Color(0.13, 0.14, 0.33, 1)
@@ -85,10 +83,10 @@ script = ExtResource("2_clock")
 [node name="Walker" type="Node" parent="." unique_id=2033395771]
 script = ExtResource("7_walker")
 
-[node name="Neighbour" type="Node" parent="."]
+[node name="Neighbour" type="Node" parent="." unique_id=747072441]
 script = ExtResource("11_neighbour")
 
-[node name="Clay" type="Node" parent="."]
+[node name="Clay" type="Node" parent="." unique_id=329341870]
 script = ExtResource("10_clay")
 
 [node name="Painter" type="Node" parent="." unique_id=1675662151]
