@@ -86,10 +86,10 @@ func _ready() -> void:
 		var label := Label.new()
 		label.text = speaker
 		label.add_theme_font_override("font", font)
-		label.add_theme_font_size_override("font_size", 17)
+		label.add_theme_font_size_override("font_size", 18)
 		label.add_theme_color_override("font_color", NAME_COLORS[speaker])
 		label.add_theme_color_override("font_outline_color", Color("2a1420"))
-		label.add_theme_constant_override("outline_size", 6)
+		label.add_theme_constant_override("outline_size", 4)
 		names.add_child(label)
 
 		# Resimdeki baş tepesi: isim oranın üstünde durur.

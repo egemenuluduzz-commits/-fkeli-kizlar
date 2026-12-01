@@ -334,36 +334,33 @@ func _cloth(at: Vector3, size: Vector2, texture: ImageTexture, repeat: float, al
 	_add(mesh, at)
 
 
-## Kilim: kenar şeritleri ve basamaklı baklava motifleri.
+## Kilim: sade ve pastel; ince kenar şeridi ve ortada belli belirsiz tek bir baklava.
+## (Halılar göze batmasın: renkler kremaya doğru açılır, desen az.)
 func _kilim(ground: Color, accent: Color) -> ImageTexture:
-	const W := 64
-	const H := 48
+	const W := 48
+	const H := 32
+	var cream := Color("efe6d6")
+	var soft_ground := ground.lerp(cream, 0.62)
+	var soft_accent := accent.lerp(cream, 0.5)
+	var center := soft_ground.lerp(cream, 0.25)
 	var image := Image.create(W, H, false, Image.FORMAT_RGBA8)
-	var cream := Color("e9dcc0")
 	for y in H:
 		for x in W:
 			var edge := mini(mini(x, W - 1 - x), mini(y, H - 1 - y))
-			var color := ground
+			var color := soft_ground
 			if edge < 2:
-				color = accent
-			elif edge < 3 or edge == 6:
+				color = soft_accent
+			elif edge == 3:
 				color = cream
-			elif edge < 6:
-				color = accent if ((x + y) / 3) % 2 == 0 else Color("d29a3a")
 			else:
-				var d: int = (absi((x % 18) - 9) / 2) * 2 + (absi((y - H / 2)) / 2) * 2
-				if d < 3:
-					color = cream
-				elif d < 5:
-					color = accent
-				elif d < 7:
-					color = Color("d29a3a")
-				elif d == 10:
-					color = cream
+				var d: int = absi(x - W / 2) + absi(y - H / 2) * 2
+				if d < 7:
+					color = center
+				elif d < 9:
+					color = soft_accent.lerp(soft_ground, 0.4)
 			image.set_pixel(x, y, color)
 	image.generate_mipmaps()
 	return ImageTexture.create_from_image(image)
-
 
 func _gingham() -> ImageTexture:
 	var image := Image.create(4, 4, false, Image.FORMAT_RGBA8)

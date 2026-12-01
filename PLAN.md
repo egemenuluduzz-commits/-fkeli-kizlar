@@ -23,8 +23,11 @@ balkona yürüyünce kamera yalnızca biraz dışarı kayar ve arabaların geçt
 Köşelerden 24 piksellik pay gerilmez.
 
 ## Açılış (`scripts/opening.gd`)
-Oyun Demet'in eve girişiyle başlar. Düşünceler başının üstünde düşünce balonunda çıkar; minik pembe piksel ok
-(hedefin üstünde ve Demet'in yanında) sıradaki yeri gösterir, üstte kısa bir yönerge yazar. Oyuncu oktan sapıp
+Açılış menüsü (`scripts/start_menu.gd`): oyunun adı, başlangıç saati ve "Başla"; saat ancak o zaman işler.
+Oyuncu bölümleri görmez, üstte yalnızca saat var. Düşünceler ekranın altında büyük düşünce balonunda çıkar.
+Gidilecek yeri yalnızca yerde nefes alan pembe halka ima eder; 1 dakika gidilmezse Demet'in başının üstünde
+yerinden oynamayan minik bir yön oku çıkar (yönerge yazısı `SHOW_OBJECTIVE` ile açılabilir).
+Halılar sade ve pastel (göze batmasınlar). Oyuncu oktan sapıp
 dolaşabilir ama kızların oda kapıları (Oda 2, 3, 4) başta kapalıdır (`House.set_room_door()` ile açılır).
 Sıra: sahanlıkta kilitli kapı -> anahtarla aç (kilit sesi, kapı içeri açılır, gıcırdar) -> içeri gir ->
 "Acaba Jale kirayı attı mı?" -> anahtarı ayakkabılıktaki kâseye bırak -> "Atmadıysa nasıl konuşacağım?" ->

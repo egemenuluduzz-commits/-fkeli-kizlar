@@ -37,7 +37,7 @@ func toggle() -> void:
 	_dialogue.visible = not walking
 	_dialogue.process_mode = Node.PROCESS_MODE_DISABLED if walking else Node.PROCESS_MODE_INHERIT
 	_joystick.visible = walking
-	_hint.visible = walking
+	_hint.visible = false # "Joystick ile yürü" yazısı gösterilmez
 	_button.text = "Konuşmaya dön" if walking else "Yürü"
 	if walking:
 		_camera.follow(_cast.node_of(PLAYER))
@@ -58,7 +58,7 @@ func set_busy(busy: bool) -> void:
 	_time = 0.0
 	_cast.stop(PLAYER)
 	_joystick.visible = not busy
-	_hint.visible = not busy
+	_hint.visible = false
 	_button.visible = not busy
 
 

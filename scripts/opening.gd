@@ -33,9 +33,12 @@ const INK := Color("4a2a22")
 const LINE := Color("6b2230")
 const TOAST_SECONDS := 2.6 # "Pijamalarını aldın." gibi yazılar
 const THOUGHT_SECONDS := 6.0 # düşünce balonu en az bu kadar kalır
+const HELP_AFTER := 60.0 # hedefe bu kadar süre gidilmezse başın üstünde yön oku çıkar
+const SHOW_OBJECTIVE := false # yönerge yazısı; şimdilik yalnızca yerdeki halka ima eder
 
 var _step := -1
 var _target := Vector2.INF
+var _goal_since := 0.0
 var _time := 0.0
 var _arrow_texture: ImageTexture
 
@@ -46,7 +49,6 @@ var _thought_label: Label
 var _thought_until := 0.0
 var _pointer: TextureRect # oyuncunun yanında hedefi gösteren minik ok
 var _marker: Node3D # hedefin üstünde zıplayan ok ve yerdeki halka
-var _marker_arrow: Node3D
 var _ring: MeshInstance3D
 var _sound: Label
 var _listen: Button
@@ -69,15 +71,25 @@ func _ready() -> void:
 	_audio = AudioStreamPlayer.new()
 	add_child(_audio)
 	_sounds = {"unlock": Sounds.unlock(), "creak": Sounds.door_creak(), "key": Sounds.key_drop()}
-	_begin.call_deferred()
+	_prepare.call_deferred()
+
+
+## Menü açıkken Demet sahanlıkta bekler; "Başla" ile açılış başlar.
+func _prepare() -> void:
+	_walker.toggle()
+	_walker.set_busy(true)
+	_cast.place(PLAYER, START, PI) # kapıya, evin arkasına bakar
+	var menu := get_node_or_null("../StartMenu")
+	if menu:
+		menu.started.connect(_begin)
+	else:
+		_begin()
 
 
 func _begin() -> void:
-	_walker.toggle()
+	_walker.set_busy(false)
 	_walker.show_mode_button(false)
-	_cast.place(PLAYER, START, PI) # kapıya, evin arkasına bakar
-	# Bölüm başlığı sönerken ilk yönerge gelir.
-	await get_tree().create_timer(2.6, false).timeout
+	await get_tree().create_timer(0.8, false).timeout
 	_next()
 
 
@@ -95,8 +107,9 @@ func _next() -> void:
 			_next()
 		"go":
 			_target = step[1]
+			_goal_since = _time
 			_objective_label.text = step[2]
-			_objective.visible = true
+			_objective.visible = SHOW_OBJECTIVE
 			_marker.position = Vector3(_target.x, 0, _target.y)
 			_marker.visible = true
 		"unlock":
@@ -131,7 +144,6 @@ func _next() -> void:
 ## Demet'in başının üstünde düşünce balonu (yürümeyi durdurmaz).
 func think(text: String) -> void:
 	_thought_label.text = text
-	_thought.reset_size()
 	_thought.visible = true
 	_thought.modulate.a = 1.0
 	_thought_until = _time + maxf(THOUGHT_SECONDS, text.length() * 0.16)
@@ -156,9 +168,8 @@ func _process(delta: float) -> void:
 		_objective.visible = false
 		_next()
 
-	# Hedefin üstünde zıplayan ok, yerde nefes alan halka
+	# Hedefi yalnızca yerde nefes alan halka ima eder.
 	if _marker.visible:
-		_marker_arrow.position.y = 1.75 + 0.09 * sin(_time * 4.0)
 		var pulse := 1.0 + 0.12 * sin(_time * 3.0)
 		_ring.scale = Vector3(pulse, 1.0, pulse)
 
@@ -166,24 +177,28 @@ func _process(delta: float) -> void:
 	var head: Vector3 = at + _camera.global_basis.y * (top + 0.05)
 	var head_screen := _camera.unproject_position(head)
 
-	# Düşünce balonu
+	# Düşünce balonu ekranın altında; küçük kabarcıklar Demet'e doğru yükselir.
 	if _thought.visible:
-		_thought.position = head_screen - Vector2(_thought.size.x * 0.35, _thought.size.y + 46.0)
+		var cloud: Control = _thought.get_child(0)
+		var from := Vector2(cloud.position.x + cloud.size.x * 0.5, cloud.position.y)
+		var toward := head_screen + Vector2(0, 70)
+		for i in [1, 2]:
+			var dot: Control = _thought.get_child(i)
+			var spot := from.lerp(toward, 0.16 * i + 0.05)
+			dot.position = spot - dot.size / 2.0
 		var left := _thought_until - _time
 		_thought.modulate.a = clampf(left / 0.5, 0.0, 1.0)
 		if left <= 0.0:
 			_thought.visible = false
 
-	# Oyuncunun yanındaki minik ok: hedef uzaktaysa yönünü gösterir.
-	var show_pointer := _target != Vector2.INF and Vector2(at.x, at.z).distance_to(_target) > 1.8
-	_pointer.visible = show_pointer and not _camera.is_position_behind(at)
+	# Bir dakika gidilmezse başın üstünde minik ok: yerinden oynamaz, yalnızca yön gösterir.
+	var lost := _target != Vector2.INF and _time - _goal_since > HELP_AFTER
+	_pointer.visible = lost and not _camera.is_position_behind(at)
 	if _pointer.visible:
-		var feet := _camera.unproject_position(at + Vector3(0, 0.4, 0))
-		var goal := _camera.unproject_position(Vector3(_target.x, 0.4, _target.y))
-		var direction := (goal - feet).normalized()
-		_pointer.rotation = direction.angle()
-		var bob := 4.0 * sin(_time * 5.0)
-		_pointer.position = feet + direction * (62.0 + bob) - _pointer.size / 2.0
+		var feet := _camera.unproject_position(at)
+		var goal := _camera.unproject_position(Vector3(_target.x, 0.0, _target.y))
+		_pointer.rotation = (goal - feet).angle()
+		_pointer.position = head_screen + Vector2(0, -40) - _pointer.size / 2.0
 
 
 func _pause_facing(direction: Vector2) -> void:
@@ -242,21 +257,14 @@ func _build_marker() -> void:
 	_marker = Node3D.new()
 	_marker.visible = false
 	get_node("..").add_child.call_deferred(_marker)
-	_marker_arrow = Node3D.new()
-	_marker.add_child(_marker_arrow)
-	var size := Vector2(9, 9) * 0.058
-	var arrow := Cutout.create(size, 0.0, Color(1, 0.95, 0.95))
-	Cutout.show_picture(arrow, _arrow_texture)
-	_marker_arrow.add_child(arrow)
-
 	var ring_mesh := TorusMesh.new()
-	ring_mesh.inner_radius = 0.2
-	ring_mesh.outer_radius = 0.27
+	ring_mesh.inner_radius = 0.24
+	ring_mesh.outer_radius = 0.31
 	ring_mesh.rings = 24
 	ring_mesh.ring_segments = 6
 	var glow := StandardMaterial3D.new()
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glow.albedo_color = Color(1.0, 0.62, 0.74, 0.75)
+	glow.albedo_color = Color(1.0, 0.7, 0.8, 0.6)
 	glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	ring_mesh.material = glow
 	_ring = MeshInstance3D.new()
@@ -335,33 +343,39 @@ func _build_ui() -> void:
 	_objective_label.add_theme_color_override("font_color", INK)
 	_objective.add_child(_objective_label)
 
-	# Düşünce balonu: yuvarlak bulut ve başa doğru küçülen iki kabarcık
+	# Düşünce balonu ekranın altında (joystick'in üstünde); iki kabarcık Demet'e doğru çıkar.
 	_thought = Control.new()
+	_thought.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_thought.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_thought.visible = false
 	layer.add_child(_thought)
 	var cloud := PanelContainer.new()
+	cloud.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	cloud.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	cloud.offset_left = 22.0
+	cloud.offset_right = -22.0
+	cloud.offset_bottom = -floor_line - 214.0
+	cloud.offset_top = cloud.offset_bottom
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color("fff8ec")
 	style.border_color = LINE
 	style.set_border_width_all(3)
-	style.set_corner_radius_all(22)
-	style.content_margin_left = 16.0
-	style.content_margin_right = 16.0
-	style.content_margin_top = 9.0
-	style.content_margin_bottom = 10.0
+	style.set_corner_radius_all(34)
+	style.content_margin_left = 26.0
+	style.content_margin_right = 26.0
+	style.content_margin_top = 18.0
+	style.content_margin_bottom = 20.0
 	cloud.add_theme_stylebox_override("panel", style)
 	cloud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cloud.resized.connect(func() -> void: _thought.size = cloud.size + Vector2(0, 40))
 	_thought.add_child(cloud)
 	_thought_label = Label.new()
 	_thought_label.add_theme_font_override("font", Fonts.classic())
-	_thought_label.add_theme_font_size_override("font_size", 18)
+	_thought_label.add_theme_font_size_override("font_size", 23)
 	_thought_label.add_theme_color_override("font_color", INK)
+	_thought_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_thought_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_thought_label.custom_minimum_size.x = 230.0
 	cloud.add_child(_thought_label)
-	for bubble: Array in [[Vector2(0.32, 8), 15.0], [Vector2(0.27, 28), 9.0]]:
+	for bubble: Array in [[Vector2.ZERO, 20.0], [Vector2.ZERO, 12.0]]:
 		var dot := Panel.new()
 		var circle := StyleBoxFlat.new()
 		circle.bg_color = style.bg_color
@@ -372,9 +386,6 @@ func _build_ui() -> void:
 		dot.size = Vector2.ONE * bubble[1]
 		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_thought.add_child(dot)
-		var spot: Vector2 = bubble[0]
-		cloud.resized.connect(func() -> void:
-			dot.position = Vector2(cloud.size.x * spot.x, cloud.size.y + spot.y - 4.0))
 
 	_pointer = TextureRect.new()
 	_pointer.texture = ImageTexture.create_from_image(_rotated(_arrow_image()))
@@ -396,7 +407,7 @@ func _build_ui() -> void:
 	_sound.offset_bottom = _sound.offset_top + 40.0
 	_sound.add_theme_font_override("font", Fonts.classic())
 	_sound.add_theme_font_size_override("font_size", 22)
-	_sound.add_theme_constant_override("outline_size", 10)
+	_sound.add_theme_constant_override("outline_size", 6)
 	_sound.add_theme_color_override("font_outline_color", Color("2a1420"))
 	_sound.visible = false
 	front.add_child(_sound)
@@ -408,8 +419,8 @@ func _build_ui() -> void:
 	_listen.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_listen.offset_left = -100.0
 	_listen.offset_right = 100.0
-	_listen.offset_top = -floor_line - 286.0
-	_listen.offset_bottom = -floor_line - 226.0
+	_listen.offset_top = -floor_line - 400.0 # düşünce balonunun üstünde
+	_listen.offset_bottom = -floor_line - 340.0
 	_listen.visible = false
 	_listen.pressed.connect(_on_listen)
 	front.add_child(_listen)

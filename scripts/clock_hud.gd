@@ -1,5 +1,7 @@
 extends CanvasLayer
 ## Üstteki saat. 5 bölüm vardır, her bölüm 1 oyun saati = 10 gerçek dakikadır.
+## Oyuncu bölümleri görmez; ekranda yalnızca saat vardır. Saat, açılış menüsünde "Başla"ya
+## basılınca (start()) işlemeye başlar.
 
 signal chapter_started(index: int)
 signal story_finished
@@ -16,6 +18,7 @@ const CHAPTERS := ["Zam Mesajı", "Hesap Kitap", "Saklananlar", "Kapı Çalıyor
 ## Denemek için büyüt: 60 yaparsan her bölüm 10 saniye sürer.
 @export var time_scale := 1.0
 
+var running := false
 var _elapsed := 0.0
 var _chapter := -1
 
@@ -34,13 +37,22 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if get_tree().paused or _elapsed >= total_seconds():
+	if not running or get_tree().paused or _elapsed >= total_seconds():
 		return
 	_elapsed = minf(_elapsed + delta * time_scale, total_seconds())
 	_update()
 	if _elapsed >= total_seconds():
 		_show_banner("Gece 23:00. Gün bitti.")
 		story_finished.emit()
+
+
+func start() -> void:
+	running = true
+
+
+## Saatin gösterdiği yazı, ör. "18:00".
+func time_text() -> String:
+	return _time_label.text
 
 
 ## Şu anki bölüm (0'dan başlar).
@@ -61,8 +73,7 @@ func _update() -> void:
 	if chapter != _chapter:
 		_chapter = chapter
 		var title := "Bölüm %d/%d: %s" % [chapter + 1, CHAPTERS.size(), CHAPTERS[chapter]]
-		_chapter_label.text = title
-		_show_banner(title)
+		_chapter_label.text = title # gizli; bölüm adları oyuncuya gösterilmez
 		chapter_started.emit(chapter)
 
 
@@ -84,7 +95,7 @@ func _build_ui() -> void:
 	panel.offset_left = -130.0
 	panel.offset_right = 130.0
 	panel.offset_top = top + 4.0
-	panel.offset_bottom = top + 98.0
+	panel.offset_bottom = top + 74.0
 	add_child(panel)
 
 	var box := VBoxContainer.new()
@@ -101,6 +112,7 @@ func _build_ui() -> void:
 	box.add_child(_time_label)
 	_chapter_label = _make_label(17)
 	_chapter_label.add_theme_color_override("font_color", GreekPanel.TERRACOTTA)
+	_chapter_label.visible = false
 	box.add_child(_chapter_label)
 
 	_progress = ProgressBar.new()
@@ -112,6 +124,7 @@ func _build_ui() -> void:
 		var style := StyleBoxFlat.new()
 		style.bg_color = part[1]
 		_progress.add_theme_stylebox_override(part[0], style)
+	_progress.visible = false # bölüm ilerlemesi de gizli
 	box.add_child(_progress)
 
 	var pause_button := Button.new()
