@@ -1,0 +1,395 @@
+extends Node
+## Oyunun açılışı: Demet eve girer, aklından geçenler başının üstünde düşünce balonunda
+## görünür. Minik bir ok bir sonraki gidilecek yeri gösterir; oyuncu oktan sapıp evde
+## dolaşabilir ama kızların oda kapıları kapalıdır. Sıra:
+## kapı -> anahtarı ayakkabılığa bırak -> odadan pijamaları al -> banyo kapısı ->
+## mutfaktan sesler gelir, "Kulak ver".
+
+const Cutout := preload("res://scripts/cutout.gd")
+const Fonts := preload("res://scripts/fonts.gd")
+const GreekStyle := preload("res://scripts/greek_style.gd")
+const SafeArea := preload("res://scripts/safe_area.gd")
+
+const PLAYER := "Demet"
+const START := Vector3(7.1, 0.02, 10.45) # giriş kapısının hemen içi
+const REACH := 0.55 # hedefe bu kadar yaklaşınca adım tamamlanır (metre)
+
+# [tür, ...]. think: düşünce; go: hedef (x, z), yönerge; diğerleri bir iş yapar.
+const STEPS := [
+	["think", "Acaba Jale kirayı attı mı?"],
+	["go", Vector2(7.72, 7.7), "Anahtarını ayakkabılığa bırak"],
+	["key"],
+	["think", "Atmadıysa nasıl konuşacağım?"],
+	["go", Vector2(2.45, 1.85), "Odana git, pijamalarını al"],
+	["pajamas"],
+	["go", Vector2(4.4, 3.35), "Duş almak için banyoya git"],
+	["voices"],
+]
+const INK := Color("4a2a22")
+const LINE := Color("6b2230")
+
+var _step := -1
+var _target := Vector2.INF
+var _time := 0.0
+var _arrow_texture: ImageTexture
+
+var _objective: PanelContainer
+var _objective_label: Label
+var _thought: Control
+var _thought_label: Label
+var _thought_until := 0.0
+var _pointer: TextureRect # oyuncunun yanında hedefi gösteren minik ok
+var _marker: Node3D # hedefin üstünde zıplayan ok ve yerdeki halka
+var _marker_arrow: Node3D
+var _ring: MeshInstance3D
+var _sound: Label
+var _listen: Button
+var _pajamas: Node3D
+var _key: Node3D
+
+@onready var _cast := get_node("../Characters")
+@onready var _walker := get_node("../Walker")
+@onready var _camera: Camera3D = get_node("../Camera")
+
+
+func _ready() -> void:
+	_arrow_texture = ImageTexture.create_from_image(_arrow_image())
+	_build_ui()
+	_build_props()
+	_build_marker()
+	_begin.call_deferred()
+
+
+func _begin() -> void:
+	_walker.toggle()
+	_walker.show_mode_button(false)
+	_cast.place(PLAYER, START, PI) # içeri, evin arkasına bakar
+	# Bölüm başlığı sönerken ilk düşünce gelir.
+	await get_tree().create_timer(2.6, false).timeout
+	_next()
+
+
+func _next() -> void:
+	_step += 1
+	_target = Vector2.INF
+	_marker.visible = false
+	if _step >= STEPS.size():
+		return
+	var step: Array = STEPS[_step]
+	match step[0]:
+		"think":
+			think(step[1])
+			await get_tree().create_timer(1.3, false).timeout
+			_next()
+		"go":
+			_target = step[1]
+			_objective_label.text = step[2]
+			_objective.visible = true
+			_marker.position = Vector3(_target.x, 0, _target.y)
+			_marker.visible = true
+		"key":
+			await _pause_facing(Vector2(1, 0))
+			_key.visible = true
+			await _toast("Anahtarını kâseye bıraktın.")
+			_next()
+		"pajamas":
+			await _pause_facing(Vector2(0.2, -1))
+			_pajamas.visible = false
+			await _toast("Pijamalarını aldın.")
+			_next()
+		"voices":
+			_objective.visible = false
+			_walker.set_busy(true)
+			_walker.show_mode_button(false)
+			_face(Vector2(1, 0.4)) # mutfağa doğru
+			_sound.text = "Mutfaktan konuşma sesleri geliyor..."
+			_sound.visible = true
+			_listen.visible = true
+
+
+## Demet'in başının üstünde düşünce balonu (yürümeyi durdurmaz).
+func think(text: String) -> void:
+	_thought_label.text = text
+	_thought.reset_size()
+	_thought.visible = true
+	_thought.modulate.a = 1.0
+	_thought_until = _time + maxf(3.0, text.length() * 0.09)
+
+
+func _on_listen() -> void:
+	_listen.visible = false
+	_sound.visible = false
+	# Mutfaktaki konuşma henüz yazılmadı; yazılınca burada oynayacak.
+	think("(Mutfaktaki konuşma henüz yazılmadı.)")
+	await get_tree().create_timer(3.0, false).timeout
+	_walker.set_busy(false)
+	_walker.show_mode_button(true)
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	var at: Vector3 = _cast.position_of(PLAYER)
+
+	if _target != Vector2.INF and Vector2(at.x, at.z).distance_to(_target) < REACH:
+		_target = Vector2.INF
+		_objective.visible = false
+		_next()
+
+	# Hedefin üstünde zıplayan ok, yerde nefes alan halka
+	if _marker.visible:
+		_marker_arrow.position.y = 1.75 + 0.09 * sin(_time * 4.0)
+		var pulse := 1.0 + 0.12 * sin(_time * 3.0)
+		_ring.scale = Vector3(pulse, 1.0, pulse)
+
+	var top: float = _cast.top_of(PLAYER)
+	var head: Vector3 = at + _camera.global_basis.y * (top + 0.05)
+	var head_screen := _camera.unproject_position(head)
+
+	# Düşünce balonu
+	if _thought.visible:
+		_thought.position = head_screen - Vector2(_thought.size.x * 0.35, _thought.size.y + 46.0)
+		var left := _thought_until - _time
+		_thought.modulate.a = clampf(left / 0.5, 0.0, 1.0)
+		if left <= 0.0:
+			_thought.visible = false
+
+	# Oyuncunun yanındaki minik ok: hedef uzaktaysa yönünü gösterir.
+	var show_pointer := _target != Vector2.INF and Vector2(at.x, at.z).distance_to(_target) > 1.8
+	_pointer.visible = show_pointer and not _camera.is_position_behind(at)
+	if _pointer.visible:
+		var feet := _camera.unproject_position(at + Vector3(0, 0.4, 0))
+		var goal := _camera.unproject_position(Vector3(_target.x, 0.4, _target.y))
+		var direction := (goal - feet).normalized()
+		_pointer.rotation = direction.angle()
+		var bob := 4.0 * sin(_time * 5.0)
+		_pointer.position = feet + direction * (62.0 + bob) - _pointer.size / 2.0
+
+
+func _pause_facing(direction: Vector2) -> void:
+	_walker.set_busy(true)
+	_face(direction)
+	await get_tree().create_timer(0.45, false).timeout
+
+
+func _face(direction: Vector2) -> void:
+	_cast.place(PLAYER, _cast.position_of(PLAYER), atan2(direction.x, direction.y))
+
+
+func _toast(text: String) -> void:
+	_sound.text = text
+	_sound.visible = true
+	await get_tree().create_timer(1.2, false).timeout
+	_sound.visible = false
+	_walker.set_busy(false)
+	_walker.show_mode_button(false)
+
+
+# --- Görünüm -----------------------------------------------------------------
+
+## Aşağıyı gösteren 9x9 piksel ok (karakterlerle aynı kızıl çizgi).
+func _arrow_image() -> Image:
+	var rows := [
+		"..ooooo..",
+		"..owppo..",
+		"..owppo..",
+		"ooowppooo",
+		"owwpppppo",
+		".opppppo.",
+		"..opppo..",
+		"...opo...",
+		"....o....",
+	]
+	var colors := {"o": LINE, "p": Color("ff8fb1"), "w": Color("ffd9e4")}
+	var image := Image.create(9, 9, false, Image.FORMAT_RGBA8)
+	for y in 9:
+		for x in 9:
+			var key: String = rows[y][x]
+			if key != ".":
+				image.set_pixel(x, y, colors[key])
+	return image
+
+
+func _build_marker() -> void:
+	_marker = Node3D.new()
+	_marker.visible = false
+	get_node("..").add_child.call_deferred(_marker)
+	_marker_arrow = Node3D.new()
+	_marker.add_child(_marker_arrow)
+	var size := Vector2(9, 9) * 0.058
+	var arrow := Cutout.create(size, 0.0, Color(1, 0.95, 0.95))
+	Cutout.show_picture(arrow, _arrow_texture)
+	_marker_arrow.add_child(arrow)
+
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = 0.2
+	ring_mesh.outer_radius = 0.27
+	ring_mesh.rings = 24
+	ring_mesh.ring_segments = 6
+	var glow := StandardMaterial3D.new()
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow.albedo_color = Color(1.0, 0.62, 0.74, 0.75)
+	glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring_mesh.material = glow
+	_ring = MeshInstance3D.new()
+	_ring.mesh = ring_mesh
+	_ring.position.y = 0.03
+	_ring.scale.y = 0.15
+	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_marker.add_child(_ring)
+
+
+## Demet'in anahtarı (kâseye bırakınca görünür) ve masasındaki katlı pijamalar.
+func _build_props() -> void:
+	var world := get_node("..")
+	_key = Node3D.new()
+	_key.position = Vector3(8.2, 0.93, 7.92) # ayakkabılıktaki kâsenin içi
+	_key.visible = false
+	world.add_child.call_deferred(_key)
+	_key.add_child(_piece(TorusMesh, Vector3.ZERO, Vector3.ONE, Color("e0c060")))
+	_key.add_child(_piece(BoxMesh, Vector3(-0.06, 0, 0.01), Vector3(0.08, 0.01, 0.018), Color("c9ced6")))
+	_key.add_child(_piece(SphereMesh, Vector3(0.04, 0.01, -0.03), Vector3(0.05, 0.05, 0.05), Color("ff8fb1")))
+
+	_pajamas = Node3D.new()
+	_pajamas.position = Vector3(2.5, 0.67, 0.45) # Demet'in masası
+	world.add_child.call_deferred(_pajamas)
+	_pajamas.add_child(_piece(BoxMesh, Vector3(0, 0.025, 0), Vector3(0.34, 0.05, 0.26), Color("f2a7c0")))
+	_pajamas.add_child(_piece(BoxMesh, Vector3(0.01, 0.07, -0.01), Vector3(0.3, 0.04, 0.22), Color("f7d2df")))
+	for x: float in [-0.08, 0.0, 0.08]:
+		_pajamas.add_child(_piece(SphereMesh, Vector3(x, 0.092, 0.0), Vector3(0.03, 0.01, 0.03), Color("ffffff")))
+
+
+func _piece(kind: Variant, at: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
+	var mesh: Mesh = kind.new()
+	if mesh is TorusMesh:
+		mesh.inner_radius = 0.012
+		mesh.outer_radius = 0.026
+	elif mesh is BoxMesh:
+		mesh.size = size
+	elif mesh is SphereMesh:
+		mesh.radius = size.x / 2.0
+		mesh.height = size.y
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.set_meta("true_color", true)
+	mesh.material = material
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.position = at
+	instance.set_meta("clay", true)
+	return instance
+
+
+func _build_ui() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 1 # diyalog kutusunun altında, isimlerin üstünde
+	add_child(layer)
+	var top := SafeArea.top(self)
+	var floor_line := SafeArea.bottom(self)
+
+	# Yönerge: saatin altında küçük levha
+	_objective = PanelContainer.new()
+	_objective.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_objective.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_objective.offset_top = top + 172.0 # yürürken "Konuşmaya dön" düğmesinin yeri boş
+	_objective.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var plate := GreekStyle.plate(Color(0.98, 0.94, 0.86, 0.92))
+	plate.content_margin_left = 16.0
+	plate.content_margin_right = 16.0
+	plate.content_margin_top = 6.0
+	plate.content_margin_bottom = 6.0
+	_objective.add_theme_stylebox_override("panel", plate)
+	_objective.visible = false
+	layer.add_child(_objective)
+	_objective_label = Label.new()
+	_objective_label.add_theme_font_override("font", Fonts.classic())
+	_objective_label.add_theme_font_size_override("font_size", 17)
+	_objective_label.add_theme_color_override("font_color", INK)
+	_objective.add_child(_objective_label)
+
+	# Düşünce balonu: yuvarlak bulut ve başa doğru küçülen iki kabarcık
+	_thought = Control.new()
+	_thought.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_thought.visible = false
+	layer.add_child(_thought)
+	var cloud := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("fff8ec")
+	style.border_color = LINE
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(22)
+	style.content_margin_left = 16.0
+	style.content_margin_right = 16.0
+	style.content_margin_top = 9.0
+	style.content_margin_bottom = 10.0
+	cloud.add_theme_stylebox_override("panel", style)
+	cloud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cloud.resized.connect(func() -> void: _thought.size = cloud.size + Vector2(0, 40))
+	_thought.add_child(cloud)
+	_thought_label = Label.new()
+	_thought_label.add_theme_font_override("font", Fonts.classic())
+	_thought_label.add_theme_font_size_override("font_size", 18)
+	_thought_label.add_theme_color_override("font_color", INK)
+	_thought_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_thought_label.custom_minimum_size.x = 230.0
+	cloud.add_child(_thought_label)
+	for bubble: Array in [[Vector2(0.32, 8), 15.0], [Vector2(0.27, 28), 9.0]]:
+		var dot := Panel.new()
+		var circle := StyleBoxFlat.new()
+		circle.bg_color = style.bg_color
+		circle.border_color = LINE
+		circle.set_border_width_all(2)
+		circle.set_corner_radius_all(int(bubble[1]))
+		dot.add_theme_stylebox_override("panel", circle)
+		dot.size = Vector2.ONE * bubble[1]
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_thought.add_child(dot)
+		var spot: Vector2 = bubble[0]
+		cloud.resized.connect(func() -> void:
+			dot.position = Vector2(cloud.size.x * spot.x, cloud.size.y + spot.y - 4.0))
+
+	_pointer = TextureRect.new()
+	_pointer.texture = ImageTexture.create_from_image(_rotated(_arrow_image()))
+	_pointer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_pointer.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_pointer.size = Vector2(27, 27)
+	_pointer.pivot_offset = _pointer.size / 2.0
+	_pointer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pointer.visible = false
+	layer.add_child(_pointer)
+
+	var front := CanvasLayer.new()
+	front.layer = 3
+	add_child(front)
+	_sound = Label.new()
+	_sound.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sound.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_sound.offset_top = top + 290.0
+	_sound.offset_bottom = _sound.offset_top + 40.0
+	_sound.add_theme_font_override("font", Fonts.classic())
+	_sound.add_theme_font_size_override("font_size", 22)
+	_sound.add_theme_constant_override("outline_size", 10)
+	_sound.add_theme_color_override("font_outline_color", Color("2a1420"))
+	_sound.visible = false
+	front.add_child(_sound)
+
+	_listen = Button.new()
+	_listen.text = "Kulak ver"
+	GreekStyle.dress_button(_listen, 22)
+	_listen.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_listen.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_listen.offset_left = -100.0
+	_listen.offset_right = 100.0
+	_listen.offset_top = -floor_line - 286.0
+	_listen.offset_bottom = -floor_line - 226.0
+	_listen.visible = false
+	_listen.pressed.connect(_on_listen)
+	front.add_child(_listen)
+
+
+## Aşağı bakan oku sağa çevirir (köşegene göre aynalar).
+func _rotated(image: Image) -> Image:
+	var turned := Image.create(image.get_height(), image.get_width(), false, Image.FORMAT_RGBA8)
+	for y in image.get_height():
+		for x in image.get_width():
+			turned.set_pixel(y, x, image.get_pixel(x, y))
+	return turned

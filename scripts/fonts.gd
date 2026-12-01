@@ -5,9 +5,10 @@ const NAMES := preload("res://assets/fonts/GreatVibes-Regular.ttf")
 const TEXT := preload("res://assets/fonts/Marcellus-Regular.ttf")
 
 
-## İsimler için süslü el yazısı.
+## İsimler: okunaklı olsun diye artık el yazısı değil, konuşmalardaki yazıt harfleri.
+## (Great Vibes istenirse NAMES ile yine kullanılabilir.)
 static func fancy() -> Font:
-	return NAMES
+	return TEXT
 
 
 ## Konuşma metni için Roma yazıtı havasında yazı.

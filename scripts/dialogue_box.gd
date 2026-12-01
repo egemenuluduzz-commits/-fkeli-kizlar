@@ -255,7 +255,7 @@ func _build_ui() -> void:
 
 	_name_label = Label.new()
 	_name_label.add_theme_font_override("font", Fonts.fancy())
-	_name_label.add_theme_font_size_override("font_size", 32)
+	_name_label.add_theme_font_size_override("font_size", 24)
 	_name_label.add_theme_color_override("font_color", Color("fbe7ae"))
 	_name_panel.add_child(_name_label)
 

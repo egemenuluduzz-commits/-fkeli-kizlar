@@ -86,7 +86,7 @@ func _ready() -> void:
 		var label := Label.new()
 		label.text = speaker
 		label.add_theme_font_override("font", font)
-		label.add_theme_font_size_override("font_size", 24)
+		label.add_theme_font_size_override("font_size", 17)
 		label.add_theme_color_override("font_color", NAME_COLORS[speaker])
 		label.add_theme_color_override("font_outline_color", Color("2a1420"))
 		label.add_theme_constant_override("outline_size", 6)
@@ -114,6 +114,11 @@ const WALK_FRAMES := 8
 
 func position_of(speaker: String) -> Vector3:
 	return _actors[speaker].root.position
+
+
+## Ayaktan baş tepesine yükseklik (metre); isim ve düşünce balonu bunun üstünde durur.
+func top_of(speaker: String) -> float:
+	return _actors[speaker].top
 
 
 func node_of(speaker: String) -> Node3D:

@@ -21,6 +21,7 @@ var _joystick: Control
 var _hint: Label
 
 @onready var _cast := get_node("../Characters")
+@onready var _house := get_node("../House")
 @onready var _camera := get_node("../Camera")
 @onready var _dialogue := get_node("../DialogueBox")
 
@@ -47,6 +48,11 @@ func toggle() -> void:
 
 
 ## Komşuyla konuşurken yürüme durur ve yürüme düğmeleri saklanır.
+## Açılıştaki gibi yönlendirmeli yürüyüşte "Konuşmaya dön" düğmesi saklanır.
+func show_mode_button(show: bool) -> void:
+	_button.visible = show
+
+
 func set_busy(busy: bool) -> void:
 	set_process(not busy)
 	_time = 0.0
@@ -98,7 +104,7 @@ func _input_direction() -> Vector2:
 func is_free(at: Vector2) -> bool:
 	if not _floors.any(func(area: Rect2) -> bool: return area.has_point(at)):
 		return false
-	for area in _blocked:
+	for area in _blocked + _house.closed_door_areas():
 		var nearest := at.clamp(area.position, area.end)
 		if at.distance_squared_to(nearest) < RADIUS * RADIUS:
 			return false
@@ -123,7 +129,7 @@ func _collect_obstacles() -> void:
 
 
 func _add_meshes(node: Node) -> void:
-	if node is MeshInstance3D:
+	if node is MeshInstance3D and not node.has_meta("door"):
 		var box: AABB = node.global_transform * node.get_aabb()
 		# Halı ve zemin (çok alçak) ile duvara asılı şeyler (yüksek) engel değildir.
 		if box.end.y > 0.15 and box.position.y < 1.0:

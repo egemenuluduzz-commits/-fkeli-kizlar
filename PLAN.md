@@ -22,6 +22,13 @@ balkona yürüyünce kamera yalnızca biraz dışarı kayar ve arabaların geçt
 `assets/ui` klasörüne `dialogue_box.png`, `clock.png`, `button.png` koyulursa oyun bunları kullanır.
 Köşelerden 24 piksellik pay gerilmez.
 
+## Açılış (`scripts/opening.gd`)
+Oyun Demet'in eve girişiyle başlar. Düşünceler başının üstünde düşünce balonunda çıkar; minik pembe piksel ok
+(hedefin üstünde ve Demet'in yanında) sıradaki yeri gösterir, üstte kısa bir yönerge yazar. Oyuncu oktan sapıp
+dolaşabilir ama kızların oda kapıları (Oda 2, 3, 4) başta kapalıdır (`House.set_room_door()` ile açılır).
+Sıra: "Acaba Jale kirayı attı mı?" -> anahtarı ayakkabılıktaki kâseye bırak -> "Atmadıysa nasıl konuşacağım?" ->
+odadan pijamaları al -> banyo kapısı -> mutfaktan sesler, "Kulak ver". Mutfaktaki konuşma henüz yazılmadı.
+
 ## Yürüme
 "Yürü" düğmesi Demet'i WASD / ok tuşları ya da ekran joystick'i ile gezdirir (şimdilik yalnızca Demet'in yürüme resimleri var).
 
@@ -63,7 +70,7 @@ Banyolar: arka banyoyu Demet ile İrem, girişteki banyoyu Bilge ile Jale kullan
 
 Eşya modelleri: [Kenney Furniture Kit](https://kenney.nl/assets/furniture-kit), CC0 lisansı (`assets/furniture/License.txt`).
 
-Yazı tipleri: Great Vibes (isimler) ve Marcellus (konuşmalar), SIL OFL lisansı (`assets/fonts`).
+Yazı tipleri: Marcellus (isimler ve konuşmalar; okunaklı olsun diye isimlerde de), Great Vibes (şimdilik kullanılmıyor), SIL OFL lisansı (`assets/fonts`).
 
 ## Kedi
 Salonda pencere dibinde oturan piksel tekir (scripts/cat.gd); göz kırpar, kuyruk sallar.
