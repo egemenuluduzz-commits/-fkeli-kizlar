@@ -190,14 +190,13 @@ func _student_life() -> void:
 	_laptop(Vector3(5.85, 0.57, 3.4), Color("e6b8c4"))
 	_laptop(Vector3(12.2, 0.55, 0.38), Color("c9b8e0"))
 	_laptop(Vector3(9.1, 0.55, 10.55), Color("7c8aa6"))
-	# Ada'nın yer yatağı
-	_soft(Vector3(8.45, 0.06, 0.95), Vector3(0.8, 0.11, 1.7), _material(CREAM), 0.045)
-	_soft(Vector3(8.45, 0.13, 1.15), Vector3(0.82, 0.06, 1.2), _material(Color("d0607a")), 0.028)
-	_soft(Vector3(8.45, 0.15, 0.32), Vector3(0.55, 0.08, 0.3), _material(Color("f2e6ee")), 0.038)
+	# Yer yatakları: Arda Jale'nin odasında, Zerrin ablası Bilge'nin odasında
+	_floor_bed(Vector3(8.45, 0, 0.95), Color("4f6a8a"))
+	_floor_bed(Vector3(11.1, 0, 2.25), Color("d0607a"))
 	for poster: Array in [[0.62, 0.06, Color("e2564f")], [3.0, 0.06, Color("3f7fc4")], [11.15, 0.06, Color("e0a030")],
 			[11.98, 0.06, Color("7a4fa8")], [5.62, 0.06, Color("3f8f6a")]]:
 		_poster(Vector3(poster[0], 1.32, poster[1]), poster[2])
-	for pile: Array in [[0.25, 3.15, 5], [9.25, 3.95, 7], [0.35, 10.5, 4], [10.75, 8.65, 3], [14.25, 3.55, 3]]:
+	for pile: Array in [[0.25, 3.15, 5], [0.35, 10.5, 4], [10.75, 8.65, 3], [14.25, 3.55, 3]]:
 		for i in int(pile[2]):
 			var book := Color.from_hsv(fmod(i * 0.23 + pile[0], 1.0), 0.55, 0.75)
 			var piece := _soft(Vector3(pile[0], 0.03 + i * 0.055, pile[1]), Vector3(0.26, 0.05, 0.2), _material(book), 0.012)
@@ -222,6 +221,13 @@ func _student_life() -> void:
 		if x < 2.0 or (x > 4.2 and x < 5.9):
 			var bulb := Color("ffd36a") if i % 3 == 0 else (Color("ff8a8a") if i % 3 == 1 else Color("8ad0ff"))
 			_sphere(Vector3(x, 1.42 - 0.07 * absf(sin(i * 1.3)), 4.66 if x < 2.0 else 5.52), 0.035, _material(bulb, 1.5))
+
+## Yere serili yatak, yorgan ve yastık; at: yatağın ortası, yastık arkada (z küçük).
+func _floor_bed(at: Vector3, quilt: Color) -> void:
+	_soft(at + Vector3(0, 0.06, 0), Vector3(0.8, 0.11, 1.7), _material(CREAM), 0.045)
+	_soft(at + Vector3(0, 0.13, 0.2), Vector3(0.82, 0.06, 1.2), _material(quilt), 0.028)
+	_soft(at + Vector3(0, 0.15, -0.63), Vector3(0.55, 0.08, 0.3), _material(Color("f2e6ee")), 0.038)
+
 
 ## Açık dizüstü bilgisayar; at: masanın üstü.
 func _laptop(at: Vector3, color: Color) -> void:

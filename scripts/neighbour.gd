@@ -9,11 +9,11 @@ const SafeArea := preload("res://scripts/safe_area.gd")
 const REACH := 1.0 # kapıya bu kadar yaklaşınca düğme çıkar (metre)
 const LIFT := 3.0
 const HOST := "Nermin Hanım"
-const GUEST := "Derya"
+const GUEST := "Demet"
 
 # bölüm: [konuşan, sol mu, metin]
 const TALKS := [
-	[[HOST, false, "Derya? Mesajımı gördün herhalde."], [GUEST, true, "Gördüm Nermin Hanım. Zammı konuşabilir miyiz?"],
+	[[HOST, false, "Demet? Mesajımı gördün herhalde."], [GUEST, true, "Gördüm Nermin Hanım. Zammı konuşabilir miyiz?"],
 		[HOST, false, "Konuşuruz kızım ama rakam belli. Akşam uğrarım."]],
 	[[HOST, false, "Hayırdır, daha hesap yapmadınız mı?"], [GUEST, true, "Yapıyoruz. Biraz süre isteyecektik."],
 		[HOST, false, "Süre olur da, sözleşme bekler mi bilmem."]],

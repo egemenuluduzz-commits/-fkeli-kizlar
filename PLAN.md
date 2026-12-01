@@ -23,7 +23,7 @@ balkona yürüyünce kamera yalnızca biraz dışarı kayar ve arabaların geçt
 Köşelerden 24 piksellik pay gerilmez.
 
 ## Yürüme
-"Yürü" düğmesi Derya'yı WASD / ok tuşları ya da ekran joystick'i ile gezdirir (şimdilik yalnızca Derya'nın yürüme resimleri var).
+"Yürü" düğmesi Demet'i WASD / ok tuşları ya da ekran joystick'i ile gezdirir (şimdilik yalnızca Demet'in yürüme resimleri var).
 
 ## Kil görünümü
 Ev, eşya ve şehir pastel oyun hamuru gibi: yuvarlak, yumrulu, biraz yamuk; piksel karakterler net kalır.
@@ -39,9 +39,9 @@ parke, kırık beyaz duvar, bal rengi geniş kapı kasaları ve camlı ahşap ka
 beyaz çelik giriş kapısı, ahşap pencere ve balkon kapısı. Yeni eklenenler de buna uymalı.
 
 ## Balkan öğrenci evi
-Eski Balkan / Osmanlı evlerinden: odaların açıldığı orta sofa, cumba (Elif'in odasında), sedir (cumbada ve misafir
+Eski Balkan / Osmanlı evlerinden: odaların açıldığı orta sofa, cumba (Jale'nin odasında), sedir (cumbada ve misafir
 odasında), ahşap dikmeler ve kepenkler, ahşap merdiven, kilimler, salonda soba. Öğrenci evi ayrıntıları: dizüstü
-bilgisayarlar, Ada'nın yer yatağı, posterler, kitap yığınları, pizza kutusu, gitar, ışık zinciri.
+bilgisayarlar, Arda'nın ve Zerrin'in yer yatakları, posterler, kitap yığınları, pizza kutusu, gitar, ışık zinciri.
 Odalar küçük ve şekilleri farklı; kapı önlerine eşya koyarken yürünebilirliği kontrol et.
 
 Ayrıntılar (`scripts/turkish_details.gd`): çaydanlık, cezve, ince belli bardaklar, bakır tepsi ve tavalar,
@@ -57,7 +57,7 @@ Yürüme modunda kapısına yaklaşınca "Kapıyı çal" çıkar; bölüm başı
 ## Ev
 4 yatak odası, girişte misafir odası, salon, mutfak, 2 banyo, antreye açık çamaşır nişi, antre, sofa (hol) ve 2 balkon.
 Odaların hepsi farklı büyüklük ve şekilde (kira kavgasının sebeplerinden biri): Oda 1 L biçiminde yaklaşık 15 m²,
-Oda 2 14 m² ve cumbalı, Oda 3 ve Oda 4 yaklaşık 11 m².
+Oda 2 en büyüğü: 16 m² ve cumbalı (Jale ile Arda), Oda 3 ve Oda 4 yaklaşık 11 m².
 İlk Balkan planı yürümek için fazla dardı; oda küçültürken ya da eşya eklerken geçiş payı bırak.
 
 Eşya modelleri: [Kenney Furniture Kit](https://kenney.nl/assets/furniture-kit), CC0 lisansı (`assets/furniture/License.txt`).
@@ -65,28 +65,29 @@ Eşya modelleri: [Kenney Furniture Kit](https://kenney.nl/assets/furniture-kit),
 Yazı tipleri: Great Vibes (isimler) ve Marcellus (konuşmalar), SIL OFL lisansı (`assets/fonts`).
 
 ## Karakterler (7)
+Resim klasörleri eski adlarla duruyor: derya = Demet, elif = Jale, kerem = Arda, zeynep = Bilge, ada = Zerrin, melis = İrem.
 | İsim | Kim | Kira konusundaki derdi | Oda |
 |---|---|---|---|
-| Derya | Hukuk 3. sınıf, sözleşme onun üstüne | Her ay açığı o kapatıyor | Oda 1 (en büyük) |
-| Elif | Güzel sanatlar | Parası hep geç geliyor | Oda 2 |
-| Zeynep | Tıp, sürekli ders çalışıyor | Sessizlik istiyor, fazla ödediğini düşünüyor | Oda 3 |
-| Melis | İşletme, sosyal | En küçük oda onda ama herkes eşit ödüyor | Oda 4 (en küçük) |
-| Ada | Elif'in liseli yeğeni | Evde kalıyor ama kiraya katılmıyor (öneri) | Elif'in odası |
-| Nermin Hanım | Ev sahibi | Kiraya zam istiyor | Karşı daire |
-| Kerem | Melis'in arkadaşı | Evde çok kalıyor, faturaya katılmıyor | Girişteki misafir odası |
+| Demet (oyuncu) | Psikoloji, kafelerde çalışıyor; grubun annesi | Herkesi bir arada tutmaktan yoruldu, Jale'yi de o doyuruyor | Oda 1 |
+| Jale | Resim, Ankaralı | Parası Arda'ya gidiyor, Arda'ya kötü davranılmasından şikâyetçi | Oda 2 (en büyük, Arda ile) |
+| Arda | Jale'nin sevgilisi, istatistik | Eve bira alınmamasından şikâyetçi | Jale'nin odası, yer yatağı |
+| Bilge | Tıbbi sekreterlik, Mardinli, titiz | Jale tuvaleti temizlemiyor | Oda 3 (Zerrin ile) |
+| Zerrin | Bilge'nin liseli kardeşi (açıktan) | 2 haftalığına gelip 3 aydır kalıyor | Bilge'nin odası, yer yatağı |
+| İrem | Eve yeni gelen kız | Jale'nin büyük odasını istiyor, Nermin Hanım'la gizli iş birliği | Oda 4 |
+| Nermin Hanım | Ev sahibi, karşı dairede | Kira gecikiyor; kentsel dönüşüme sıcak bakıyor | Karşı daire |
 
 ## Bölümler
 | Bölüm | Saat | Başlık | Olay | Oyuncunun kararı |
 |---|---|---|---|---|
 | 1 | 18:00 | Zam Mesajı | Nermin Hanım zam mesajı atar | Diğerlerine hemen mi söylenecek? |
 | 2 | 19:00 | Hesap Kitap | Odalar ve paylar tartışılır | Eşit mi, oda büyüklüğüne göre mi? |
-| 3 | 20:00 | Saklananlar | Elif'in geçen ayı ödeyemediği ortaya çıkar | Elif'i savun ya da hesap sor |
-| 4 | 21:00 | Kapı Çalıyor | Nermin Hanım ve Kerem gelir | Pazarlık, rest ya da taviz |
+| 3 | 20:00 | Saklananlar | Jale'nin geçen ayı ödeyemediği ortaya çıkar | Jale'yi savun ya da hesap sor |
+| 4 | 21:00 | Kapı Çalıyor | Nermin Hanım gelir | Pazarlık, rest ya da taviz |
 | 5 | 22:00 | Son Söz | Ev dağılacak mı? | Son karar |
 
 **Sonlar (öneri):** Birlikte kalırlar / Biri ayrılır / Ev dağılır.
 
-Oyuncu olayları Derya'nın gözünden yaşar. Seçimler her kızla ilişki puanını değiştirir, son bu puanlara göre belirlenir.
+Oyuncu olayları Demet'in gözünden yaşar. Seçimler her kızla ilişki puanını değiştirir, son bu puanlara göre belirlenir.
 
 ## Süre
 - Saat gerçek zamanlı akar: 10 gerçek dakika = 1 oyun saati.

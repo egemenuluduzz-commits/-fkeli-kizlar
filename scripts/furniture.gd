@@ -92,7 +92,7 @@ func _neighbour_flat() -> void:
 
 
 func _bedrooms() -> void:
-	# Oda 1: Derya (L biçimli; yüklük girintide)
+	# Oda 1: Demet (L biçimli; yüklük girintide)
 	_put("rugRound", 1.3, 1.9, 1.3, BACK, 0.0, DERYA.lightened(0.5))
 	_put("bedDouble", 0.1, 0.12, 1.75, LEFT, 0.0, DERYA)
 	_put("desk", 2.25, 0.1, 1.7)
@@ -100,22 +100,22 @@ func _bedrooms() -> void:
 	_put("bookcaseClosedDoors", 0.1, 3.55, 1.7, LEFT)
 	_put("pottedPlant", 1.5, 4.1, 1.3)
 
-	# Oda 2: Elif ve yeğeni Ada; şövale
+	# Oda 2: Jale ve sevgilisi Arda (en büyük oda); şövale
 	_put("bedSingle", 5.28, 0.12, 1.6, LEFT, 0.0, ELIF)
 	_put("desk", 5.3, 3.1, 1.5, FRONT)
 	_put("chairDesk", 5.6, 2.45, 1.5, BACK, 0.0, ELIF)
 	_box(8.75, 1.0, 0.08, 0.75, 0.85, Color("f4f4f2"), 0.4) # tuval
 	_box(8.76, 1.33, 0.06, 0.08, 0.4, Color("5e3d29"))
 
-	# Oda 3: Zeynep; kitaplar
+	# Oda 3: Bilge ve kardeşi Zerrin; kitaplar
 	_put("bedSingle", 9.08, 0.12, 1.6, BACK, 0.0, ZEYNEP)
 	_put("desk", 10.35, 0.1, 1.6)
 	_put("chairDesk", 10.7, 0.8, 1.5, FRONT, 0.0, ZEYNEP)
-	for z in [2.15, 2.85]:
+	for z in [2.15]:
 		_put("bookcaseOpen", 9.08, z, 1.35, LEFT)
 		_put("books", 9.15, z + 0.2, 1.7, LEFT, 0.56)
 
-	# Oda 4: Melis, küçücük
+	# Oda 4: İrem
 	_put("bedSingle", 13.5, 0.1, 1.55, BACK, 0.0, MELIS)
 	_put("bear", 13.75, 1.2, 1.0, BACK, 0.58)
 	_put("desk", 11.7, 0.1, 1.4)

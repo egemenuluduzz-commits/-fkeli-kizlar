@@ -5,7 +5,7 @@ The workflow in `.github/workflows/ios.yml` builds the game on a GitHub macOS ma
 
 ## Already prepared
 - `export_presets.cfg`: iPhone only, portrait, iOS 16+, placeholder Team ID and Bundle ID.
-- `assets/app_icon.png`: temporary 1024 px icon (Derya). Replace it with real artwork before release.
+- `assets/app_icon.png`: temporary 1024 px icon (Demet). Replace it with real artwork before release.
 - `.gitignore`: keeps build output and Apple key files out of the repository.
 
 ## Step 1: test build, free of any Apple account

@@ -20,7 +20,7 @@ const STEEL_WHITE := Color("ecebe6")
 const BRASS := Color("cda349")
 # Yatak odası kapı kanatları: [menteşe (x, z), açıldığı yön]
 const LEAVES := [
-	[Vector2(7.6, 3.97), Vector2(1, 0)], # Oda 2 ve 3: holde duvara yaslı
+	[Vector2(7.6, 4.37), Vector2(1, 0)], # Oda 2 ve 3: holde duvara yaslı
 	[Vector2(10.8, 4.37), Vector2(1, 0)],
 ]
 const DOOR_HEIGHT := 1.55
@@ -49,13 +49,13 @@ const ROOMS := [
 	["Oda 1", 0.0, 0.0, 3.6, 3.8, Color("c98f8f")], # L biçimli, yüklük girintili
 	["Oda 1", 0.0, 3.8, 2.0, 0.8, Color("c98f8f")],
 	["Banyo 2", 3.6, 0.0, 1.6, 2.8, Color("a9d3d6")],
-	["Oda 2", 5.2, 0.0, 3.8, 3.8, Color("8fa9c9")],
+	["Oda 2", 5.2, 0.0, 3.8, 4.2, Color("8fa9c9")],
 	["Cumba", 6.0, -0.8, 2.2, 0.8, Color("8fa9c9")],
 	["Oda 3", 9.0, 0.0, 2.6, 4.2, Color("9cc29a")],
 	["Oda 4", 11.6, 0.0, 2.9, 3.8, Color("c4a3cf")],
 	["Hol", 3.6, 2.8, 1.6, 1.8, Color("a17c58")],
 	["Hol", 2.0, 3.8, 1.6, 0.8, Color("a17c58")],
-	["Hol", 5.2, 3.8, 3.8, 0.8, Color("a17c58")],
+	["Hol", 5.2, 4.2, 3.8, 0.4, Color("a17c58")],
 	["Hol", 11.6, 3.8, 2.9, 0.6, Color("a17c58")],
 	["Hol", 9.0, 4.2, 2.6, 0.4, Color("a17c58")],
 	["Hol", 0.0, 4.6, 11.6, 1.0, Color("a17c58")],
@@ -115,9 +115,9 @@ var _walls := [
 	[Vector2(2.0, 3.8), Vector2(2.0, 4.6), INNER_WALL_HEIGHT, []],
 	[Vector2(0, 4.6), Vector2(2.0, 4.6), INNER_WALL_HEIGHT, []],
 	[Vector2(3.6, 2.8), Vector2(5.2, 2.8), INNER_WALL_HEIGHT, [Vector2(0.8, 1.15)]],
-	[Vector2(5.2, 0), Vector2(5.2, 3.8), INNER_WALL_HEIGHT, []],
+	[Vector2(5.2, 0), Vector2(5.2, 4.2), INNER_WALL_HEIGHT, []],
 	# Diğer yatak odaları, farklı derinliklerde
-	[Vector2(5.2, 3.8), Vector2(9.0, 3.8), INNER_WALL_HEIGHT, [Vector2(1.9, 1.15)]],
+	[Vector2(5.2, 4.2), Vector2(9.0, 4.2), INNER_WALL_HEIGHT, [Vector2(1.9, 1.15)]],
 	[Vector2(9.0, 0), Vector2(9.0, 4.2), INNER_WALL_HEIGHT, []],
 	[Vector2(9.0, 4.2), Vector2(11.6, 4.2), INNER_WALL_HEIGHT, [Vector2(1.3, 1.15)]],
 	[Vector2(11.6, 0), Vector2(11.6, 4.2), INNER_WALL_HEIGHT, []],

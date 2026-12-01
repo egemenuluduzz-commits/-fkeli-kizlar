@@ -16,21 +16,21 @@ const BOX_HEIGHT := 250.0
 const PORTRAIT_SIZE := Vector2(144, 180)
 
 const CHARACTERS := {
-	"Derya": Color("d9645f"),
-	"Elif": Color("5f8fd9"),
-	"Zeynep": Color("63b36b"),
-	"Melis": Color("b06fc9"),
+	"Demet": Color("d9645f"),
+	"Jale": Color("5f8fd9"),
+	"Bilge": Color("63b36b"),
+	"İrem": Color("b06fc9"),
 	"Nermin Hanım": Color("d9a441"),
-	"Kerem": Color("4fb3b3"),
-	"Ada": Color("e0708f"),
+	"Arda": Color("4fb3b3"),
+	"Zerrin": Color("e0708f"),
 }
 
 # [konuşan, sol mu, metin]
 const DEMO := [
-	["Derya", true, "Bu bir örnek diyalog satırı. Konuşan karakterin adı yukarıda yazar."],
-	["Elif", false, "Konuşanın çizimi balonun içinde görünür. Uzun cümleler alt satıra geçer."],
-	["Ada", true, "Ben Ada. Elif teyzemin odasında kalıyorum. (örnek satır)"],
-	["Melis", true, "Sırada seçim ekranı var."],
+	["Demet", true, "Bu bir örnek diyalog satırı. Konuşan karakterin adı yukarıda yazar."],
+	["Jale", false, "Konuşanın çizimi balonun içinde görünür. Uzun cümleler alt satıra geçer."],
+	["Zerrin", true, "Ben Zerrin. Ablam Bilge'nin odasında kalıyorum. (örnek satır)"],
+	["İrem", true, "Sırada seçim ekranı var."],
 ]
 const DEMO_CHOICES := ["Birinci seçenek", "İkinci seçenek", "Üçüncü seçenek"]
 

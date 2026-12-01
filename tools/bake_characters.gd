@@ -30,7 +30,7 @@ const LOOKS := {
 	"kerem": {"shirt": Color("3cb0b0"), "bottom": Color("465678"), "hair": Color("422a20"),
 		"skin": Color("e6ac84"), "eyes": Color("5c3a26"), "shoes": Color("ece9e2"),
 		"style": "short", "outfit": "headphones", "skirt": false, "glasses": false, "male": true},
-	# Elif'in yeğeni, liseli: okul forması (beyaz gömlek, kravat, ekose etek)
+	# Zerrin (eski adı Ada), liseli: okul forması (beyaz gömlek, kravat, ekose etek)
 	"ada": {"shirt": Color("eef0f6"), "bottom": Color("4c5a8c"), "hair": Color("a8461f"),
 		"skin": Color("ffdcbc"), "eyes": Color("459a70"), "shoes": Color("33303c"),
 		"style": "bob", "outfit": "uniform", "skirt": true, "glasses": false},

@@ -15,13 +15,13 @@ const ROOM_LIFT := 0.11 # oda, ekran yüksekliğinin bu oranı kadar yukarıda d
 
 # karakter: [bakılan nokta (x, z), uzaklık]
 const SPOTS := {
-	"Derya": [Vector2(1.9, 2.0), 7.8], # Oda 1
-	"Elif": [Vector2(7.1, 1.6), 7.5], # Oda 2
-	"Ada": [Vector2(7.1, 1.6), 7.5], # Elif'in odası
-	"Zeynep": [Vector2(10.3, 2.0), 7.0], # Oda 3
-	"Melis": [Vector2(13.0, 1.5), 7.0], # Oda 4
+	"Demet": [Vector2(1.9, 2.0), 7.8], # Oda 1
+	"Jale": [Vector2(7.1, 1.9), 7.5], # Oda 2, en büyük oda
+	"Arda": [Vector2(7.1, 1.9), 7.5], # Jale'nin odası
+	"Bilge": [Vector2(10.3, 2.1), 7.0], # Oda 3
+	"Zerrin": [Vector2(10.3, 2.1), 7.0], # Bilge'nin odası
+	"İrem": [Vector2(13.0, 1.6), 7.0], # Oda 4
 	"Nermin Hanım": [Vector2(7.1, 15.3), 8.0], # karşı daire
-	"Kerem": [Vector2(9.7, 9.4), 7.0], # misafir odası
 }
 const HOUSE_CENTER := Vector3(7.25, 0.5, 12.4) # sahanlık ve karşı daire de görünür
 const MOVE_SECONDS := 0.9

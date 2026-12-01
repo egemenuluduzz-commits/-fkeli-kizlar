@@ -1,12 +1,12 @@
 extends Node
-## Yürüme modu: "Yürü" düğmesine basınca Derya'yı klavyeyle (WASD / ok tuşları)
+## Yürüme modu: "Yürü" düğmesine basınca Demet'i klavyeyle (WASD / ok tuşları)
 ## ya da ekrandaki joystick ile gezdirirsin. Duvarların ve eşyaların içinden geçilmez.
 
 const Joystick := preload("res://scripts/joystick.gd")
 const GreekStyle := preload("res://scripts/greek_style.gd")
 const SafeArea := preload("res://scripts/safe_area.gd")
 
-const PLAYER := "Derya"
+const PLAYER := "Demet"
 const SPEED := 2.2 # metre/saniye
 const RADIUS := 0.23 # omuzlar yan duvara girmesin
 

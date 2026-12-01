@@ -6,17 +6,18 @@ extends Node3D
 ## Resimler assets/characters/<ad>/0.png ... 5.png (0 = karşıdan, 3 = arkadan).
 
 # ad: [klasör, yer (x, z), karakterin baktığı yön (derece, 0 = evin önü)]
+# (Resim klasörleri eski adlarıyla duruyor.)
 const CAST := {
-	"Derya": ["derya", Vector2(2.6, 2.2), 0.0],
-	"Elif": ["elif", Vector2(6.9, 1.6), 0.0],
-	"Zeynep": ["zeynep", Vector2(10.5, 2.4), 0.0],
-	"Melis": ["melis", Vector2(13.1, 1.75), 0.0],
+	"Demet": ["derya", Vector2(2.6, 2.2), 0.0],
+	"Jale": ["elif", Vector2(6.9, 1.6), 0.0], # en büyük oda, Arda ile
+	"Arda": ["kerem", Vector2(7.85, 2.9), -30.0], # Jale'nin odasında, yer yatağında yatar
+	"Bilge": ["zeynep", Vector2(10.25, 2.15), 0.0],
+	"Zerrin": ["ada", Vector2(11.1, 2.75), 30.0], # Bilge'nin liseli kardeşi, yer yatağında
+	"İrem": ["melis", Vector2(13.1, 1.75), 0.0],
 	"Nermin Hanım": ["nermin", Vector2(7.1, 15.6), 0.0], # karşı dairede oturur
-	"Kerem": ["kerem", Vector2(9.75, 9.15), 0.0],
-	"Ada": ["ada", Vector2(8.0, 2.4), -30.0], # Elif'in liseli yeğeni, onun odasında
 }
 # Boyu diğerlerinden kısa olanlar
-const HEIGHTS := {"Ada": 0.9}
+const HEIGHTS := {"Zerrin": 0.9}
 const BREATH_SECONDS := 3.2
 const BLINK_SECONDS := 4.1
 const Fonts := preload("res://scripts/fonts.gd")
@@ -24,9 +25,9 @@ const Cutout := preload("res://scripts/cutout.gd")
 
 const VIEWS := 6
 const NAME_COLORS := {
-	"Derya": Color("ffb3ad"), "Elif": Color("b3d1ff"), "Zeynep": Color("bdeec0"),
-	"Melis": Color("e8c2ff"), "Nermin Hanım": Color("ffe0a3"), "Kerem": Color("b0ecec"),
-	"Ada": Color("ffc4dc"),
+	"Demet": Color("ffb3ad"), "Jale": Color("b3d1ff"), "Bilge": Color("bdeec0"),
+	"İrem": Color("e8c2ff"), "Nermin Hanım": Color("ffe0a3"), "Arda": Color("b0ecec"),
+	"Zerrin": Color("ffc4dc"),
 }
 # Resim 18x30 piksel; iri pikselli, iri başlı karakterler.
 const PIXEL_SIZE := 1.7 / 30.0
