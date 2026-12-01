@@ -111,14 +111,14 @@ func _halls_and_entrance() -> void:
 	_cloth(Vector3(5.8, 0.011, 5.1), Vector2(10.4, 0.55), _kilim(Color("8a2f3a"), Color("c08a3a")), 1.0, 7.0)
 	_cloth(Vector3(7.2, 0.012, 8.9), Vector2(1.25, 2.4), _kilim(Color("27406e"), RED), 1.0)
 	# Kapının içinde terlikler, dışında sahanlığa bırakılmış ayakkabılar
-	for pair: Array in [[6.45, 10.35, Color("d06a8a")], [6.45, 9.95, Color("5a7ac0")], [7.75, 10.45, Color("6aa06a")]]:
+	for pair: Array in [[6.45, 10.35, Color("d06a8a")], [6.45, 9.95, Color("5a7ac0")], [6.95, 9.75, Color("6aa06a")]]:
 		_pair(Vector3(pair[0], 0.03, pair[1]), pair[2], 0.06)
 	for pair: Array in [[5.7, 11.4, DARK], [5.7, 11.85, Color("8a4a2c")], [6.15, 11.4, Color("e8e4da")],
 			[8.35, 13.85, Color("5c3a2a")]]:
 		_pair(Vector3(pair[0], 0.05, pair[1]), pair[2], 0.1)
 	_shoe_cabinet()
-	# Açık giriş kapısında nazar boncuğu
-	_evil_eye(Vector3(8.22, 1.25, 11.27), 0.1)
+	# Giriş kapısının kasasında nazar boncuğu (sahanlık tarafı)
+	_evil_eye(Vector3(6.52, 1.2, 11.13), 0.06)
 
 
 ## Antrede ayakkabılık: üstünde anahtar kâsesi, duvarda anahtar askısı.

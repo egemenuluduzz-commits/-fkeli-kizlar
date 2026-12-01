@@ -2,20 +2,24 @@ extends Node
 ## Oyunun açılışı: Demet eve girer, aklından geçenler başının üstünde düşünce balonunda
 ## görünür. Minik bir ok bir sonraki gidilecek yeri gösterir; oyuncu oktan sapıp evde
 ## dolaşabilir ama kızların oda kapıları kapalıdır. Sıra:
-## kapı -> anahtarı ayakkabılığa bırak -> odadan pijamaları al -> banyo kapısı ->
+## sahanlık -> kilitli kapıyı anahtarla aç -> içeri gir -> anahtarı ayakkabılığa bırak -> odadan pijamaları al -> banyo kapısı ->
 ## mutfaktan sesler gelir, "Kulak ver".
 
 const Cutout := preload("res://scripts/cutout.gd")
 const Fonts := preload("res://scripts/fonts.gd")
 const GreekStyle := preload("res://scripts/greek_style.gd")
 const SafeArea := preload("res://scripts/safe_area.gd")
+const Sounds := preload("res://scripts/sounds.gd")
 
 const PLAYER := "Demet"
-const START := Vector3(7.1, 0.02, 10.45) # giriş kapısının hemen içi
+const START := Vector3(7.1, 0.02, 12.5) # sahanlıkta, kapının karşısı
 const REACH := 0.55 # hedefe bu kadar yaklaşınca adım tamamlanır (metre)
 
 # [tür, ...]. think: düşünce; go: hedef (x, z), yönerge; diğerleri bir iş yapar.
 const STEPS := [
+	["go", Vector2(7.1, 11.5), "Kapıyı anahtarınla aç"],
+	["unlock"],
+	["go", Vector2(7.1, 10.15), "İçeri gir"],
 	["think", "Acaba Jale kirayı attı mı?"],
 	["go", Vector2(7.72, 7.7), "Anahtarını ayakkabılığa bırak"],
 	["key"],
@@ -27,6 +31,8 @@ const STEPS := [
 ]
 const INK := Color("4a2a22")
 const LINE := Color("6b2230")
+const TOAST_SECONDS := 2.6 # "Pijamalarını aldın." gibi yazılar
+const THOUGHT_SECONDS := 6.0 # düşünce balonu en az bu kadar kalır
 
 var _step := -1
 var _target := Vector2.INF
@@ -46,10 +52,13 @@ var _sound: Label
 var _listen: Button
 var _pajamas: Node3D
 var _key: Node3D
+var _audio: AudioStreamPlayer
+var _sounds := {}
 
 @onready var _cast := get_node("../Characters")
 @onready var _walker := get_node("../Walker")
 @onready var _camera: Camera3D = get_node("../Camera")
+@onready var _house := get_node("../House")
 
 
 func _ready() -> void:
@@ -57,14 +66,17 @@ func _ready() -> void:
 	_build_ui()
 	_build_props()
 	_build_marker()
+	_audio = AudioStreamPlayer.new()
+	add_child(_audio)
+	_sounds = {"unlock": Sounds.unlock(), "creak": Sounds.door_creak(), "key": Sounds.key_drop()}
 	_begin.call_deferred()
 
 
 func _begin() -> void:
 	_walker.toggle()
 	_walker.show_mode_button(false)
-	_cast.place(PLAYER, START, PI) # içeri, evin arkasına bakar
-	# Bölüm başlığı sönerken ilk düşünce gelir.
+	_cast.place(PLAYER, START, PI) # kapıya, evin arkasına bakar
+	# Bölüm başlığı sönerken ilk yönerge gelir.
 	await get_tree().create_timer(2.6, false).timeout
 	_next()
 
@@ -87,9 +99,18 @@ func _next() -> void:
 			_objective.visible = true
 			_marker.position = Vector3(_target.x, 0, _target.y)
 			_marker.visible = true
+		"unlock":
+			await _pause_facing(Vector2(0, -1))
+			_play("unlock")
+			await get_tree().create_timer(1.0, false).timeout
+			_house.set_front_door(true)
+			_play("creak")
+			await _toast("Kapıyı açtın.")
+			_next()
 		"key":
 			await _pause_facing(Vector2(1, 0))
 			_key.visible = true
+			_play("key")
 			await _toast("Anahtarını kâseye bıraktın.")
 			_next()
 		"pajamas":
@@ -113,7 +134,7 @@ func think(text: String) -> void:
 	_thought.reset_size()
 	_thought.visible = true
 	_thought.modulate.a = 1.0
-	_thought_until = _time + maxf(3.0, text.length() * 0.09)
+	_thought_until = _time + maxf(THOUGHT_SECONDS, text.length() * 0.16)
 
 
 func _on_listen() -> void:
@@ -121,7 +142,7 @@ func _on_listen() -> void:
 	_sound.visible = false
 	# Mutfaktaki konuşma henüz yazılmadı; yazılınca burada oynayacak.
 	think("(Mutfaktaki konuşma henüz yazılmadı.)")
-	await get_tree().create_timer(3.0, false).timeout
+	await get_tree().create_timer(THOUGHT_SECONDS, false).timeout
 	_walker.set_busy(false)
 	_walker.show_mode_button(true)
 
@@ -171,17 +192,25 @@ func _pause_facing(direction: Vector2) -> void:
 	await get_tree().create_timer(0.45, false).timeout
 
 
+func _play(sound: String) -> void:
+	_audio.stream = _sounds[sound]
+	_audio.play()
+
+
 func _face(direction: Vector2) -> void:
 	_cast.place(PLAYER, _cast.position_of(PLAYER), atan2(direction.x, direction.y))
 
 
+## Kısa bilgi yazısı; oyuncu hemen yürümeye devam edebilir, yazı bir süre ekranda kalır.
 func _toast(text: String) -> void:
 	_sound.text = text
 	_sound.visible = true
-	await get_tree().create_timer(1.2, false).timeout
-	_sound.visible = false
 	_walker.set_busy(false)
 	_walker.show_mode_button(false)
+	get_tree().create_timer(TOAST_SECONDS, false).timeout.connect(func() -> void:
+		if _sound.text == text and not _listen.visible:
+			_sound.visible = false)
+	await get_tree().create_timer(0.6, false).timeout
 
 
 # --- Görünüm -----------------------------------------------------------------
@@ -363,7 +392,7 @@ func _build_ui() -> void:
 	_sound = Label.new()
 	_sound.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_sound.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	_sound.offset_top = top + 290.0
+	_sound.offset_top = top + 236.0
 	_sound.offset_bottom = _sound.offset_top + 40.0
 	_sound.add_theme_font_override("font", Fonts.classic())
 	_sound.add_theme_font_size_override("font_size", 22)

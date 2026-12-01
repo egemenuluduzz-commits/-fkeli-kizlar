@@ -29,6 +29,8 @@ const DOOR_HEIGHT := 1.55
 const DOOR_SECONDS := 0.6
 
 var _room_doors := {} # ad: menteşe düğümü
+var _front_door: Node3D
+var front_door_open := false
 var _closed := {} # ad: kapalı mı
 ## Kapısı kapalı olduğu için yürünemeyen komşu daire (oda adları bununla başlar).
 ## Nermin Hanım'ın dairesi bizimkinden büyüktür: 16,5 x 11 m.
@@ -202,9 +204,20 @@ func set_room_door(room: String, open: bool) -> void:
 		.set_trans(Tween.TRANS_SINE)
 
 
-## Kapalı kapıların kapladığı yer (yürüme engeli).
+## Daire giriş kapısını açar (içeri doğru 90°) ya da kapatır.
+func set_front_door(open: bool) -> void:
+	front_door_open = open
+	create_tween().tween_property(_front_door, "rotation:y", -PI / 2.0 if open else 0.0, 1.1) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+## Kapıların kapladığı yer (yürüme engeli): kapalı kapılar ve açık giriş kapısının kanadı.
 func closed_door_areas() -> Array[Rect2]:
 	var areas: Array[Rect2] = []
+	if front_door_open:
+		areas.append(Rect2(7.6, 10.0, 0.14, 1.03))
+	else:
+		areas.append(Rect2(6.5, 10.93, 1.2, 0.2))
 	for room: String in ROOM_DOORS:
 		if _closed.get(room, false):
 			var hinge: Vector2 = ROOM_DOORS[room][0]
@@ -233,13 +246,21 @@ func _add_doors() -> void:
 	# Daire girişi: antrasit kasa ve içi beyaz çelik kapı, sahanlığa açık
 	for x: float in [6.52, 7.68]:
 		_add_box(Vector3(x, 0.7, 11.0), Vector3(0.11, 1.4, 0.22), frame)
-	# Kanat sonuna kadar açık, sahanlıkta duvara yaslı: beyaz yüzü görünür.
-	_add_box(Vector3(8.22, 0.68, 11.14), Vector3(0.94, 1.34, 0.09), frame)
-	_add_box(Vector3(8.22, 0.68, 11.21), Vector3(0.82, 1.22, 0.07), steel)
+	# Kanat menteşesinden içeri açılır; kapalıyken kapı boşluğunu doldurur (başta kilitli).
+	_front_door = Node3D.new()
+	_front_door.name = "FrontDoor"
+	_front_door.position = Vector3(7.66, 0, 11.03)
+	add_child(_front_door)
+	var leaf := [_add_box(Vector3(-0.53, 0.68, 0), Vector3(1.0, 1.34, 0.09), frame, _front_door),
+		_add_box(Vector3(-0.53, 0.68, -0.07), Vector3(0.88, 1.22, 0.06), steel, _front_door), # iç yüz beyaz
+		_add_box(Vector3(-0.53, 0.68, 0.05), Vector3(0.88, 1.22, 0.02), frame, _front_door)]
 	for y: float in [1.1, 0.62, 0.32]: # kilitler
-		_add_box(Vector3(8.52, y, 11.27), Vector3(0.08, 0.08, 0.06), frame)
-	_add_box(Vector3(8.47, 0.82, 11.29), Vector3(0.18, 0.07, 0.07), gold) # kol
-	_add_box(Vector3(8.22, 1.04, 11.27), Vector3(0.06, 0.06, 0.05), gold) # dürbün
+		leaf.append(_add_box(Vector3(-0.9, y, -0.12), Vector3(0.08, 0.08, 0.06), frame, _front_door))
+	for side: float in [-0.14, 0.09]: # iki yanda kol
+		leaf.append(_add_box(Vector3(-0.85, 0.82, side), Vector3(0.18, 0.07, 0.06), gold, _front_door))
+	leaf.append(_add_box(Vector3(-0.53, 1.04, -0.12), Vector3(0.06, 0.06, 0.05), gold, _front_door)) # dürbün
+	for part: Node in leaf:
+		part.set_meta("door", true)
 
 	for x: float in [6.52, 7.68]:
 		_add_box(Vector3(x, 0.55, 14.2), Vector3(0.13, 1.1, 0.22), frame)
