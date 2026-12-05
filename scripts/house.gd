@@ -350,11 +350,15 @@ func _add_stairs() -> void:
 	const START := 11.8 # merdivenin başı (kat seviyesindeki düzlük z 11.0 - 11.8)
 	var turn := START + RUN * STEPS
 	var mid := -RISE * STEPS
+	# Basamaklar dolu bir gövdeye oturur (alt katın tabanına kadar): aradan aşağıdaki sokak görünmesin.
+	const BASE := -3.2
+	var step := func(x: float, top: float, z: float, depth: float, width: float, material: Material) -> void:
+		_add_box(Vector3(x, (top + BASE) / 2.0, z), Vector3(width, top - BASE, depth), material)
 	for i in STEPS: # üst kol
-		_add_box(Vector3(3.55, -RISE * (i + 1) - 0.13, START + RUN * (i + 0.5)), Vector3(1.0, 0.26, RUN + 0.02), wood)
-	_add_box(Vector3(4.1, mid - 0.13, (turn + 14.2) / 2.0), Vector3(2.2, 0.26, 14.2 - turn), stone) # ara sahanlık
+		step.call(3.55, -RISE * (i + 1), START + RUN * (i + 0.5), RUN + 0.02, 1.0, wood)
+	step.call(4.1, mid, (turn + 14.2) / 2.0, 14.2 - turn, 2.2, stone) # ara sahanlık
 	for i in STEPS: # alt kol
-		_add_box(Vector3(4.65, mid - RISE * (i + 1) - 0.13, turn - RUN * (i + 0.5)), Vector3(1.0, 0.26, RUN + 0.02), wood)
+		step.call(4.65, mid - RISE * (i + 1), turn - RUN * (i + 0.5), RUN + 0.02, 1.0, wood)
 	# İki kolun arasında korkuluk: babalar üst kolun basamaklarına oturur, küpeşte eğimli
 	for i in STEPS:
 		var z := START + RUN * (i + 0.5)

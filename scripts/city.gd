@@ -63,8 +63,10 @@ func _own_building() -> void:
 			[Rect2(3.0, 11.8, 2.2, 2.4), -3.15], [Rect2(-1.05, 14.2, 16.6, 11.1), -0.12]]:
 		var area: Rect2 = part[0]
 		var height: float = part[1] - GROUND
+		# Merdiven boşluğunun dibi düz taş: cephe dokusu (pencereler) yukarıdan pencere gibi görünüyordu.
+		var inside: bool = is_equal_approx(area.position.x, 3.0) # merdiven boşluğunun parçaları
 		_smooth(Vector3(area.get_center().x, GROUND + height / 2.0, area.get_center().y),
-			Vector3(area.size.x, height, area.size.y), _facade(color))
+			Vector3(area.size.x, height, area.size.y), _material(Color("8f8780")) if inside else _facade(color))
 	# Apartman giriş kapısı ve saçağı
 	_box(Vector3(6.1, GROUND + 1.15, 25.35), Vector3(1.5, 2.3, 0.08), _material(Color("4a2e24")))
 	_box(Vector3(6.1, GROUND + 2.5, 25.75), Vector3(2.2, 0.12, 0.9), trim)
