@@ -28,6 +28,14 @@ var _hint: Label
 
 func _ready() -> void:
 	_build_ui()
+	# Test için oyun doğrudan yürüyerek başlar; konuşmaya dönme düğmesi yok.
+	_start_walking.call_deferred()
+
+
+func _start_walking() -> void:
+	if not walking:
+		toggle()
+	_button.visible = false
 
 
 func toggle() -> void:
@@ -59,7 +67,6 @@ func set_busy(busy: bool) -> void:
 	_cast.stop(PLAYER)
 	_joystick.visible = not busy
 	_hint.visible = false
-	_button.visible = not busy
 
 
 func _process(delta: float) -> void:

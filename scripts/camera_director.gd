@@ -73,7 +73,7 @@ func _ready() -> void:
 	var dialogue := get_node("../DialogueBox")
 	dialogue.speaker_changed.connect(focus_on)
 	dialogue.choices_shown.connect(show_overview)
-	_add_buttons()
+	# Kamera döndürülmez; düğmeler yok.
 
 
 ## Kamerayı bir noktaya anında koyar (açılış sahnesi). Açı aynı kalır, yalnızca yer değişir.
@@ -86,7 +86,8 @@ func snap_to(target: Vector3, distance: float) -> void:
 
 
 func set_buttons_visible(show: bool) -> void:
-	_buttons.visible = show
+	if _buttons:
+		_buttons.visible = show
 
 
 func focus_on(speaker: String) -> void:
