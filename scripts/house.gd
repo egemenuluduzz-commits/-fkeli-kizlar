@@ -32,7 +32,7 @@ var _room_doors := {} # ad: menteşe düğümü
 var _front_door: Node3D
 var _elevator_doors: Array[Node3D] = []
 var elevator_floor: Label3D
-var front_door_open := false
+var front_door_open := true
 var _closed := {} # ad: kapalı mı
 ## Kapısı kapalı olduğu için yürünemeyen komşu daire (oda adları bununla başlar).
 ## Nermin Hanım'ın dairesi bizimkinden büyüktür: 16,5 x 11 m.
@@ -262,6 +262,7 @@ func _add_doors() -> void:
 	_front_door = Node3D.new()
 	_front_door.name = "FrontDoor"
 	_front_door.position = Vector3(7.66, 0, 11.03)
+	_front_door.rotation.y = -PI / 2.0 # açık, içeri doğru
 	add_child(_front_door)
 	var leaf := [_add_box(Vector3(-0.53, 0.68, 0), Vector3(1.0, 1.34, 0.09), frame, _front_door),
 		_add_box(Vector3(-0.53, 0.68, -0.07), Vector3(0.88, 1.22, 0.06), steel, _front_door), # iç yüz beyaz
@@ -299,7 +300,8 @@ func _add_room_doors() -> void:
 		hinge.position = Vector3(at.x, 0, at.y)
 		add_child(hinge)
 		_room_doors[room] = hinge
-		_closed[room] = true
+		_closed[room] = false
+		hinge.rotation.y = PI # açık, holde duvara yaslı
 		var parts := [_add_box(Vector3(width / 2.0, 0.74, 0), Vector3(width - 0.04, 1.48, 0.06), wood, hinge),
 			_add_box(Vector3(width / 2.0, 0.86, 0), Vector3(0.36, 0.95, 0.09), glass, hinge)]
 		for side: float in [-0.07, 0.07]:

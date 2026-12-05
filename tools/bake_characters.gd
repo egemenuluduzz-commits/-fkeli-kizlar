@@ -9,8 +9,8 @@ extends SceneTree
 
 const PixelSprites := preload("res://tools/pixel_sprites.gd")
 const PortraitArt := preload("res://tools/portrait_art.gd")
-# Yürüme kareleri olanlar (oyuncu, kovalamaca ve açılış sahnesindekiler)
-const WALKERS := ["derya", "zeynep", "melis", "demet_cafe", "coworker", "customer_a", "street_a", "street_b"]
+# Yürüme kareleri olanlar
+const WALKERS := ["derya", "zeynep", "melis"]
 
 const LOOKS := {
 	"derya": {"shirt": Color("cc4350"), "bottom": Color("44558a"), "hair": Color("5a3226"),
@@ -35,41 +35,6 @@ const LOOKS := {
 	"ada": {"shirt": Color("eef0f6"), "bottom": Color("4c5a8c"), "hair": Color("a8461f"),
 		"skin": Color("ffdcbc"), "eyes": Color("459a70"), "shoes": Color("33303c"),
 		"style": "bob", "outfit": "uniform", "skirt": true, "glasses": false},
-	# --- Açılış sahnesindeki figüranlar (konuşma çizimi yok) ---
-	# Demet kafede: önlüklü barista
-	"demet_cafe": {"shirt": Color("cc4350"), "bottom": Color("44558a"), "hair": Color("5a3226"),
-		"skin": Color("ffd0a8"), "eyes": Color("9a5c34"), "shoes": Color("6a3a30"),
-		"style": "ponytail", "outfit": "apron", "skirt": false, "glasses": false, "portrait": false},
-	"coworker": {"shirt": Color("5f8a63"), "bottom": Color("3e4660"), "hair": Color("2e2a2c"),
-		"skin": Color("e8b48c"), "eyes": Color("4a3226"), "shoes": Color("3a3236"),
-		"style": "short", "outfit": "apron", "skirt": false, "glasses": false, "male": true, "portrait": false},
-	"customer_a": {"shirt": Color("e8b84a"), "bottom": Color("5a6c8e"), "hair": Color("7a4a2e"),
-		"skin": Color("f6caa4"), "eyes": Color("5c3a26"), "shoes": Color("ece9e2"),
-		"style": "long", "outfit": "hoodie", "skirt": false, "glasses": false, "portrait": false},
-	"customer_b": {"shirt": Color("6a7fc4"), "bottom": Color("3c3a48"), "hair": Color("c48a4a"),
-		"skin": Color("ffdcbc"), "eyes": Color("4f84d0"), "shoes": Color("4a3436"),
-		"style": "short", "outfit": "headphones", "skirt": false, "glasses": true, "male": true, "portrait": false},
-	"customer_c": {"shirt": Color("8fbf8a"), "bottom": Color("e6dcc8"), "hair": Color("2c2630"),
-		"skin": Color("dba27c"), "eyes": Color("3e2a22"), "shoes": Color("a85a4a"),
-		"style": "bun", "outfit": "blazer", "skirt": true, "glasses": false, "portrait": false},
-	"street_a": {"shirt": Color("d0584a"), "bottom": Color("3e4a66"), "hair": Color("3a2a22"),
-		"skin": Color("efbb93"), "eyes": Color("4a3226"), "shoes": Color("ece9e2"),
-		"style": "short", "outfit": "hoodie", "skirt": false, "glasses": false, "male": true, "portrait": false},
-	"street_b": {"shirt": Color("f08fb0"), "bottom": Color("4a4a6a"), "hair": Color("e8c06a"),
-		"skin": Color("ffe1c4"), "eyes": Color("4f84d0"), "shoes": Color("d05884"),
-		"style": "pigtails", "outfit": "phone", "skirt": true, "glasses": false, "portrait": false},
-	"street_c": {"shirt": Color("4a6a8a"), "bottom": Color("2e3040"), "hair": Color("1e1c22"),
-		"skin": Color("c98e68"), "eyes": Color("3a2a22"), "shoes": Color("2e2a2c"),
-		"style": "short", "outfit": "blazer", "skirt": false, "glasses": true, "male": true, "portrait": false},
-	"street_d": {"shirt": Color("9a7fd0"), "bottom": Color("5a4a5a"), "hair": Color("b04a3a"),
-		"skin": Color("ffd8b8"), "eyes": Color("459a70"), "shoes": Color("33303c"),
-		"style": "bob", "outfit": "hoodie", "skirt": false, "glasses": false, "portrait": false},
-	"street_e": {"shirt": Color("e0d0a8"), "bottom": Color("7a3a4a"), "hair": Color("4a3020"),
-		"skin": Color("eab08a"), "eyes": Color("5c3a26"), "shoes": Color("6a3a30"),
-		"style": "long", "outfit": "blazer", "skirt": true, "glasses": false, "portrait": false},
-	"street_f": {"shirt": Color("3ca08a"), "bottom": Color("3a3a3a"), "hair": Color("6a4a3a"),
-		"skin": Color("f2c8a8"), "eyes": Color("4a3a2e"), "shoes": Color("ece9e2"),
-		"style": "short", "outfit": "headphones", "skirt": false, "glasses": false, "male": true, "portrait": false},
 }
 
 

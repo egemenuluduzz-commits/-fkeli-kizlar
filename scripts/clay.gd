@@ -7,7 +7,6 @@ const WORLD := {
 	"../House": [0.1, 0.035, 0.42],
 	"../Furniture": [0.1, 0.022, 0.2],
 	"../City": [0.6, 0.32, 1.6],
-	"../Sets": [0.1, 0.03, 0.3],
 }
 
 ## Şekiller açılışta üretilmez, bu dosyadan yüklenir. Bir şekil dosyada yoksa o anda

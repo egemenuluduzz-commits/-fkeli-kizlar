@@ -1,7 +1,6 @@
 extends CanvasLayer
 ## Üstteki saat. 5 bölüm vardır, her bölüm 1 oyun saati = 10 gerçek dakikadır.
-## Oyuncu bölümleri görmez; ekranda yalnızca saat vardır. Saat, açılış menüsünde "Başla"ya
-## basılınca (start()) işlemeye başlar.
+## Oyuncu bölümleri görmez; ekranda yalnızca saat vardır.
 
 signal chapter_started(index: int)
 signal story_finished
@@ -11,14 +10,14 @@ const GreekStyle := preload("res://scripts/greek_style.gd")
 const Fonts := preload("res://scripts/fonts.gd")
 const SafeArea := preload("res://scripts/safe_area.gd")
 
-const START_HOUR := 17 # 17:00 açılış (kafeden eve), sonra 18:00 - 23:00 beş bölüm
+const START_HOUR := 18
 const SECONDS_PER_CHAPTER := 600.0
-const CHAPTERS := ["Başlangıç", "Zam Mesajı", "Hesap Kitap", "Saklananlar", "Kapı Çalıyor", "Son Söz"]
+const CHAPTERS := ["Bölüm 1", "Bölüm 2", "Bölüm 3", "Bölüm 4", "Bölüm 5"]
 
 ## Denemek için büyüt: 60 yaparsan her bölüm 10 saniye sürer.
 @export var time_scale := 1.0
 
-var running := false
+var running := true
 var _elapsed := 0.0
 var _chapter := -1
 

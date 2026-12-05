@@ -1,9 +1,8 @@
 # 4 Öfkeli Kız: Oyun Planı
 
-Tek kişilik, 2.5D görsel roman. Üniversiteli 4 kız aynı evde yaşıyor ve kira yüzünden anlaşamıyor.
-Hikâye tek bir akşamda, 5 saatte geçiyor. Her saat bir bölüm ve 10 dakika sürüyor (toplam 50 dakika).
-
-> İsimler, kişilikler ve olaylar **öneridir**. İstediğini değiştir.
+Tek kişilik, 2.5D görsel roman. Üniversiteli kızlar aynı evde yaşıyor.
+Oyun tek bir akşamda, 18:00 - 23:00 arası 5 saatte geçiyor; her saat 10 gerçek dakika (toplam 50 dakika).
+Hikâye henüz yazılmadı; önce görünüm üzerinde çalışılıyor.
 
 ## Görünüm (2.5D)
 - Ev 3D, kamera üstten ve önden bakar (bebek evi gibi).
@@ -15,32 +14,12 @@ Hikâye tek bir akşamda, 5 saatte geçiyor. Her saat bir bölüm ve 10 dakika s
 - Konuşmalar ekranın altındaki diyalog kutusunda, saat ekranın üstünde.
 
 ## Dış dünya
-Daire 2. katta, Ankara'dan esinlenen bir apartman mahallesinde. Kameranın eğimi hiç değişmez;
+Daire 6. katta, Ankara'dan esinlenen bir apartman mahallesinde. Kameranın eğimi hiç değişmez;
 balkona yürüyünce kamera yalnızca biraz dışarı kayar ve arabaların geçtiği sokak görünür.
 
 ## Kendi arayüz resimlerin
 `assets/ui` klasörüne `dialogue_box.png`, `clock.png`, `button.png` koyulursa oyun bunları kullanır.
 Köşelerden 24 piksellik pay gerilmez.
-
-## Başlık ekranı ve açılış sahnesi (`scripts/title_screen.gd`, `scripts/prologue.gd`)
-Başlık: arkada akşam sokağı, "4 Öfkeli Kız", dört kız ve kedi piksel hâlleriyle, "Başla".
-Sonra 17:00 açılışı: kafede barista Demet (kahve, bardak parlatma, masa silme; pencere öğleden akşama döner,
-lambalar yanar) -> 17:00 iş arkadaşına devir -> iki barın arasındaki apartman kapısı, canlı öğrenci sokağı ->
-lobi ve asansör -> 6. kat sahanlığı. "Geç" ile atlanabilir. Dekorlar `scripts/sets.gd` (evden uzakta ayrı setler),
-figuranlar `scripts/extra.gd`. Ses yok; sesler sonra eklenecek.
-Eve girince İrem elinde böcekle Bilge'yi kovalar ("KAÇMAA!"), Demet: "....".
-
-## Ev içi açılış (`scripts/opening.gd`)
-Açılış menüsü (`scripts/start_menu.gd`): oyunun adı, başlangıç saati ve "Başla"; saat ancak o zaman işler.
-Oyuncu bölümleri görmez, üstte yalnızca saat var. Düşünceler ekranın altında büyük düşünce balonunda çıkar.
-Gidilecek yeri yalnızca yerde nefes alan pembe halka ima eder; 1 dakika gidilmezse Demet'in başının üstünde
-yerinden oynamayan minik bir yön oku çıkar (yönerge yazısı `SHOW_OBJECTIVE` ile açılabilir).
-Halılar sade ve pastel (göze batmasınlar). Oyuncu oktan sapıp
-dolaşabilir ama kızların oda kapıları (Oda 2, 3, 4) başta kapalıdır (`House.set_room_door()` ile açılır).
-Sıra: sahanlıkta kilitli kapı -> anahtarla aç (kilit sesi, kapı içeri açılır, gıcırdar) -> içeri gir ->
-"Acaba Jale kirayı attı mı?" -> anahtarı ayakkabılıktaki kâseye bırak -> "Atmadıysa nasıl konuşacağım?" ->
-odadan pijamaları al -> banyo kapısı -> mutfaktan sesler, "Kulak ver". Mutfaktaki konuşma henüz yazılmadı.
-Sesler (kilit, gıcırtı, anahtarın kâseye düşmesi) dosya olmadan kodla üretilir: `scripts/sounds.gd`.
 
 ## Yürüme
 "Yürü" düğmesi Demet'i WASD / ok tuşları ya da ekran joystick'i ile gezdirir (şimdilik yalnızca Demet'in yürüme resimleri var).
@@ -76,42 +55,28 @@ Yürüme modunda kapısına yaklaşınca "Kapıyı çal" çıkar; bölüm başı
 
 ## Ev
 4 yatak odası, girişte misafir odası, salon, mutfak, 2 banyo, antreye açık çamaşır nişi, antre, sofa (hol) ve 2 balkon.
-Odaların hepsi farklı büyüklük ve şekilde (kira kavgasının sebeplerinden biri): Oda 1 L biçiminde yaklaşık 15 m²,
+Odaların hepsi farklı büyüklük ve şekilde: Oda 1 L biçiminde yaklaşık 15 m²,
 Oda 4 en büyüğü: L biçiminde yaklaşık 18 m² (Jale ile Arda), Oda 2 cumbalı 14 m² (İrem), Oda 3 yaklaşık 11 m² (Bilge ile Zerrin).
-Banyolar: arka banyoyu Demet ile İrem, girişteki banyoyu Bilge ile Jale kullanır.
 İlk Balkan planı yürümek için fazla dardı; oda küçültürken ya da eşya eklerken geçiş payı bırak.
 
 Eşya modelleri: [Kenney Furniture Kit](https://kenney.nl/assets/furniture-kit), CC0 lisansı (`assets/furniture/License.txt`).
 
-Yazı tipleri: Marcellus (isimler ve konuşmalar; okunaklı olsun diye isimlerde de), Great Vibes (şimdilik kullanılmıyor), SIL OFL lisansı (`assets/fonts`).
+Yazı tipleri: Marcellus (isimler ve konuşmalar), Great Vibes (şimdilik kullanılmıyor), SIL OFL lisansı (`assets/fonts`).
 
 ## Kedi
-Salonda pencere dibinde oturan piksel tekir (scripts/cat.gd); göz kırpar, kuyruk sallar.
+Salonda pencere dibinde oturan piksel tekir (`scripts/cat.gd`); göz kırpar, kuyruk sallar.
 
 ## Karakterler (7)
 Resim klasörleri eski adlarla duruyor: derya = Demet, elif = Jale, kerem = Arda, zeynep = Bilge, ada = Zerrin, melis = İrem.
-| İsim | Kim | Kira konusundaki derdi | Oda |
-|---|---|---|---|
-| Demet (oyuncu) | Psikoloji, kafelerde çalışıyor; grubun annesi | Herkesi bir arada tutmaktan yoruldu, Jale'yi de o doyuruyor | Oda 1 |
-| Jale | Resim, Ankaralı | Parası Arda'ya gidiyor, Arda'ya kötü davranılmasından şikâyetçi | Oda 4 (en büyük, L biçimli; Arda ile) |
-| Arda | Jale'nin sevgilisi, istatistik | Eve bira alınmamasından şikâyetçi | Jale'nin odası, yer yatağı |
-| Bilge | Tıbbi sekreterlik, Mardinli, titiz | Jale tuvaleti temizlemiyor | Oda 3 (Zerrin ile) |
-| Zerrin | Bilge'nin liseli kardeşi (açıktan) | 2 haftalığına gelip 3 aydır kalıyor | Bilge'nin odası, yer yatağı |
-| İrem | Eve yeni gelen kız | Jale'nin büyük odasını istiyor, Nermin Hanım'la gizli iş birliği | Oda 2 (Demet ile aynı banyo) |
-| Nermin Hanım | Ev sahibi, karşı dairede | Kira gecikiyor; kentsel dönüşüme sıcak bakıyor | Karşı daire |
-
-## Bölümler
-| Bölüm | Saat | Başlık | Olay | Oyuncunun kararı |
-|---|---|---|---|---|
-| 1 | 18:00 | Zam Mesajı | Nermin Hanım zam mesajı atar | Diğerlerine hemen mi söylenecek? |
-| 2 | 19:00 | Hesap Kitap | Odalar ve paylar tartışılır | Eşit mi, oda büyüklüğüne göre mi? |
-| 3 | 20:00 | Saklananlar | Jale'nin geçen ayı ödeyemediği ortaya çıkar | Jale'yi savun ya da hesap sor |
-| 4 | 21:00 | Kapı Çalıyor | Nermin Hanım gelir | Pazarlık, rest ya da taviz |
-| 5 | 22:00 | Son Söz | Ev dağılacak mı? | Son karar |
-
-**Sonlar (öneri):** Birlikte kalırlar / Biri ayrılır / Ev dağılır.
-
-Oyuncu olayları Demet'in gözünden yaşar. Seçimler her kızla ilişki puanını değiştirir, son bu puanlara göre belirlenir.
+| İsim | Kim | Oda |
+|---|---|---|
+| Demet (oyuncu) | Ev arkadaşı | Oda 1 |
+| Jale | Ev arkadaşı | Oda 4 (en büyük, L biçimli; Arda ile) |
+| Arda | Jale'nin sevgilisi | Jale'nin odası, yer yatağı |
+| Bilge | Ev arkadaşı | Oda 3 (Zerrin ile) |
+| Zerrin | Bilge'nin liseli kardeşi | Bilge'nin odası, yer yatağı |
+| İrem | Ev arkadaşı | Oda 2 |
+| Nermin Hanım | Ev sahibi | Karşı daire |
 
 ## Süre
 - Saat gerçek zamanlı akar: 10 gerçek dakika = 1 oyun saati.
@@ -120,8 +85,8 @@ Oyuncu olayları Demet'in gözünden yaşar. Seçimler her kızla ilişki puanı
 
 ## Yapım sırası
 1. [x] Evin duvarları ve zeminleri, üstte saat, 5 bölüm geçişi
-2. [ ] Diyalog kutusu, seçimler, ilişki puanı
-3. [ ] Geçici karakter görselleri ve odalar arası geçiş
+2. [ ] Görünüm üzerinde çalışma (şu an)
+3. [ ] Hikâye, diyaloglar, seçimler
 4. [ ] 1. bölümün tam metni (oynanabilir deneme)
 5. [ ] 2–5. bölümler ve sonlar
 6. [ ] Kayıt sistemi, ana menü, ayarlar (50 dakikalık oyunda kayıt şart)

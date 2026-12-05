@@ -13,8 +13,6 @@ const GUEST := "Demet"
 
 # bölüm: [konuşan, sol mu, metin]
 const TALKS := [
-	[[HOST, false, "Demet? İşten yeni mi geldin kızım?"], [GUEST, true, "Evet Nermin Hanım, şimdi geldim."],
-		[HOST, false, "İyi, iyi. Akşam bir uğrarım size."]],
 	[[HOST, false, "Demet? Mesajımı gördün herhalde."], [GUEST, true, "Gördüm Nermin Hanım. Zammı konuşabilir miyiz?"],
 		[HOST, false, "Konuşuruz kızım ama rakam belli. Akşam uğrarım."]],
 	[[HOST, false, "Hayırdır, daha hesap yapmadınız mı?"], [GUEST, true, "Yapıyoruz. Biraz süre isteyecektik."],
