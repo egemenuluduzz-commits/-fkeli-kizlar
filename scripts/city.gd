@@ -59,8 +59,8 @@ func _own_building() -> void:
 	for level in LEVELS_BELOW:
 		_smooth(Vector3(7.25, GROUND + (level + 1) * FLOOR_HEIGHT - 0.24, 5.5), Vector3(14.8, 0.14, 11.3), trim)
 	# Sahanlık ve karşı dairenin altı; merdiven boşluğu çukur kalır.
-	for part: Array in [[Rect2(5.2, 11.0, 6.2, 3.2), -0.12], [Rect2(3.0, 13.6, 2.2, 0.6), -0.12],
-			[Rect2(3.0, 11.0, 2.2, 2.6), -1.95], [Rect2(-1.05, 14.2, 16.6, 11.1), -0.12]]:
+	for part: Array in [[Rect2(5.2, 11.0, 6.2, 3.2), -0.12], [Rect2(3.0, 11.0, 2.2, 0.8), -0.12],
+			[Rect2(3.0, 11.8, 2.2, 2.4), -3.15], [Rect2(-1.05, 14.2, 16.6, 11.1), -0.12]]:
 		var area: Rect2 = part[0]
 		var height: float = part[1] - GROUND
 		_smooth(Vector3(area.get_center().x, GROUND + height / 2.0, area.get_center().y),

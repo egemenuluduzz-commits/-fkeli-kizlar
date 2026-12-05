@@ -80,7 +80,7 @@ const ROOMS := [
 	["Balkon", 14.5, 7.6, 1.5, 3.4, Color("8d8d8d")], # mutfak balkonu
 	# Apartman sahanlığı (solda merdiven boşluğu) ve karşı daire
 	["Sahanlık", 5.2, 11.0, 6.2, 3.2, Color("a9a29a")],
-	["Sahanlık", 3.0, 13.6, 2.2, 0.6, Color("a9a29a")],
+	["Sahanlık", 3.0, 11.0, 2.2, 0.8, Color("a9a29a")], # merdivenin başı
 	["Komşu oturma", -1.0, 14.2, 7.0, 4.8, Color("b58a5e")],
 	["Komşu antre", 6.0, 14.2, 2.4, 4.8, Color("a17c58")],
 	["Komşu salon", 8.4, 14.2, 7.1, 6.3, Color("b58a5e")],
@@ -153,7 +153,8 @@ var _walls := [
 	# Sahanlık duvarları ve merdiven korkuluğu
 	[Vector2(3.0, 11), Vector2(3.0, 14.2), RAILING_HEIGHT, []],
 	[Vector2(11.4, 11), Vector2(11.4, 14.2), RAILING_HEIGHT, []],
-	[Vector2(5.2, 11.15), Vector2(5.2, 13.55), RAILING_HEIGHT, []],
+	[Vector2(5.2, 11.8), Vector2(5.2, 14.2), RAILING_HEIGHT, []],
+	[Vector2(4.1, 11.8), Vector2(5.2, 11.8), RAILING_HEIGHT, []], # alt kolun üstü boşluk
 	# Karşı daire: dış duvarlar (sahanlık tarafı alçak, sahanlık görünsün)
 	[Vector2(-1.0, 14.2), Vector2(15.5, 14.2), 0.55, [Vector2(8.1, 1.1)]],
 	[Vector2(-1.0, 14.2), Vector2(-1.0, 25.2), INNER_WALL_HEIGHT, []],
@@ -337,16 +338,33 @@ func _add_timber() -> void:
 			_add_box(Vector3(side[0] + side[1], 1.3, -0.13), Vector3(0.28, 0.96, 0.07), shutter)
 
 ## Aşağı inen ahşap merdiven: basamaklar sahanlıktan uzaklaştıkça alçalır.
+## U biçimli merdiven, sahanlığın solundaki boşlukta: merdivenin başından üst kol kameraya doğru
+## iner, ara sahanlıkta döner, alt kol geri gelip bir alt katın sahanlığına (bizimkinin altına) iner.
 func _add_stairs() -> void:
 	var wood := _true("grain", Color("8a5a38"))
+	var stone := _true("plaster", Color("a9a29a"))
 	var timber := _true("grain", Color("5a3524"))
-	for i in 8:
-		var top := -0.19 * (i + 1)
-		var height := top + 1.9
-		_add_box(Vector3(4.1, top - height / 2.0, 13.45 - i * 0.31), Vector3(2.05, height, 0.31), wood)
-	# Korkuluk babaları
+	const RISE := 0.25 # 12 basamak x 0.25 = bir kat (3 m)
+	const RUN := 0.27
+	const STEPS := 6
+	const START := 11.8 # merdivenin başı (kat seviyesindeki düzlük z 11.0 - 11.8)
+	var turn := START + RUN * STEPS
+	var mid := -RISE * STEPS
+	for i in STEPS: # üst kol
+		_add_box(Vector3(3.55, -RISE * (i + 1) - 0.13, START + RUN * (i + 0.5)), Vector3(1.0, 0.26, RUN + 0.02), wood)
+	_add_box(Vector3(4.1, mid - 0.13, (turn + 14.2) / 2.0), Vector3(2.2, 0.26, 14.2 - turn), stone) # ara sahanlık
+	for i in STEPS: # alt kol
+		_add_box(Vector3(4.65, mid - RISE * (i + 1) - 0.13, turn - RUN * (i + 0.5)), Vector3(1.0, 0.26, RUN + 0.02), wood)
+	# İki kolun arasında korkuluk: babalar üst kolun basamaklarına oturur, küpeşte eğimli
+	for i in STEPS:
+		var z := START + RUN * (i + 0.5)
+		_add_box(Vector3(4.1, -RISE * (i + 1) + 0.45, z), Vector3(0.07, 0.9, 0.07), timber)
+	var length := Vector2(turn - START, RISE * STEPS).length()
+	var rail := _add_box(Vector3(4.1, mid / 2.0 + 0.92, (START + turn) / 2.0), Vector3(0.08, 0.08, length), timber)
+	rail.rotation.x = atan2(RISE * STEPS, turn - START)
+	# Sahanlık tarafındaki korkuluk babaları
 	for i in 5:
-		_add_box(Vector3(5.2, 0.55, 11.3 + i * 0.55), Vector3(0.1, 1.1, 0.1), timber)
+		_add_box(Vector3(5.2, 0.45, 11.9 + i * 0.55), Vector3(0.08, 0.9, 0.08), timber)
 
 ## Sahanlığın sağ arkasında asansör; kapısı kameraya (sahanlığa) bakar.
 func _add_elevator() -> void:
