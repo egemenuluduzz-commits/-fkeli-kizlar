@@ -178,24 +178,40 @@ func _neighbour() -> void:
 	_evil_eye(Vector3(5.0, 1.2, 14.28), 0.16)
 
 
-## Eski Balkan evi: cumbada ve misafir odasında sedir, salonda borulu soba.
+## Eski Balkan evi: cumbada sedir; ısınma bugünkü gibi panel kalorifer peteklerinden.
 func _balkan() -> void:
 	_sedir(Vector3(7.1, 0, -0.45), 1.9, true)
-	_sedir(Vector3(10.66, 0, 9.7), 1.9, false)
-	_cloth(Vector3(9.7, 0.012, 9.5), Vector2(1.5, 1.3), _kilim(Color("8a2f3a"), Color("27406e")), 1.0)
 	_cloth(Vector3(7.0, 0.012, 1.7), Vector2(1.9, 1.4), _kilim(Color("27406e"), Color("8a2f3a")), 1.0)
-	# Soba: döküm gövde, ayaklar, kor ağzı, üstünde güğüm ve duvara giden boru
-	var iron := _material(Color("33323a"))
-	var at := Vector3(5.35, 0, 8.35)
-	for x: float in [-0.18, 0.18]:
-		_box(at + Vector3(x, 0.06, 0.14), Vector3(0.06, 0.12, 0.06), iron)
-		_box(at + Vector3(x, 0.06, -0.14), Vector3(0.06, 0.12, 0.06), iron)
-	_soft(at + Vector3(0, 0.42, 0), Vector3(0.52, 0.6, 0.42), iron, 0.08)
-	_box(at + Vector3(0, 0.34, 0.215), Vector3(0.2, 0.16, 0.012), _material(Color("ff8a2c"), 1.6))
-	_box(at + Vector3(0, 0.74, 0), Vector3(0.6, 0.05, 0.48), iron)
-	_cylinder(at + Vector3(-0.12, 0.88, 0.06), 0.07, 0.12, 0.2, _material(COPPER))
-	_cylinder(at + Vector3(0.14, 1.15, -0.06), 0.06, 0.06, 0.78, iron)
-	_box(at + Vector3(0.14, 1.52, -0.32), Vector3(0.13, 0.13, 0.52), iron)
+	# Petekler: pencere altlarında ve dış duvarlarda. [orta (x, z), duvardan içeri bakan yön]
+	for spot: Array in [[Vector2(0.13, 6.6), Vector2(1, 0)], [Vector2(0.13, 2.1), Vector2(1, 0)],
+			[Vector2(12.75, 0.13), Vector2(0, 1)], [Vector2(11.13, 10.1), Vector2(1, 0)],
+			[Vector2(10.87, 9.7), Vector2(-1, 0)]]:
+		_radiator(spot[0], spot[1])
+
+
+## Beyaz panel kalorifer peteği: dikey dilimler, üstte ızgara, yanda termostatik vana.
+## at: duvar dibindeki orta nokta; facing: odaya bakan yön.
+func _radiator(at: Vector2, facing: Vector2) -> void:
+	var pivot := Node3D.new()
+	pivot.position = Vector3(at.x, 0, at.y)
+	pivot.rotation.y = atan2(facing.x, facing.y)
+	add_child(pivot)
+	var white := _material(Color("f1f0ea"))
+	var shade := _material(Color("dcdad2"))
+	var chrome := _material(Color("c9ced6"))
+	var parts: Array[MeshInstance3D] = []
+	parts.append(_soft(Vector3(0, 0.42, 0), Vector3(0.86, 0.52, 0.08), white, 0.025))
+	for i in 12: # dilimler arasındaki oluklar
+		parts.append(_box(Vector3(-0.385 + i * 0.07, 0.42, 0.042), Vector3(0.012, 0.46, 0.006), shade))
+	parts.append(_box(Vector3(0, 0.69, -0.005), Vector3(0.84, 0.02, 0.07), shade)) # üst ızgara
+	for x: float in [-0.33, 0.33]: # duvar ayakları
+		parts.append(_box(Vector3(x, 0.1, -0.02), Vector3(0.04, 0.2, 0.04), white))
+	parts.append(_cylinder(Vector3(0.47, 0.6, 0.0), 0.03, 0.03, 0.05, chrome)) # vana gövdesi
+	parts.append(_cylinder(Vector3(0.47, 0.66, 0.0), 0.035, 0.035, 0.07, white)) # termostat başı
+	parts.append(_cylinder(Vector3(0.47, 0.2, 0.0), 0.02, 0.02, 0.4, chrome)) # boru
+	for part in parts:
+		remove_child(part)
+		pivot.add_child(part)
 
 
 ## Duvar boyunca minder ve yastıklardan oluşan alçak oturma yeri. wide: x boyunca mı.
@@ -220,14 +236,13 @@ func _student_life() -> void:
 	_laptop(Vector3(10.15, 0.62, 0.4), Color("8a8f9c"))
 	_laptop(Vector3(5.85, 0.57, 3.4), Color("c9b8e0"))
 	_laptop(Vector3(11.4, 0.55, 0.38), Color("e6b8c4"))
-	_laptop(Vector3(9.1, 0.55, 10.55), Color("7c8aa6"))
 	# Yer yatakları: Arda Jale'nin odasında, Zerrin ablası Bilge'nin odasında
 	_floor_bed(Vector3(11.4, 0, 2.6), Color("4f6a8a"))
 	_floor_bed(Vector3(10.3, 0, 2.25), Color("d0607a"))
 	for poster: Array in [[0.62, 0.06, Color("e2564f")], [3.0, 0.06, Color("3f7fc4")], [10.35, 0.06, Color("e0a030")],
 			[11.98, 0.06, Color("7a4fa8")], [5.62, 0.06, Color("3f8f6a")]]:
 		_poster(Vector3(poster[0], 1.32, poster[1]), poster[2])
-	for pile: Array in [[0.25, 3.15, 5], [0.35, 10.5, 4], [10.75, 8.65, 3], [14.25, 3.55, 3]]:
+	for pile: Array in [[0.25, 3.15, 5], [0.35, 10.5, 4], [14.25, 3.55, 3]]:
 		for i in int(pile[2]):
 			var book := Color.from_hsv(fmod(i * 0.23 + pile[0], 1.0), 0.55, 0.75)
 			var piece := _soft(Vector3(pile[0], 0.03 + i * 0.055, pile[1]), Vector3(0.26, 0.05, 0.2), _material(book), 0.012)

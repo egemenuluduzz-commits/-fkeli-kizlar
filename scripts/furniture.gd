@@ -130,10 +130,6 @@ func _living_room() -> void:
 	_put("loungeChair", 3.4, 7.0, 1.8, RIGHT, 0.0, Color("8a5a3a"))
 	_put("lampRoundFloor", 0.3, 9.9, 2.0)
 	_put("pottedPlant", 5.45, 10.35, 1.8)
-	# Küçük yemek masası, birbirine uymayan sandalyeler
-	_put("table", 4.25, 8.8, 1.7, LEFT)
-	_put("chairCushion", 3.85, 8.95, 1.8, LEFT, 0.0, LIVING)
-	_put("chair", 5.1, 8.95, 1.8, RIGHT)
 
 
 func _wet_rooms() -> void:
@@ -172,10 +168,6 @@ func _kitchen() -> void:
 func _other() -> void:
 	# Antre
 	_put("coatRackStanding", 6.12, 10.3, 1.6)
-	# Misafir odası
-	_put("desk", 8.55, 10.4, 1.25, FRONT)
-	_put("chairDesk", 9.6, 10.35, 1.1, FRONT, 0.0, LIVING)
-	_put("lampRoundTable", 8.65, 10.45, 1.4, BACK, 0.53)
 	# Salon balkonu: kapının önü ve korkuluk boyu açık kalır.
 	_put("tableCoffee", -1.42, 9.85, 1.2, LEFT)
 	_put("chair", -1.38, 9.35, 1.7)
@@ -184,6 +176,16 @@ func _other() -> void:
 	# Mutfak balkonu
 	_put("pottedPlant", 15.35, 7.8, 1.8)
 	_put("pottedPlant", 15.35, 10.3, 1.8)
+
+# --- Saklanan eşyalar: şimdilik evde yok, gerektiğinde çağrılır -------------------
+
+## Küçük yemek masası ve birbirine uymayan iki sandalye (eskiden salonda, 4.25, 8.8).
+## x, z: masanın sol üst köşesi; masa z boyunca uzanır, sandalyeler iki yanında.
+func dining_table(x: float, z: float) -> void:
+	_put("table", x, z, 1.7, LEFT)
+	_put("chairCushion", x - 0.4, z + 0.15, 1.8, LEFT, 0.0, LIVING)
+	_put("chair", x + 0.85, z + 0.15, 1.8, RIGHT)
+
 
 ## y: modelin altının yerden yüksekliği. tint: kumaş kısımlarının rengi.
 func _put(model: String, x: float, z: float, factor: float, back := BACK, y := 0.0,

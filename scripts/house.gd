@@ -52,7 +52,7 @@ const RAILING_HEIGHT := 0.9
 const WALL_THICKNESS := 0.15
 
 # Eski Balkan evinden esinlenen öğrenci evi: ortada kıvrılan "sofa" (hol), çevresinde küçük ve
-# düzensiz odalar, sokağa taşan cumba, girişte küçük misafir odası.
+# düzensiz odalar, sokağa taşan cumba, girişte geniş bir antre.
 # Aynı adlı birkaç dikdörtgen birlikte L ya da zikzak biçimli tek bir mekândır.
 # [ad, x, z, genişlik, derinlik, zemin rengi]
 const ROOMS := [
@@ -75,7 +75,7 @@ const ROOMS := [
 	["Çamaşır", 4.6, 5.6, 1.4, 2.2, Color("b9a58f")],
 	["Antre", 6.0, 5.6, 2.4, 5.4, Color("a17c58")],
 	["Banyo", 8.4, 5.6, 2.6, 2.8, Color("a9d3d6")],
-	["Misafir", 8.4, 8.4, 2.6, 2.6, Color("b58a5e")], # girişteki küçük oda
+	["Antre", 8.4, 8.4, 2.6, 2.6, Color("a17c58")], # girişin sağı (eski misafir odası)
 	["Mutfak", 11.0, 5.6, 3.5, 5.4, Color("d9c89a")],
 	["Balkon", -1.5, 6.4, 1.5, 4.4, Color("8d8d8d")],
 	["Balkon", 14.5, 7.6, 1.5, 3.4, Color("8d8d8d")], # mutfak balkonu
@@ -142,10 +142,9 @@ var _walls := [
 	[Vector2(4.6, 5.6), Vector2(4.6, 7.8), INNER_WALL_HEIGHT, []],
 	[Vector2(4.6, 7.8), Vector2(6.0, 7.8), INNER_WALL_HEIGHT, []],
 	[Vector2(6.0, 7.8), Vector2(6.0, 11), INNER_WALL_HEIGHT, [Vector2(1.8, 1.3)]],
-	# Giriş tarafı: banyo ve misafir odası
+	# Giriş tarafı: banyo
 	[Vector2(8.4, 5.6), Vector2(8.4, 8.4), INNER_WALL_HEIGHT, []],
 	[Vector2(8.4, 8.4), Vector2(11.0, 8.4), INNER_WALL_HEIGHT, []],
-	[Vector2(8.4, 8.4), Vector2(8.4, 11), INNER_WALL_HEIGHT, [Vector2(1.2, 1.2)]], # misafir
 	[Vector2(11.0, 5.6), Vector2(11.0, 11), INNER_WALL_HEIGHT, []],
 	# Balkon korkulukları
 	[Vector2(-1.5, 6.4), Vector2(0, 6.4), RAILING_HEIGHT, []],

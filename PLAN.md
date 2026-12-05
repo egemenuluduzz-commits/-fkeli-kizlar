@@ -38,8 +38,9 @@ parke, kırık beyaz duvar, bal rengi geniş kapı kasaları ve camlı ahşap ka
 beyaz çelik giriş kapısı, ahşap pencere ve balkon kapısı. Yeni eklenenler de buna uymalı.
 
 ## Balkan öğrenci evi
-Eski Balkan / Osmanlı evlerinden: odaların açıldığı orta sofa, cumba (İrem'in odasında), sedir (cumbada ve misafir
-odasında), ahşap dikmeler ve kepenkler, ahşap merdiven, kilimler, salonda soba. Öğrenci evi ayrıntıları: dizüstü
+Eski Balkan / Osmanlı evlerinden: odaların açıldığı orta sofa, cumba (İrem'in odasında), sedir (cumbada),
+ahşap dikmeler ve kepenkler, ahşap merdiven, kilimler. Isınma bugünkü gibi beyaz panel kalorifer petekleriyle
+(salon, Oda 1, Oda 4, antre, mutfak; `_radiator()`). Soba yok. Öğrenci evi ayrıntıları: dizüstü
 bilgisayarlar, Arda'nın ve Zerrin'in yer yatakları, posterler, kitap yığınları, pizza kutusu, gitar, ışık zinciri.
 Odalar küçük ve şekilleri farklı; kapı önlerine eşya koyarken yürünebilirliği kontrol et.
 
@@ -54,10 +55,12 @@ Yürüme modunda kapısına yaklaşınca "Kapıyı çal" çıkar; bölüm başı
 (replikler `scripts/neighbour.gd` içinde ve şimdilik örnek).
 
 ## Ev
-4 yatak odası, girişte misafir odası, salon, mutfak, 2 banyo, antreye açık çamaşır nişi, antre, sofa (hol) ve 2 balkon.
+4 yatak odası, salon, mutfak, 2 banyo, antreye açık çamaşır nişi, antre, sofa (hol) ve 2 balkon.
 Odaların hepsi farklı büyüklük ve şekilde: Oda 1 L biçiminde yaklaşık 15 m²,
 Oda 4 en büyüğü: L biçiminde yaklaşık 18 m² (Jale ile Arda), Oda 2 cumbalı 14 m² (İrem), Oda 3 yaklaşık 11 m² (Bilge ile Zerrin).
 İlk Balkan planı yürümek için fazla dardı; oda küçültürken ya da eşya eklerken geçiş payı bırak.
+
+Saklanan eşyalar (evde yok, gerekince çağrılır): küçük yemek masası ve iki sandalye, `Furniture.dining_table(x, z)`.
 
 Eşya modelleri: [Kenney Furniture Kit](https://kenney.nl/assets/furniture-kit), CC0 lisansı (`assets/furniture/License.txt`).
 
