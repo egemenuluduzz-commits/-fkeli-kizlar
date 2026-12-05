@@ -242,14 +242,12 @@ func _student_life() -> void:
 	for poster: Array in [[0.62, 0.06, Color("e2564f")], [3.0, 0.06, Color("3f7fc4")], [10.35, 0.06, Color("e0a030")],
 			[11.98, 0.06, Color("7a4fa8")], [5.62, 0.06, Color("3f8f6a")]]:
 		_poster(Vector3(poster[0], 1.32, poster[1]), poster[2])
-	for pile: Array in [[0.25, 3.15, 5], [0.35, 10.5, 4], [14.25, 3.55, 3]]:
+	for pile: Array in [[0.25, 3.15, 5], [14.25, 3.55, 3]]:
 		for i in int(pile[2]):
 			var book := Color.from_hsv(fmod(i * 0.23 + pile[0], 1.0), 0.55, 0.75)
 			var piece := _soft(Vector3(pile[0], 0.03 + i * 0.055, pile[1]), Vector3(0.26, 0.05, 0.2), _material(book), 0.012)
 			piece.rotation_degrees.y = (i * 37) % 30 - 15
 	# Pizza kutusu ve kupalar
-	_box(Vector3(2.85, 0.03, 8.05), Vector3(0.42, 0.05, 0.42), _material(Color("d6b98a"))).rotation_degrees.y = 18
-	_box(Vector3(2.85, 0.058, 8.05), Vector3(0.18, 0.006, 0.18), _material(RED)).rotation_degrees.y = 18
 	for mug: Array in [[1.5, 7.55, Color("3f8f9a")], [2.55, 8.0, Color("e0a030")], [12.9, 5.8, Color("7a4fa8")],
 			[13.05, 5.95, Color("c94f6a")]]:
 		var y: float = 0.52 if mug[0] < 5.0 else 0.96

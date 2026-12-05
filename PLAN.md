@@ -55,7 +55,7 @@ Yürüme modunda kapısına yaklaşınca "Kapıyı çal" çıkar; bölüm başı
 (replikler `scripts/neighbour.gd` içinde ve şimdilik örnek).
 
 ## Ev
-4 yatak odası, salon, mutfak, 2 banyo, antreye açık çamaşır nişi, antre, sofa (hol) ve 2 balkon.
+4 yatak odası, salon, mutfak, 2 banyo (çamaşır makinesi girişteki banyoda), antre, sofa (hol) ve 2 balkon.
 Odaların hepsi farklı büyüklük ve şekilde: Oda 1 L biçiminde yaklaşık 15 m²,
 Oda 4 en büyüğü: L biçiminde yaklaşık 18 m² (Jale ile Arda), Oda 2 cumbalı 14 m² (İrem), Oda 3 yaklaşık 11 m² (Bilge ile Zerrin).
 İlk Balkan planı yürümek için fazla dardı; oda küçültürken ya da eşya eklerken geçiş payı bırak.

@@ -142,10 +142,8 @@ func _wet_rooms() -> void:
 	_put("bathroomSink", 8.48, 6.3, 1.5, LEFT)
 	_put("bathroomCabinet", 8.5, 5.68, 1.5, BACK, 0.9)
 	_put("toilet", 10.4, 7.65, 1.3, RIGHT)
-	# Çamaşırlık
-	_put("washer", 4.68, 5.68, 1.25)
-	_put("bookcaseOpen", 4.68, 6.45, 1.15, LEFT)
-	_put("cardboardBoxOpen", 4.7, 7.25, 1.0)
+	# Çamaşır makinesi girişteki banyoda, sol alt köşede
+	_put("washer", 8.5, 7.62, 1.2)
 
 
 func _kitchen() -> void:

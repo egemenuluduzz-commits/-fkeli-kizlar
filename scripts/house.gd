@@ -71,8 +71,7 @@ const ROOMS := [
 	["Hol", 0.0, 4.6, 10.8, 1.0, Color("a17c58")],
 	["Hol", 10.8, 4.2, 2.0, 1.4, Color("a17c58")],
 	["Salon", 0.0, 5.6, 4.6, 5.4, Color("b58a5e")],
-	["Salon", 4.6, 7.8, 1.4, 3.2, Color("b58a5e")],
-	["Çamaşır", 4.6, 5.6, 1.4, 2.2, Color("b9a58f")],
+	["Salon", 4.6, 5.6, 1.4, 5.4, Color("b58a5e")], # eski çamaşır nişi salona katıldı
 	["Antre", 6.0, 5.6, 2.4, 5.4, Color("a17c58")],
 	["Banyo", 8.4, 5.6, 2.6, 2.8, Color("a9d3d6")],
 	["Antre", 8.4, 8.4, 2.6, 2.6, Color("a17c58")], # girişin sağı (eski misafir odası)
@@ -138,10 +137,8 @@ var _walls := [
 	[Vector2(4.6, 5.6), Vector2(6.0, 5.6), INNER_WALL_HEIGHT, []],
 	[Vector2(8.4, 5.6), Vector2(11.0, 5.6), INNER_WALL_HEIGHT, [Vector2(1.3, 1.15)]], # banyo
 	[Vector2(11.0, 5.6), Vector2(14.5, 5.6), INNER_WALL_HEIGHT, [Vector2(0.95, 1.25)]], # mutfak
-	# Çamaşırlık ve salon
-	[Vector2(4.6, 5.6), Vector2(4.6, 7.8), INNER_WALL_HEIGHT, []],
-	[Vector2(4.6, 7.8), Vector2(6.0, 7.8), INNER_WALL_HEIGHT, []],
-	[Vector2(6.0, 7.8), Vector2(6.0, 11), INNER_WALL_HEIGHT, [Vector2(1.8, 1.3)]],
+	# Salon ile antre arası (salon kapısı antrede)
+	[Vector2(6.0, 5.6), Vector2(6.0, 11), INNER_WALL_HEIGHT, [Vector2(4.0, 1.3)]],
 	# Giriş tarafı: banyo
 	[Vector2(8.4, 5.6), Vector2(8.4, 8.4), INNER_WALL_HEIGHT, []],
 	[Vector2(8.4, 8.4), Vector2(11.0, 8.4), INNER_WALL_HEIGHT, []],
