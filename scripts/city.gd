@@ -11,6 +11,8 @@ const LEVELS_BELOW := 5
 const STREETS := [-5.4, 19.9] # z boyunca uzanan iki sokağın x konumu
 const CROSS_STREETS := [-14.0, 34.0] # x boyunca uzananların z konumu
 const STREET_WIDTH := 5.6
+const SIDEWALK := 1.8
+const STOP_BACK := 3.0 # durma çizgisinin kavşak kenarından uzaklığı (yaya geçidinin önü)
 const REACH := 70.0 # mahallenin yarıçapı
 
 # Sokak, karakterlerin önüne geçmesin diye renkler az ve birbirine yakındır.
@@ -33,10 +35,10 @@ const ACCEL := 1.6 # m/s²
 const BRAKE := 3.0 # rahat fren, m/s²
 const MIN_GAP := 1.8 # dururken öndekiyle arası (m)
 const HEADWAY := 1.3 # takip süresi (s)
-const SIGNAL_CYCLE := 26.0 # kavşak ışığı: 11 s yeşil, 2 s sarı, 13 s kırmızı
+const SIGNAL_CYCLE := 32.0 # kavşak ışığı: 11 s yeşil, 3 s sarı, 2 s herkese kırmızı, sonra öbür yön
 const CROSSING_CYCLE := 22.0 # yaya geçidi: arabalara 6 s kırmızı
-const CROSSING_Z := -6.0
-const BUS_STOPS := [8.0, 47.0, -40.0] # dolmuş durakları (şerit boyunca)
+const CROSSING_Z := 10.0 # ara blokta, iki kavşağın ortasına yakın (kavşak geçitlerine bitişik olmasın)
+const BUS_STOPS := [20.0, 50.0, -40.0] # dolmuş durakları (şerit boyunca)
 
 var _lanes := [] # {axis: 0 z boyunca / 1 x boyunca, at: şeridin sabit koordinatı, dir: ±1, cars: [], stops: []}
 var _signals := [] # {at: Vector2, offset, heads: [[kırmızı, sarı, yeşil] x boyunca, z boyunca]}
@@ -104,27 +106,94 @@ func _ground() -> void:
 	var pavement := _material(PAVEMENT)
 	var curb := _material(Color("aaa296"))
 	var paint := _material(Color("c4bfb2"))
+	var half := STREET_WIDTH / 2.0
+	# Yollar tek seviyede: uzun caddeler tam boy, ara sokaklar kavşaklar arasında parça parça
+	# (üst üste binen asfalt titremesin).
 	for x: float in STREETS:
 		_box(Vector3(x, GROUND + 0.02, 6), Vector3(STREET_WIDTH, 0.04, REACH * 2.0), asphalt)
-		for side: float in [-1.0, 1.0]:
-			_box(Vector3(x + side * (STREET_WIDTH / 2.0 + 0.9), GROUND + 0.09, 6), Vector3(1.8, 0.18, REACH * 2.0), pavement)
-			_box(Vector3(x + side * (STREET_WIDTH / 2.0 + 0.06), GROUND + 0.11, 6), Vector3(0.14, 0.2, REACH * 2.0), curb)
-		var z := -REACH
-		while z < REACH:
-			_box(Vector3(x, GROUND + 0.05, z), Vector3(0.12, 0.02, 1.5), paint)
-			z += 3.6
-		# Yaya geçidi
-		for i in 8:
-			_box(Vector3(x - 2.45 + i * 0.7, GROUND + 0.055, -6.0), Vector3(0.4, 0.02, 2.4), paint)
 	for z: float in CROSS_STREETS:
-		_box(Vector3(7, GROUND + 0.03, z), Vector3(REACH * 2.0, 0.04, STREET_WIDTH), asphalt)
+		for span: Vector2 in _spans(STREETS, half):
+			_box(Vector3((span.x + span.y) / 2.0, GROUND + 0.02, z), Vector3(span.y - span.x, 0.04, STREET_WIDTH), asphalt)
+	# Kaldırımlar ve bordürler kavşakta kesilir; köşelerde iki kaldırım birleşir.
+	for x: float in STREETS:
+		for span: Vector2 in _spans(CROSS_STREETS, half):
+			var length := span.y - span.x
+			var middle := (span.x + span.y) / 2.0
+			for side: float in [-1.0, 1.0]:
+				_box(Vector3(x + side * (half + SIDEWALK / 2.0), GROUND + 0.09, middle), Vector3(SIDEWALK, 0.18, length), pavement)
+				_box(Vector3(x + side * (half + 0.06), GROUND + 0.11, middle), Vector3(0.14, 0.2, length), curb)
+		for span: Vector2 in _spans(CROSS_STREETS, half + 3.2): # orta çizgi kavşağa ve yaya geçidine girmez
+			var z := span.x + 0.8
+			while z < span.y - 0.8:
+				if absf(z - CROSSING_Z) > 2.2:
+					_box(Vector3(x, GROUND + 0.05, z), Vector3(0.12, 0.02, 1.5), paint)
+				z += 3.6
+		# Ara blokta yaya geçidi ve iki yanında durma çizgisi
+		_zebra(Vector3(x, 0, CROSSING_Z), true)
+		for side: float in [-1.0, 1.0]:
+			_box(Vector3(x + side * 1.4, GROUND + 0.05, CROSSING_Z - side * 1.7), Vector3(2.6, 0.02, 0.22), paint)
+	for z: float in CROSS_STREETS:
+		for span: Vector2 in _spans(STREETS, half):
+			var length := span.y - span.x
+			var middle := (span.x + span.y) / 2.0
+			for side: float in [-1.0, 1.0]:
+				_box(Vector3(middle, GROUND + 0.09, z + side * (half + SIDEWALK / 2.0)), Vector3(length, 0.18, SIDEWALK), pavement)
+				_box(Vector3(middle, GROUND + 0.11, z + side * (half + 0.06)), Vector3(length, 0.2, 0.14), curb)
+		for span: Vector2 in _spans(STREETS, half + 3.2):
+			var x := span.x + 0.8
+			while x < span.y - 0.8:
+				_box(Vector3(x, GROUND + 0.05, z), Vector3(1.5, 0.02, 0.12), paint)
+				x += 3.6
+	# Her kavşağın dört kolunda yaya geçidi ve önünde durma çizgisi
+	for x: float in STREETS:
+		for z: float in CROSS_STREETS:
+			for side: float in [-1.0, 1.0]:
+				_zebra(Vector3(x, 0, z + side * (half + 1.5)), true)
+				_zebra(Vector3(x + side * (half + 1.5), 0, z), false)
+				# Durma çizgileri: sağ şeridin önünde
+				_box(Vector3(x + side * 1.4, GROUND + 0.05, z - side * (half + STOP_BACK)), Vector3(2.6, 0.02, 0.22), paint)
+				_box(Vector3(x - side * (half + STOP_BACK), GROUND + 0.05, z - side * 1.4), Vector3(0.22, 0.02, 2.6), paint)
 
+
+## Ağaç ve direkler kavşakların ve yaya geçidinin önüne dikilmez.
+func _clear_of_crossings(z: float) -> bool:
+	if absf(z - CROSSING_Z) < 2.0:
+		return false
+	for c: float in CROSS_STREETS:
+		if absf(z - c) < STREET_WIDTH / 2.0 + SIDEWALK + 1.2:
+			return false
+	return true
+
+
+## Yaya geçidi şeritleri. along_z: geçit z boyunca uzanan caddenin üstünde mi.
+func _zebra(center: Vector3, along_z: bool) -> void:
+	var paint := _material(Color("c4bfb2"))
+	for i in 7:
+		var offset := -2.1 + i * 0.7
+		if along_z:
+			_box(Vector3(center.x + offset, GROUND + 0.055, center.z), Vector3(0.4, 0.02, 2.0), paint)
+		else:
+			_box(Vector3(center.x, GROUND + 0.055, center.z + offset), Vector3(2.0, 0.02, 0.4), paint)
+
+
+## [-REACH, REACH] aralığından kavşak yollarını (merkez ± cut) çıkarır.
+func _spans(cuts: Array, cut: float) -> Array[Vector2]:
+	var spans: Array[Vector2] = []
+	var start := -REACH
+	var sorted := cuts.duplicate()
+	sorted.sort()
+	for c: float in sorted:
+		if c - cut > start:
+			spans.append(Vector2(start, c - cut))
+		start = c + cut
+	spans.append(Vector2(start, REACH + 8.0))
+	return spans
 
 ## Sokaklar arasındaki adaları apartmanlarla doldurur.
 func _blocks() -> void:
-	var z_bands := [Vector2(-60, -18), Vector2(-9.5, 29.5), Vector2(38, 66)]
+	var z_bands := [Vector2(-60, -18.8), Vector2(-9.2, 29.2), Vector2(38.8, 66)]
 	# Karşı kaldırımdaki sıra sokağa yakındır: balkondan dükkânlar ve evler görünür.
-	var x_bands := [Vector2(-40, -27), Vector2(-21, -9.6), Vector2(-1, 16), Vector2(24.2, 35.6), Vector2(42, 55)]
+	var x_bands := [Vector2(-40, -27), Vector2(-21, -10.2), Vector2(-0.6, 15.1), Vector2(24.8, 35.6), Vector2(42, 55)]
 	for column in x_bands.size():
 		var xs: Vector2 = x_bands[column]
 		for row in z_bands.size():
@@ -243,19 +312,23 @@ func _garden(area: Rect2) -> void:
 
 func _street_life() -> void:
 	# Şeritler (sağdan akış): z boyunca uzanan sokaklar ve x boyunca uzanan ara sokaklar
-	for x: float in STREETS:
+	for xi in STREETS.size():
 		for direction: float in [1.0, -1.0]:
-			_add_lane(0, x - direction * 1.25, direction, 6)
-	for z: float in CROSS_STREETS:
+			_add_lane(0, xi, STREETS[xi] - direction * 1.25, direction, 4)
+	for zi in CROSS_STREETS.size():
 		for direction: float in [1.0, -1.0]:
-			_add_lane(1, z + direction * 1.25, direction, 5)
+			_add_lane(1, zi, CROSS_STREETS[zi] + direction * 1.25, direction, 3)
 	_add_signals()
 	for x: float in STREETS:
 		# Kaldırım: seyrek ağaç ve sokak lambası (dükkânlar kapanmasın)
 		for i in range(-5, 6):
 			for side: float in [-1.0, 1.0]:
-				_tree(Vector3(x + side * 3.7, GROUND, i * 13.0 + (2.0 if side > 0.0 else 8.0)), _random.randf_range(0.55, 0.75))
+				var tree_z := i * 13.0 + (2.0 if side > 0.0 else 8.0)
+				if _clear_of_crossings(tree_z):
+					_tree(Vector3(x + side * 3.7, GROUND, tree_z), _random.randf_range(0.55, 0.75))
 			var post := Vector3(x - 3.2, GROUND, i * 13.0 + 1.0)
+			if not _clear_of_crossings(post.z):
+				continue
 			_box(post + Vector3(0, 2.1, 0), Vector3(0.1, 4.2, 0.1), _material(Color("55555c")))
 			_box(post + Vector3(0.45, 4.2, 0), Vector3(1.0, 0.07, 0.07), _material(Color("55555c")))
 			_box(post + Vector3(0.85, 4.12, 0), Vector3(0.32, 0.1, 0.22), _material(Color("ffd08a"), 2.0))
@@ -263,14 +336,19 @@ func _street_life() -> void:
 
 
 ## Şerit ve üstündeki araçlar. axis 0: z boyunca (sabit x = at), axis 1: x boyunca (sabit z = at).
-func _add_lane(axis: int, at: float, direction: float, count: int) -> void:
+## street: bu şeridin caddesinin sırası (STREETS ya da CROSS_STREETS içinde).
+func _add_lane(axis: int, street: int, at: float, direction: float, count: int) -> void:
 	var lane := {"axis": axis, "at": at, "dir": direction, "cars": [], "stops": []}
 	# Durma çizgileri: kavşaklar ve (z boyunca sokaklarda) yaya geçidi
 	var crossings: Array = CROSS_STREETS if axis == 0 else STREETS
 	for i in crossings.size():
-		lane.stops.append({"pos": crossings[i] - direction * (STREET_WIDTH / 2.0 + 0.8), "kind": "signal", "id": i})
+		# Kavşağın kimliği iki yön için aynı: ışıklar birbirine göre ayarlı olsun.
+		var junction := street * 10 + i if axis == 0 else i * 10 + street
+		lane.stops.append({"pos": crossings[i] - direction * (STREET_WIDTH / 2.0 + STOP_BACK), "kind": "signal", "id": junction,
+			"exit": STREET_WIDTH + STOP_BACK * 2.0})
 	if axis == 0:
-		lane.stops.append({"pos": CROSSING_Z - direction * 1.9, "kind": "crossing", "id": STREETS.find(at + direction * 1.25)})
+		lane.stops.append({"pos": CROSSING_Z - direction * 1.6, "kind": "crossing", "id": street,
+			"exit": 3.2})
 	for k in count:
 		var roll := _random.randf()
 		var kind := "taksi" if roll < 0.22 else ("dolmus" if roll < 0.36 else "araba")
@@ -304,7 +382,12 @@ func _drive(lane: Dictionary, delta: float) -> void:
 				continue
 			var state := _stop_state(stop, lane.axis)
 			# Sarıda: duramayacak kadar yakınsa geçer.
-			var halt: bool = state == 2 or (state == 1 and distance > car.v * car.v / (2.0 * BRAKE) + 1.5)
+			# Sarıda yalnızca duramayacak kadar yakın ve hızlıysa geçer; ağır gelen durur.
+			var halt: bool = state == 2 or (state == 1 and (distance > car.v * car.v / (2.0 * BRAKE) + 1.5 or car.v < 4.0))
+			# Kavşağın içinde kalmamak için: karşı tarafta yer yoksa yeşilde de girmez.
+			var room: float = ahead - progress - distance - stop.exit
+			if not halt and distance > 0.5 and room < 5.5 and leader.v < 3.0 and count > 1:
+				halt = true
 			if halt and distance - 1.0 + MIN_GAP * 0.5 < gap:
 				gap = distance - 1.0 + MIN_GAP * 0.5
 				closing = car.v
@@ -351,8 +434,8 @@ func _stop_state(stop: Dictionary, axis: int) -> int:
 		return 2 if t >= 16.0 else (1 if t >= 14.0 else 0)
 	var t := fposmod(_traffic_time + stop.id * 9.0, SIGNAL_CYCLE)
 	if axis == 1:
-		t = fposmod(t - 13.0, SIGNAL_CYCLE)
-	return 0 if t < 11.0 else (1 if t < 13.0 else 2)
+		t = fposmod(t - 16.0, SIGNAL_CYCLE)
+	return 0 if t < 11.0 else (1 if t < 14.0 else 2)
 
 
 ## Kavşaklarda iki ışık (biri her yön için), yaya geçidinde birer ışık.
@@ -365,7 +448,7 @@ func _add_signals() -> void:
 				var at := corner + (Vector2(STREET_WIDTH / 2.0 + 0.5, -STREET_WIDTH / 2.0 - 0.5) if axis == 0 \
 					else Vector2(-STREET_WIDTH / 2.0 - 0.5, STREET_WIDTH / 2.0 + 0.5))
 				heads.append(_signal_head(at))
-			_signals.append({"id": zi, "heads": heads})
+			_signals.append({"id": xi * 10 + zi, "heads": heads})
 	for x: float in STREETS:
 		_crossings.append({"id": STREETS.find(x), "lamps": _signal_head(Vector2(x + STREET_WIDTH / 2.0 + 0.5, CROSSING_Z + 1.6))})
 
