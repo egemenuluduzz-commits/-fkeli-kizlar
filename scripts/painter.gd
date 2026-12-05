@@ -3,7 +3,7 @@ extends Node
 ## malzemesiyle değiştirir ve ışığı pastele çeker. Şekilleri yuvarlayan clay.gd'dir.
 
 const SURFACE := preload("res://shaders/clay_surface.gdshader")
-const WORLD := ["../House", "../Furniture", "../City"]
+const WORLD := ["../House", "../Furniture", "../City", "../Sets"]
 
 var _grain: NoiseTexture2D
 var _cache := {}

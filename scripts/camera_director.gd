@@ -48,6 +48,7 @@ var _followed: Node3D
 ## Yürürken konuşma açılınca karakter ekranda yukarıda dursun (metre).
 var lift := 0.0
 var _slide := 0.0 # -1 sol balkon, 0 ev içi, +1 sağ balkon
+var _buttons: CanvasLayer
 
 
 func _ready() -> void:
@@ -73,6 +74,19 @@ func _ready() -> void:
 	dialogue.speaker_changed.connect(focus_on)
 	dialogue.choices_shown.connect(show_overview)
 	_add_buttons()
+
+
+## Kamerayı bir noktaya anında koyar (açılış sahnesi). Açı aynı kalır, yalnızca yer değişir.
+func snap_to(target: Vector3, distance: float) -> void:
+	if _move:
+		_move.kill()
+	_target = target
+	_distance = distance
+	_apply()
+
+
+func set_buttons_visible(show: bool) -> void:
+	_buttons.visible = show
 
 
 func focus_on(speaker: String) -> void:
@@ -173,6 +187,7 @@ func _add_buttons() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 2
 	add_child(layer)
+	_buttons = layer
 
 	var row := HBoxContainer.new()
 	row.set_anchors_preset(Control.PRESET_TOP_RIGHT)

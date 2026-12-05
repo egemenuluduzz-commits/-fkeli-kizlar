@@ -6,7 +6,8 @@ extends Node3D
 const Clay := preload("res://scripts/clay.gd")
 
 const FLOOR_HEIGHT := 3.0
-const GROUND := -6.1 # iki kat aşağısı
+const GROUND := -15.1 # daire 6. katta: beş kat aşağısı
+const LEVELS_BELOW := 5
 const STREETS := [-5.4, 19.9] # z boyunca uzanan iki sokağın x konumu
 const CROSS_STREETS := [-14.0, 34.0] # x boyunca uzananların z konumu
 const STREET_WIDTH := 5.6
@@ -49,13 +50,13 @@ func _process(delta: float) -> void:
 		node.position.z = wrapf(node.position.z + car[1] * delta, -REACH, REACH)
 
 
-## Dairenin altındaki iki kat.
+## Dairenin altındaki beş kat.
 func _own_building() -> void:
 	var color: Color = FACADES[1]
 	# Dairelerin altındaki bloklar yumrusuzdur: yoksa zeminin içinden taşar.
 	_smooth(Vector3(7.25, (GROUND - 0.12) / 2.0, 5.5), Vector3(14.6, -GROUND - 0.12, 11.1), _facade(color))
 	var trim := _material(color.darkened(0.3))
-	for level in 2:
+	for level in LEVELS_BELOW:
 		_smooth(Vector3(7.25, GROUND + (level + 1) * FLOOR_HEIGHT - 0.24, 5.5), Vector3(14.8, 0.14, 11.3), trim)
 	# Sahanlık ve karşı dairenin altı; merdiven boşluğu çukur kalır.
 	for part: Array in [[Rect2(5.2, 11.0, 6.2, 3.2), -0.12], [Rect2(3.0, 13.6, 2.2, 0.6), -0.12],
@@ -68,12 +69,14 @@ func _own_building() -> void:
 	_box(Vector3(6.1, GROUND + 1.15, 25.35), Vector3(1.5, 2.3, 0.08), _material(Color("4a2e24")))
 	_box(Vector3(6.1, GROUND + 2.5, 25.75), Vector3(2.2, 0.12, 0.9), trim)
 	# Alt kat balkonları
-	for balcony: Rect2 in [Rect2(-1.5, 6.4, 1.5, 4.4), Rect2(14.5, 7.6, 1.5, 3.4)]:
-		var center := balcony.get_center()
-		var edge: float = balcony.position.x if balcony.position.x < 0.0 else balcony.end.x
-		_box(Vector3(center.x, -FLOOR_HEIGHT - 0.06, center.y), Vector3(balcony.size.x, 0.12, balcony.size.y), trim)
-		_box(Vector3(edge, -FLOOR_HEIGHT + 0.5, center.y), Vector3(0.08, 1.0, balcony.size.y),
-			_material(color.lightened(0.2)))
+	for level in range(1, LEVELS_BELOW):
+		for balcony: Rect2 in [Rect2(-1.5, 6.4, 1.5, 4.4), Rect2(14.5, 7.6, 1.5, 3.4)]:
+			var center := balcony.get_center()
+			var edge: float = balcony.position.x if balcony.position.x < 0.0 else balcony.end.x
+			var y := -level * FLOOR_HEIGHT
+			_box(Vector3(center.x, y - 0.06, center.y), Vector3(balcony.size.x, 0.12, balcony.size.y), trim)
+			_box(Vector3(edge, y + 0.5, center.y), Vector3(0.08, 1.0, balcony.size.y),
+				_material(color.lightened(0.2)))
 
 
 func _ground() -> void:
@@ -114,10 +117,10 @@ func _blocks() -> void:
 			var z := zs.x
 			while z < zs.y - 6.0:
 				var depth := minf(_random.randf_range(8.0, 11.0), zs.y - z)
-				var floors := _random.randi_range(2, 3)
+				var floors := _random.randi_range(4, 6)
 				# Evin önündeki sıra alçak kalır, kamera içeriyi rahat görsün.
 				if row == 2 and column == 2:
-					floors = 1
+					floors = 2
 				var width := xs.y - xs.x - _random.randf_range(0.0, 1.6)
 				# Cepheler eve bakan kenarda hizalı durur.
 				var front := signf(7.0 - (xs.x + xs.y) / 2.0)

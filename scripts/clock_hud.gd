@@ -11,9 +11,9 @@ const GreekStyle := preload("res://scripts/greek_style.gd")
 const Fonts := preload("res://scripts/fonts.gd")
 const SafeArea := preload("res://scripts/safe_area.gd")
 
-const START_HOUR := 18
+const START_HOUR := 17 # 17:00 açılış (kafeden eve), sonra 18:00 - 23:00 beş bölüm
 const SECONDS_PER_CHAPTER := 600.0
-const CHAPTERS := ["Zam Mesajı", "Hesap Kitap", "Saklananlar", "Kapı Çalıyor", "Son Söz"]
+const CHAPTERS := ["Başlangıç", "Zam Mesajı", "Hesap Kitap", "Saklananlar", "Kapı Çalıyor", "Son Söz"]
 
 ## Denemek için büyüt: 60 yaparsan her bölüm 10 saniye sürer.
 @export var time_scale := 1.0

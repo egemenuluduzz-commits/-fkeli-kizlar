@@ -42,6 +42,7 @@ const SUN_YAW := 55.0
 # ad: {root, body, shadow, facing (radyan), pictures, idle, phase}
 var _actors := {}
 var _time := 0.0
+var _names: CanvasLayer
 
 
 static func picture(speaker: String, file: String) -> Texture2D:
@@ -53,6 +54,7 @@ func _ready() -> void:
 	var names := CanvasLayer.new()
 	names.layer = 0
 	add_child(names)
+	_names = names
 	var font := Fonts.fancy()
 	add_child(Cat.new())
 
@@ -114,6 +116,11 @@ const WALK_FRAMES := 8
 
 func position_of(speaker: String) -> Vector3:
 	return _actors[speaker].root.position
+
+
+## İsimler (açılış sahnesinde ve başlık ekranında gizli).
+func set_names_visible(show: bool) -> void:
+	_names.visible = show
 
 
 ## Ayaktan baş tepesine yükseklik (metre); isim ve düşünce balonu bunun üstünde durur.

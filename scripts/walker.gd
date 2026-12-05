@@ -104,11 +104,21 @@ func _input_direction() -> Vector2:
 func is_free(at: Vector2) -> bool:
 	if not _floors.any(func(area: Rect2) -> bool: return area.has_point(at)):
 		return false
-	for area in _blocked + _house.closed_door_areas():
+	for area in _blocked + _house.closed_door_areas() + _people():
 		var nearest := at.clamp(area.position, area.end)
 		if at.distance_squared_to(nearest) < RADIUS * RADIUS:
 			return false
 	return true
+
+
+## Diğer karakterler o an neredeyse orası (yürüyüp yer değiştirebilirler).
+func _people() -> Array[Rect2]:
+	var areas: Array[Rect2] = []
+	for speaker: String in _cast.CAST:
+		if speaker != PLAYER:
+			var at: Vector3 = _cast.position_of(speaker)
+			areas.append(Rect2(at.x - 0.15, at.z - 0.15, 0.3, 0.3))
+	return areas
 
 
 ## Engeller sahnedeki duvar ve eşyalardan çıkarılır; plan değişince kendiliğinden uyar.
@@ -120,10 +130,6 @@ func _collect_obstacles() -> void:
 		_floors.append(Rect2(room[1], room[2], room[3], room[4]).grow(0.01))
 	_add_meshes(house)
 	_add_meshes(get_node("../Furniture"))
-	for speaker: String in _cast.CAST:
-		if speaker != PLAYER:
-			var at: Vector2 = _cast.CAST[speaker][1]
-			_blocked.append(Rect2(at - Vector2(0.15, 0.15), Vector2(0.3, 0.3)))
 	var cat: Vector3 = _cast.Cat.AT
 	_blocked.append(Rect2(cat.x - 0.2, cat.z - 0.12, 0.4, 0.24))
 

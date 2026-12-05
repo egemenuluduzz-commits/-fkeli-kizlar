@@ -22,7 +22,15 @@ balkona yürüyünce kamera yalnızca biraz dışarı kayar ve arabaların geçt
 `assets/ui` klasörüne `dialogue_box.png`, `clock.png`, `button.png` koyulursa oyun bunları kullanır.
 Köşelerden 24 piksellik pay gerilmez.
 
-## Açılış (`scripts/opening.gd`)
+## Başlık ekranı ve açılış sahnesi (`scripts/title_screen.gd`, `scripts/prologue.gd`)
+Başlık: arkada akşam sokağı, "4 Öfkeli Kız", dört kız ve kedi piksel hâlleriyle, "Başla".
+Sonra 17:00 açılışı: kafede barista Demet (kahve, bardak parlatma, masa silme; pencere öğleden akşama döner,
+lambalar yanar) -> 17:00 iş arkadaşına devir -> iki barın arasındaki apartman kapısı, canlı öğrenci sokağı ->
+lobi ve asansör -> 6. kat sahanlığı. "Geç" ile atlanabilir. Dekorlar `scripts/sets.gd` (evden uzakta ayrı setler),
+figuranlar `scripts/extra.gd`. Ses yok; sesler sonra eklenecek.
+Eve girince İrem elinde böcekle Bilge'yi kovalar ("KAÇMAA!"), Demet: "....".
+
+## Ev içi açılış (`scripts/opening.gd`)
 Açılış menüsü (`scripts/start_menu.gd`): oyunun adı, başlangıç saati ve "Başla"; saat ancak o zaman işler.
 Oyuncu bölümleri görmez, üstte yalnızca saat var. Düşünceler ekranın altında büyük düşünce balonunda çıkar.
 Gidilecek yeri yalnızca yerde nefes alan pembe halka ima eder; 1 dakika gidilmezse Demet'in başının üstünde
@@ -61,7 +69,7 @@ kavanozlar, zeytinyağı tenekesi, kareli masa örtüsü, simit ve ekmek, damaca
 kolonya, nazar boncuğu, antrede anahtar kâseli ayakkabılık, duvar saati, kırlentler, terlikler, kapı önü ayakkabıları, balkonda sardunya ve çamaşırlık.
 
 ## Apartman
-Giriş kapısının önünde sahanlık: solda aşağı inen ahşap merdiven (asansör yok), karşıda ev sahibi Nermin Hanım'ın dairesi
+Daire 6. katta. Giriş kapısının önünde sahanlık: solda ahşap merdiven, sağ arkada asansör, karşıda ev sahibi Nermin Hanım'ın dairesi
 (bizimkinden büyük, yaklaşık 180 m²: oturma odası, salon, 2 yatak odası, mutfak, banyo).
 Yürüme modunda kapısına yaklaşınca "Kapıyı çal" çıkar; bölüm başına bir ara konuşma vardır
 (replikler `scripts/neighbour.gd` içinde ve şimdilik örnek).

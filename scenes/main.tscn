@@ -12,7 +12,8 @@
 [ext_resource type="Script" uid="uid://dgqb8na5q5416" path="res://scripts/clay.gd" id="10_clay"]
 [ext_resource type="Script" uid="uid://b4kr11otls1nt" path="res://scripts/neighbour.gd" id="11_neighbour"]
 [ext_resource type="Script" path="res://scripts/opening.gd" id="12_opening"]
-[ext_resource type="Script" path="res://scripts/start_menu.gd" id="13_menu"]
+[ext_resource type="Script" path="res://scripts/sets.gd" id="13_sets"]
+[ext_resource type="Script" path="res://scripts/prologue.gd" id="14_prologue"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
 sky_top_color = Color(0.13, 0.14, 0.33, 1)
@@ -55,6 +56,9 @@ script = ExtResource("8_city")
 [node name="Furniture" type="Node3D" parent="." unique_id=2105007746]
 script = ExtResource("4_furniture")
 
+[node name="Sets" type="Node3D" parent="."]
+script = ExtResource("13_sets")
+
 [node name="Characters" type="Node3D" parent="." unique_id=1371681639]
 script = ExtResource("6_characters")
 
@@ -91,8 +95,8 @@ script = ExtResource("11_neighbour")
 [node name="Opening" type="Node" parent="."]
 script = ExtResource("12_opening")
 
-[node name="StartMenu" type="CanvasLayer" parent="."]
-script = ExtResource("13_menu")
+[node name="Prologue" type="Node" parent="."]
+script = ExtResource("14_prologue")
 
 [node name="Clay" type="Node" parent="." unique_id=329341870]
 script = ExtResource("10_clay")

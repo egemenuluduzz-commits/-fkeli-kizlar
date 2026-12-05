@@ -20,6 +20,7 @@ const STEPS := [
 	["go", Vector2(7.1, 11.5), "Kapıyı anahtarınla aç"],
 	["unlock"],
 	["go", Vector2(7.1, 10.15), "İçeri gir"],
+	["chase"], # İrem elinde böcekle Bilge'yi kovalıyor
 	["think", "Acaba Jale kirayı attı mı?"],
 	["go", Vector2(7.72, 7.7), "Anahtarını ayakkabılığa bırak"],
 	["key"],
@@ -74,22 +75,22 @@ func _ready() -> void:
 	_prepare.call_deferred()
 
 
-## Menü açıkken Demet sahanlıkta bekler; "Başla" ile açılış başlar.
+## Açılış sahnesi (Prologue) Demet'i asansörden sahanlığa çıkarınca başlar.
 func _prepare() -> void:
-	_walker.toggle()
-	_walker.set_busy(true)
-	_cast.place(PLAYER, START, PI) # kapıya, evin arkasına bakar
-	var menu := get_node_or_null("../StartMenu")
-	if menu:
-		menu.started.connect(_begin)
+	var prologue := get_node_or_null("../Prologue")
+	if prologue:
+		prologue.arrived.connect(_begin)
 	else:
+		_cast.place(PLAYER, START, PI)
 		_begin()
 
 
 func _begin() -> void:
+	if not _walker.walking:
+		_walker.toggle()
 	_walker.set_busy(false)
 	_walker.show_mode_button(false)
-	await get_tree().create_timer(0.8, false).timeout
+	await get_tree().create_timer(0.6, false).timeout
 	_next()
 
 
@@ -131,6 +132,9 @@ func _next() -> void:
 			_pajamas.visible = false
 			await _toast("Pijamalarını aldın.")
 			_next()
+		"chase":
+			await _chase()
+			_next()
 		"voices":
 			_objective.visible = false
 			_walker.set_busy(true)
@@ -161,6 +165,7 @@ func _on_listen() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_update_chase(delta)
 	var at: Vector3 = _cast.position_of(PLAYER)
 
 	if _target != Vector2.INF and Vector2(at.x, at.z).distance_to(_target) < REACH:
@@ -199,6 +204,118 @@ func _process(delta: float) -> void:
 		var goal := _camera.unproject_position(Vector3(_target.x, 0.0, _target.y))
 		_pointer.rotation = (goal - feet).angle()
 		_pointer.position = head_screen + Vector2(0, -40) - _pointer.size / 2.0
+
+
+# --- Kovalamaca: İrem elinde böcekle Bilge'yi antrede kovalar ---------------
+
+const CHASE_LOOP := [Vector2(7.55, 9.1), Vector2(7.55, 6.2), Vector2(6.5, 6.2), Vector2(6.5, 9.1)]
+const CHASE_SPEED := 2.7
+const PARK := {"Bilge": [Vector2(6.3, 9.55), Vector2(5.2, 9.6), Vector2(3.2, 6.9)],
+	"İrem": [Vector2(6.3, 9.55), Vector2(5.2, 9.6), Vector2(2.3, 6.9)]}
+
+var _chasing := false
+var _chase_distance := 0.0
+var _bug: Node3D
+
+
+func _chase() -> void:
+	_walker.set_busy(true)
+	_walker.show_mode_button(false)
+	_face(Vector2(0, -1))
+	_bug = _make_bug()
+	_chasing = true
+	await get_tree().create_timer(1.6, false).timeout
+	var talked := [false]
+	var dialogue := get_node("../DialogueBox")
+	dialogue.play([["İrem", false, "KAÇMAA!"], ["Demet", true, "...."]], func() -> void: talked[0] = true)
+	while not talked[0]:
+		await get_tree().process_frame
+	_chasing = false
+	# Salona koşup orada dururlar.
+	for speaker: String in PARK:
+		_run_to(speaker, PARK[speaker]) # ikisi aynı anda koşar
+	await get_tree().create_timer(2.4, false).timeout
+	_walker.set_busy(false)
+	_walker.show_mode_button(false)
+
+
+func _run_to(speaker: String, points: Array) -> void:
+	var time := 0.0
+	for point: Vector2 in points:
+		var goal := Vector3(point.x, 0.02, point.y)
+		while true:
+			var at: Vector3 = _cast.position_of(speaker)
+			var gap := goal - at
+			if gap.length() < 0.05:
+				break
+			var delta := get_process_delta_time()
+			time += delta
+			var move := gap.normalized() * minf(CHASE_SPEED * delta, gap.length())
+			_cast.walk(speaker, at + move, atan2(gap.x, gap.z), time)
+			await get_tree().process_frame
+	_cast.stop(speaker)
+	_cast.turn_to(speaker, 0.0)
+
+
+## Kare döngüsü üzerinde mesafeye göre nokta ve yön.
+func _loop_point(distance: float) -> Array:
+	var lengths := []
+	var total := 0.0
+	for i in CHASE_LOOP.size():
+		var length: float = CHASE_LOOP[i].distance_to(CHASE_LOOP[(i + 1) % CHASE_LOOP.size()])
+		lengths.append(length)
+		total += length
+	var left := fposmod(distance, total)
+	for i in CHASE_LOOP.size():
+		if left <= lengths[i]:
+			var from: Vector2 = CHASE_LOOP[i]
+			var to: Vector2 = CHASE_LOOP[(i + 1) % CHASE_LOOP.size()]
+			return [from.lerp(to, left / lengths[i]), to - from]
+		left -= lengths[i]
+	return [CHASE_LOOP[0], Vector2.UP]
+
+
+func _update_chase(delta: float) -> void:
+	if _chasing:
+		_chase_distance += CHASE_SPEED * delta
+		for runner: Array in [["Bilge", 1.9], ["İrem", 0.0]]:
+			var spot: Array = _loop_point(_chase_distance + runner[1])
+			var at: Vector2 = spot[0]
+			var heading: Vector2 = spot[1]
+			_cast.walk(runner[0], Vector3(at.x, 0.02, at.y), atan2(heading.x, heading.y), _chase_distance)
+	if _bug:
+		# Böcek İrem'in elinde, kameraya doğru uzatılmış
+		var hand: Vector3 = _cast.position_of("İrem")
+		_bug.position = hand + _camera.global_basis.x * 0.32 + Vector3(0, 0.78 + 0.03 * sin(_time * 18.0), 0)
+
+
+## 7x5 piksel kara böcek; bacakları kıpırdar.
+func _make_bug() -> Node3D:
+	var frames := []
+	for wiggle in 2:
+		var image := Image.create(7, 5, false, Image.FORMAT_RGBA8)
+		var rows := ["..o.o..", ".ooooo.", "ogGgGgo", ".ooooo.", "o.o.o.o"] if wiggle == 0 \
+			else [".o...o.", ".ooooo.", "ogGgGgo", ".ooooo.", ".o.o.o."]
+		for y in 5:
+			for x in 7:
+				var key: String = rows[y][x]
+				if key != ".":
+					image.set_pixel(x, y, {"o": Color("2a2230"), "g": Color("4a6a3a"), "G": Color("7aa05a")}[key])
+		frames.append(ImageTexture.create_from_image(image))
+	var bug := Node3D.new()
+	get_node("..").add_child(bug)
+	var body := Cutout.create(Vector2(7, 5) * 0.045, 0.0, Color(1, 0.95, 0.95))
+	Cutout.show_picture(body, frames[0])
+	bug.add_child(body)
+	var timer := Timer.new()
+	timer.wait_time = 0.12
+	timer.autostart = true
+	var flip := [0]
+	timer.timeout.connect(func() -> void:
+		flip[0] = 1 - flip[0]
+		Cutout.show_picture(body, frames[flip[0]]))
+	bug.add_child(timer)
+	return bug
 
 
 func _pause_facing(direction: Vector2) -> void:

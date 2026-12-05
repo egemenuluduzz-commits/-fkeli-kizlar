@@ -30,6 +30,8 @@ const DOOR_SECONDS := 0.6
 
 var _room_doors := {} # ad: menteşe düğümü
 var _front_door: Node3D
+var _elevator_doors: Array[Node3D] = []
+var elevator_floor: Label3D
 var front_door_open := false
 var _closed := {} # ad: kapalı mı
 ## Kapısı kapalı olduğu için yürünemeyen komşu daire (oda adları bununla başlar).
@@ -187,6 +189,7 @@ func _ready() -> void:
 	_add_balcony_door()
 	_add_timber()
 	_add_stairs()
+	_add_elevator()
 	for lamp in LAMPS:
 		var light := OmniLight3D.new()
 		light.position = Vector3(lamp[0], 1.9, lamp[1])
@@ -202,6 +205,15 @@ func set_room_door(room: String, open: bool) -> void:
 	var hinge: Node3D = _room_doors[room]
 	create_tween().tween_property(hinge, "rotation:y", PI if open else 0.0, DOOR_SECONDS) \
 		.set_trans(Tween.TRANS_SINE)
+
+
+## Sahanlıktaki asansörün kapıları (iki kanat yana kayar).
+func set_elevator_doors(open: bool) -> void:
+	var tween := create_tween().set_parallel()
+	for i in _elevator_doors.size():
+		var side := -1.0 if i == 0 else 1.0
+		var x := 10.65 + side * (0.62 if open else 0.2)
+		tween.tween_property(_elevator_doors[i], "position:x", x, 0.9).set_trans(Tween.TRANS_SINE)
 
 
 ## Daire giriş kapısını açar (içeri doğru 90°) ya da kapatır.
@@ -337,6 +349,40 @@ func _add_stairs() -> void:
 	# Korkuluk babaları
 	for i in 5:
 		_add_box(Vector3(5.2, 0.55, 11.3 + i * 0.55), Vector3(0.1, 1.1, 0.1), timber)
+
+## Sahanlığın sağ arkasında asansör; kapısı kameraya (sahanlığa) bakar.
+func _add_elevator() -> void:
+	var shaft := _true("plaster", Color("d9cdbd"))
+	var frame := _true("grain", Color("8a8e98"))
+	var steel := _true("plaster", Color("bfc3cb"))
+	# Kuyu arkada; önde iki pervaz ve üst kasa arasında kabin girintisi (Demet orada durabilsin).
+	_add_box(Vector3(10.65, 1.1, 11.635), Vector3(1.5, 2.2, 0.93), shaft)
+	var inside := StandardMaterial3D.new()
+	inside.albedo_color = Color("6a6674")
+	inside.set_meta("keep", true)
+	_add_box(Vector3(10.65, 1.0, 12.11), Vector3(0.9, 2.0, 0.01), inside)
+	for x: float in [10.05, 11.25]:
+		_add_box(Vector3(x, 1.1, 12.33), Vector3(0.3, 2.2, 0.46), frame)
+	_add_box(Vector3(10.65, 2.1, 12.33), Vector3(0.9, 0.2, 0.46), frame)
+	for side: float in [-1.0, 1.0]:
+		var panel := Node3D.new()
+		panel.position = Vector3(10.65 + side * 0.2, 0, 12.6)
+		panel.add_to_group("moving")
+		add_child(panel)
+		_add_box(Vector3(0, 0.98, 0), Vector3(0.41, 1.96, 0.04), steel, panel)
+		_elevator_doors.append(panel)
+	_add_box(Vector3(10.65, 2.1, 12.575), Vector3(0.36, 0.16, 0.03), _true("plaster", Color("2e2c34")))
+	elevator_floor = Label3D.new()
+	elevator_floor.text = "6"
+	elevator_floor.font = load("res://assets/fonts/Marcellus-Regular.ttf")
+	elevator_floor.font_size = 64
+	elevator_floor.pixel_size = 0.0055
+	elevator_floor.position = Vector3(10.65, 2.1, 12.6)
+	elevator_floor.modulate = Color("ff9a5a")
+	elevator_floor.shaded = false
+	add_child(elevator_floor)
+	_add_box(Vector3(9.85, 1.05, 12.2), Vector3(0.03, 0.2, 0.1), steel) # çağırma düğmesi
+
 
 func _add_window(from: Vector2, to: Vector2) -> void:
 	var center := (from + to) / 2.0
