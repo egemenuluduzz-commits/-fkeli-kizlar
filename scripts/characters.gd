@@ -218,12 +218,12 @@ func turn_to(speaker: String, degrees: float) -> void:
 
 
 ## Kameraya doğru olan yöne göre 0..5 arası resim numarası.
-## Karakterler hep kameraya dönük durur ve yürür: arkadan görünüşler (2, 3, 4) yerine
-## en yakın önden görünüş kullanılır (3 -> 0 önden, 2 -> 1 ve 4 -> 5 çapraz önden).
+## Tam yana yürürken (90°) çapraz önden görünüş seçilir; yoksa yuvarlama çapraz arkaya kayıp
+## karakter yana giderken sırtını dönmüş gibi görünüyordu. Geri yürürken arkası görünür.
 func view_index(toward_camera: Vector3, facing: float) -> int:
-	var angle := atan2(toward_camera.x, toward_camera.z) - facing
-	var view := posmod(roundi(angle / (TAU / VIEWS)), VIEWS)
-	return [0, 1, 1, 0, 5, 5][view]
+	var angle := wrapf(atan2(toward_camera.x, toward_camera.z) - facing, -PI, PI)
+	var index := int(ceil(absf(angle) / (TAU / VIEWS) - 0.5))
+	return posmod(index if angle >= 0.0 else -index, VIEWS)
 
 
 func _cutout(texture: Texture2D, feet: float) -> Sprite3D:

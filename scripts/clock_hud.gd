@@ -126,16 +126,6 @@ func _build_ui() -> void:
 	_progress.visible = false # bölüm ilerlemesi de gizli
 	box.add_child(_progress)
 
-	var pause_button := Button.new()
-	pause_button.text = "Duraklat"
-	pause_button.position = Vector2(14, top + 108.0)
-	pause_button.custom_minimum_size = Vector2(120, 50)
-	GreekStyle.dress_button(pause_button, 19)
-	pause_button.pressed.connect(func() -> void:
-		get_tree().paused = not get_tree().paused
-		pause_button.text = "Devam et" if get_tree().paused else "Duraklat")
-	add_child(pause_button)
-
 	_banner = _make_label(28)
 	_banner.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_banner.offset_top = top + 232.0
