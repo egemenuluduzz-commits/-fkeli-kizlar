@@ -25,7 +25,23 @@ const PAVEMENT := Color("8a8279")
 const WARM := Color("ff9a3d")
 
 var _materials := {}
-var _cars := [] # [düğüm, hız]
+# --- Trafik ---------------------------------------------------------------------
+# Her şeritte araçlar önündekini izler (IDM sürüş modeli: istenen hıza doğru hızlanır,
+# öndekine yaklaşınca yavaşlar), kavşaklarda ışıkta, yaya geçidinde kırmızıda durur;
+# dolmuşlar durakta bekler. Herkesin istediği hız farklıdır, böylece kuyruklar ve boşluklar oluşur.
+const ACCEL := 1.6 # m/s²
+const BRAKE := 3.0 # rahat fren, m/s²
+const MIN_GAP := 1.8 # dururken öndekiyle arası (m)
+const HEADWAY := 1.3 # takip süresi (s)
+const SIGNAL_CYCLE := 26.0 # kavşak ışığı: 11 s yeşil, 2 s sarı, 13 s kırmızı
+const CROSSING_CYCLE := 22.0 # yaya geçidi: arabalara 6 s kırmızı
+const CROSSING_Z := -6.0
+const BUS_STOPS := [8.0, 47.0, -40.0] # dolmuş durakları (şerit boyunca)
+
+var _lanes := [] # {axis: 0 z boyunca / 1 x boyunca, at: şeridin sabit koordinatı, dir: ±1, cars: [], stops: []}
+var _signals := [] # {at: Vector2, offset, heads: [[kırmızı, sarı, yeşil] x boyunca, z boyunca]}
+var _crossings := [] # {at: Vector2, offset, lamps: [kırmızı, sarı, yeşil]}
+var _traffic_time := 0.0
 var _random := RandomNumberGenerator.new()
 var _facade_texture: ImageTexture
 var _lit_texture: ImageTexture
@@ -45,9 +61,10 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	for car in _cars:
-		var node: Node3D = car[0]
-		node.position.z = wrapf(node.position.z + car[1] * delta, -REACH, REACH)
+	_traffic_time += delta
+	_update_lamps()
+	for lane: Dictionary in _lanes:
+		_drive(lane, delta)
 
 
 ## Dairenin altındaki beş kat.
@@ -225,16 +242,15 @@ func _garden(area: Rect2) -> void:
 
 
 func _street_life() -> void:
+	# Şeritler (sağdan akış): z boyunca uzanan sokaklar ve x boyunca uzanan ara sokaklar
 	for x: float in STREETS:
-		# Akan trafik: iki şerit, sağdan.
-		for lane: float in [-1.0, 1.0]:
-			for i in 7:
-				var kind := "taksi" if i == 2 else ("dolmus" if i == 5 else "araba")
-				var z := -REACH + i * REACH * 2.0 / 7.0 + _random.randf_range(-5, 5)
-				var speed := 5.0 * -lane
-				var car := _car(Vector3(x + lane * 1.25, GROUND + 0.05, z), kind,
-					CAR_COLORS[_random.randi() % CAR_COLORS.size()], 0.0 if speed > 0.0 else PI)
-				_cars.append([car, speed])
+		for direction: float in [1.0, -1.0]:
+			_add_lane(0, x - direction * 1.25, direction, 6)
+	for z: float in CROSS_STREETS:
+		for direction: float in [1.0, -1.0]:
+			_add_lane(1, z + direction * 1.25, direction, 5)
+	_add_signals()
+	for x: float in STREETS:
 		# Kaldırım: seyrek ağaç ve sokak lambası (dükkânlar kapanmasın)
 		for i in range(-5, 6):
 			for side: float in [-1.0, 1.0]:
@@ -244,6 +260,151 @@ func _street_life() -> void:
 			_box(post + Vector3(0.45, 4.2, 0), Vector3(1.0, 0.07, 0.07), _material(Color("55555c")))
 			_box(post + Vector3(0.85, 4.12, 0), Vector3(0.32, 0.1, 0.22), _material(Color("ffd08a"), 2.0))
 			_flat(Vector3(post.x + 1.0, GROUND + 0.22, post.z), Vector2(3.4, 3.4), _pool_material)
+
+
+## Şerit ve üstündeki araçlar. axis 0: z boyunca (sabit x = at), axis 1: x boyunca (sabit z = at).
+func _add_lane(axis: int, at: float, direction: float, count: int) -> void:
+	var lane := {"axis": axis, "at": at, "dir": direction, "cars": [], "stops": []}
+	# Durma çizgileri: kavşaklar ve (z boyunca sokaklarda) yaya geçidi
+	var crossings: Array = CROSS_STREETS if axis == 0 else STREETS
+	for i in crossings.size():
+		lane.stops.append({"pos": crossings[i] - direction * (STREET_WIDTH / 2.0 + 0.8), "kind": "signal", "id": i})
+	if axis == 0:
+		lane.stops.append({"pos": CROSSING_Z - direction * 1.9, "kind": "crossing", "id": STREETS.find(at + direction * 1.25)})
+	for k in count:
+		var roll := _random.randf()
+		var kind := "taksi" if roll < 0.22 else ("dolmus" if roll < 0.36 else "araba")
+		var desired: float = {"araba": _random.randf_range(6.0, 9.5), "taksi": _random.randf_range(8.5, 11.0),
+			"dolmus": _random.randf_range(5.0, 7.0)}[kind]
+		var s := -REACH + (k + 0.5) * REACH * 2.0 / count + _random.randf_range(-4.0, 4.0)
+		var heading := (0.0 if direction > 0.0 else PI) if axis == 0 else (PI / 2.0 if direction > 0.0 else -PI / 2.0)
+		var node := _car(Vector3.ZERO, kind, CAR_COLORS[_random.randi() % CAR_COLORS.size()], heading)
+		var brake: StandardMaterial3D = node.get_meta("brake")
+		lane.cars.append({"node": node, "s": s, "v": desired * 0.6, "v0": desired, "kind": kind, "pitch": 0.0,
+			"dwell": 0.0, "served": -1, "brake": brake, "yaw": heading})
+	_lanes.append(lane)
+
+
+## Bir şeritteki araçları bir adım ilerletir.
+func _drive(lane: Dictionary, delta: float) -> void:
+	var direction: float = lane.dir
+	var cars: Array = lane.cars
+	cars.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.s * direction < b.s * direction)
+	var count := cars.size()
+	for i in count:
+		var car: Dictionary = cars[i]
+		var progress: float = car.s * direction
+		var leader: Dictionary = cars[(i + 1) % count]
+		var ahead: float = leader.s * direction + (REACH * 2.0 if i == count - 1 else 0.0)
+		var gap := ahead - progress - (5.0 if leader.kind == "dolmus" else 3.9)
+		var closing: float = car.v - leader.v
+		for stop: Dictionary in lane.stops:
+			var distance := fposmod(stop.pos * direction - progress, REACH * 2.0)
+			if distance > 40.0:
+				continue
+			var state := _stop_state(stop, lane.axis)
+			# Sarıda: duramayacak kadar yakınsa geçer.
+			var halt: bool = state == 2 or (state == 1 and distance > car.v * car.v / (2.0 * BRAKE) + 1.5)
+			if halt and distance - 1.0 + MIN_GAP * 0.5 < gap:
+				gap = distance - 1.0 + MIN_GAP * 0.5
+				closing = car.v
+		if car.kind == "dolmus":
+			for stop_index in BUS_STOPS.size():
+				var distance := fposmod(BUS_STOPS[stop_index] * direction - progress, REACH * 2.0)
+				if car.served == stop_index:
+					if distance < 60.0 and distance > 20.0:
+						car.served = -1 # durağı epey geçti
+					continue
+				if distance < 25.0:
+					if distance < 0.8 and car.v < 0.4:
+						car.dwell = _random.randf_range(3.0, 6.0)
+						car.served = stop_index
+					# IDM durunca öndekine MIN_GAP bırakır; durağa kadar gelsin diye o pay eklenir.
+					elif distance - 0.3 + MIN_GAP < gap:
+						gap = distance - 0.3 + MIN_GAP
+						closing = car.v
+			if car.dwell > 0.0:
+				car.dwell -= delta
+				gap = 0.01
+				closing = car.v
+		# IDM: istenen hıza doğru hızlan, gereken mesafeye göre fren yap
+		var v: float = car.v
+		var wanted := MIN_GAP + v * HEADWAY + v * closing / (2.0 * sqrt(ACCEL * BRAKE))
+		var acceleration := ACCEL * (1.0 - pow(v / car.v0, 4.0) - pow(maxf(wanted, 0.0) / maxf(gap, 0.05), 2.0))
+		acceleration = clampf(acceleration, -8.0, ACCEL)
+		car.v = maxf(0.0, v + acceleration * delta)
+		car.s = wrapf(car.s + direction * car.v * delta, -REACH, REACH)
+		var node: Node3D = car.node
+		node.position = Vector3(lane.at, GROUND + 0.05, car.s) if lane.axis == 0 \
+			else Vector3(car.s, GROUND + 0.05, lane.at)
+		# Fren yaparken burun hafifçe iner, hızlanırken kalkar; fren lambaları yanar.
+		car.pitch = lerpf(car.pitch, clampf(-acceleration * 0.012, -0.03, 0.06), 1.0 - exp(-6.0 * delta))
+		node.rotation = Vector3(car.pitch, car.yaw, 0.0)
+		var braking: bool = acceleration < -0.5 or car.v < 0.3
+		car.brake.emission_energy_multiplier = 3.2 if braking else 0.7
+
+
+## 0 yeşil, 1 sarı, 2 kırmızı (bu şeridin arabaları için).
+func _stop_state(stop: Dictionary, axis: int) -> int:
+	if stop.kind == "crossing":
+		var t := fposmod(_traffic_time + stop.id * 7.0, CROSSING_CYCLE)
+		return 2 if t >= 16.0 else (1 if t >= 14.0 else 0)
+	var t := fposmod(_traffic_time + stop.id * 9.0, SIGNAL_CYCLE)
+	if axis == 1:
+		t = fposmod(t - 13.0, SIGNAL_CYCLE)
+	return 0 if t < 11.0 else (1 if t < 13.0 else 2)
+
+
+## Kavşaklarda iki ışık (biri her yön için), yaya geçidinde birer ışık.
+func _add_signals() -> void:
+	for xi in STREETS.size():
+		for zi in CROSS_STREETS.size():
+			var corner := Vector2(STREETS[xi], CROSS_STREETS[zi])
+			var heads := []
+			for axis in 2:
+				var at := corner + (Vector2(STREET_WIDTH / 2.0 + 0.5, -STREET_WIDTH / 2.0 - 0.5) if axis == 0 \
+					else Vector2(-STREET_WIDTH / 2.0 - 0.5, STREET_WIDTH / 2.0 + 0.5))
+				heads.append(_signal_head(at))
+			_signals.append({"id": zi, "heads": heads})
+	for x: float in STREETS:
+		_crossings.append({"id": STREETS.find(x), "lamps": _signal_head(Vector2(x + STREET_WIDTH / 2.0 + 0.5, CROSSING_Z + 1.6))})
+
+
+## Direkte üç lambalı ışık; lambaların malzemesi kil boyasından geçmez, parlaklığı değişir.
+func _signal_head(at: Vector2) -> Array:
+	var dark := _material(Color("3a3a42"))
+	_box(Vector3(at.x, GROUND + 1.6, at.y), Vector3(0.12, 3.2, 0.12), dark)
+	_box(Vector3(at.x, GROUND + 3.0, at.y), Vector3(0.3, 0.82, 0.26), dark)
+	var lamps := []
+	for i in 3:
+		var lamp := StandardMaterial3D.new()
+		lamp.albedo_color = [Color("ff4a3a"), Color("ffc23a"), Color("4adf7a")][i]
+		lamp.emission_enabled = true
+		lamp.emission = lamp.albedo_color
+		lamp.set_meta("keep", true)
+		var ball := SphereMesh.new()
+		ball.radius = 0.09
+		ball.height = 0.18
+		ball.material = lamp
+		var mesh := _mesh(ball, Vector3(at.x, GROUND + 3.24 - i * 0.24, at.y + 0.14))
+		mesh.set_meta("clay", true)
+		lamps.append(lamp)
+	return lamps
+
+
+func _update_lamps() -> void:
+	for signal_info: Dictionary in _signals:
+		for axis in 2:
+			_light_up(signal_info.heads[axis], _stop_state({"kind": "signal", "id": signal_info.id}, axis))
+	for crossing: Dictionary in _crossings:
+		_light_up(crossing.lamps, _stop_state({"kind": "crossing", "id": crossing.id}, 0))
+
+
+func _light_up(lamps: Array, state: int) -> void:
+	for i in 3:
+		var on := (i == 0 and state == 2) or (i == 1 and state == 1) or (i == 2 and state == 0)
+		lamps[i].emission_energy_multiplier = 2.6 if on else 0.05
+		lamps[i].albedo_color.a = 1.0
 
 
 ## Ön tarafı +z. kind: "araba", "taksi" ya da "dolmus".
@@ -285,9 +446,17 @@ func _car(at: Vector3, kind: String, color: Color, heading: float) -> Node3D:
 		for z: float in [-long * 0.31, long * 0.31]:
 			_mesh(tyre, Vector3(x, 0.32, z), car).rotation_degrees.z = 90
 			_ball(Vector3(x * 1.06, 0.32, z), 0.11, _material(Color("cfc9c0")), car)
+	# Fren lambaları her arabada ayrı malzeme: frende parlar (kil boyasından geçmez).
+	var brake := StandardMaterial3D.new()
+	brake.albedo_color = Color("ff5a4a")
+	brake.emission_enabled = true
+	brake.emission = Color("ff3a2a")
+	brake.emission_energy_multiplier = 0.7
+	brake.set_meta("keep", true)
+	car.set_meta("brake", brake)
 	for x: float in [-0.46, 0.46]:
 		_ball(Vector3(x, 0.66, long / 2.0 - 0.02), 0.14, _material(Color("fff0b8"), 2.0), car)
-		_ball(Vector3(x, 0.66, -long / 2.0 + 0.03), 0.1, _material(Color("ff5a4a"), 1.4), car)
+		_ball(Vector3(x, 0.66, -long / 2.0 + 0.03), 0.1, brake, car)
 	return car
 
 

@@ -16,6 +16,8 @@ Hikâye henüz yazılmadı; önce görünüm üzerinde çalışılıyor.
 ## Dış dünya
 Daire 6. katta, Ankara'dan esinlenen bir apartman mahallesinde. Kameranın eğimi hiç değişmez;
 balkona yürüyünce kamera yalnızca biraz dışarı kayar ve arabaların geçtiği sokak görünür.
+Trafik canlı: her aracın istediği hız farklı, öndekini izler (IDM sürüş modeli), kavşak ışıklarında ve yaya
+geçidinde durur, dolmuşlar durakta bekler; frende fren lambası yanar ve burun hafifçe iner (`scripts/city.gd`).
 
 ## Kendi arayüz resimlerin
 `assets/ui` klasörüne `dialogue_box.png`, `clock.png`, `button.png` koyulursa oyun bunları kullanır.
