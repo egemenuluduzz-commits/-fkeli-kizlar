@@ -4,6 +4,7 @@ extends Node3D
 ## Planı değiştirdikten sonra sahneyi kapatıp açınca editörde güncellenir.
 
 const Surfaces := preload("res://scripts/surfaces.gd")
+const Clay := preload("res://scripts/clay.gd")
 
 const TILED := ["Banyo", "Banyo 2", "WC", "Mutfak", "Komşu banyo", "Komşu mutfak"]
 const STONE := ["Balkon", "Kiler", "Sahanlık", "Çamaşır"]
@@ -38,6 +39,7 @@ const INNER_WALL_HEIGHT := 1.6 # İç duvarlar biraz kısa, odalar görünsün.
 const LOW_WALL_HEIGHT := 0.35 # Öndeki duvar kısa, içerisi görünsün.
 const RAILING_HEIGHT := 0.9
 const WALL_THICKNESS := 0.15
+const CASING_OUT := 0.13 # kapı kasası, açıklığın kenarından duvar boyunca bu kadar yer kaplar
 
 # Eski Balkan evinden esinlenen öğrenci evi: ortada kıvrılan "sofa" (hol), çevresinde küçük ve
 # düzensiz odalar, sokağa taşan cumba, girişte geniş bir antre.
@@ -363,50 +365,67 @@ func _add_wall(from: Vector2, to: Vector2, height: float, doors: Array) -> void:
 	var length := from.distance_to(to)
 	var start := 0.0
 	var at_end := true # bu parçanın başı duvarın gerçek ucu mu
+	var cased := height >= INNER_WALL_HEIGHT
 	for door: Vector2 in doors:
-		_add_wall_piece(from, to, start, door.x - door.y / 2.0, height, at_end, false)
+		_add_wall_piece(from, to, start, door.x - door.y / 2.0, height, at_end, false, not at_end and cased, cased)
 		start = door.x + door.y / 2.0
 		at_end = false
-		if height >= INNER_WALL_HEIGHT:
+		if cased:
 			_add_casing(from, to, door)
-	_add_wall_piece(from, to, start, length, height, at_end, true)
+	_add_wall_piece(from, to, start, length, height, at_end, true, not at_end and cased, false)
 
 
+## Düz, keskin hatlı duvar parçası (kil yumrusu yok). Kartonpiyer ve süpürgelik kapı kasasına
+## gelince biter, kasanın içinden geçmez. cut_start/cut_end: o uçta kapı kasası var.
 func _add_wall_piece(from: Vector2, to: Vector2, start: float, end: float, height: float,
-		extend_start := true, extend_end := true) -> void:
+		extend_start := true, extend_end := true, cut_start := false, cut_end := false) -> void:
 	if end - start <= 0.01:
 		return
 	var half := WALL_THICKNESS / 2.0
-	start -= half if extend_start else 0.0
-	end += half if extend_end else 0.0
+	var wall_start := start - (half if extend_start else 0.0)
+	var wall_end := end + (half if extend_end else 0.0)
+	_add_strip(from, to, wall_start, wall_end, height / 2.0, height, WALL_THICKNESS, _true("plaster", PAINT), 0.015)
+	# Kartonpiyer ve süpürgelik: duvar ucunda biraz taşar, kapı kasasında biter.
+	var trim_start := wall_start - (0.045 if extend_start else 0.0) + (CASING_OUT if cut_start else 0.0)
+	var trim_end := wall_end + (0.045 if extend_end else 0.0) - (CASING_OUT if cut_end else 0.0)
+	if trim_end - trim_start > 0.02:
+		_add_strip(from, to, trim_start, trim_end, height + 0.03, 0.07, WALL_THICKNESS + 0.09, _true("plaster", TRIM), 0.02)
+		if height >= 1.0:
+			_add_strip(from, to, trim_start, trim_end, 0.065, 0.13, WALL_THICKNESS + 0.11,
+				_true("grain", Color("b98764")), 0.02)
+
+
+## Duvar boyunca uzanan keskin kenarlı şerit (duvar, kartonpiyer, süpürgelik).
+func _add_strip(from: Vector2, to: Vector2, start: float, end: float, y: float, height: float, depth: float,
+		material: Material, radius: float) -> void:
 	var direction := from.direction_to(to)
 	var center := from + direction * (start + end) / 2.0
-	var length := end - start
-	var size := Vector3(WALL_THICKNESS, height, WALL_THICKNESS)
-	if absf(direction.x) > absf(direction.y):
-		size.x = length
-	else:
-		size.z = length
-	_add_box(Vector3(center.x, height / 2.0, center.y), size, _true("plaster", PAINT))
-	# Üstte beyaz kartonpiyer, altta süpürgelik
-	_add_box(Vector3(center.x, height + 0.03, center.y), Vector3(size.x + 0.09, 0.07, size.z + 0.09),
-		_true("plaster", TRIM))
-	if height >= 1.0:
-		_add_box(Vector3(center.x, 0.065, center.y), Vector3(size.x + 0.11, 0.13, size.z + 0.11),
-			_true("grain", Color("b98764")))
+	_add_crisp(Vector3(center.x, y, center.y), _sized(direction, end - start, height, depth), material, radius)
 
 
-## Geniş ahşap kapı kasası: iki pervaz ve üst başlık.
+## Geniş ahşap kapı kasası: iki pervaz ve üst başlık; başlık duvarın kartonpiyeriyle aynı hizada biter.
 func _add_casing(from: Vector2, to: Vector2, door: Vector2) -> void:
 	var wood := _true("grain", HONEY)
 	var direction := from.direction_to(to)
+	var top := INNER_WALL_HEIGHT + 0.065 # kartonpiyerin üstü
 	for side: float in [-1.0, 1.0]:
 		# Pervaz açıklığın dışında durur, geçişi daraltmaz.
 		var at := from + direction * (door.x + side * (door.y / 2.0 + 0.08))
-		_add_box(Vector3(at.x, DOOR_HEIGHT / 2.0 + 0.04, at.y), _sized(direction, 0.09, DOOR_HEIGHT + 0.08, 0.29), wood)
+		_add_crisp(Vector3(at.x, DOOR_HEIGHT / 2.0, at.y), _sized(direction, 0.09, DOOR_HEIGHT, 0.29), wood, 0.02)
 	var middle := from + direction * door.x
-	_add_box(Vector3(middle.x, DOOR_HEIGHT + 0.08, middle.y), _sized(direction, door.y + 0.18, 0.11, 0.29), wood)
+	_add_crisp(Vector3(middle.x, (DOOR_HEIGHT + top) / 2.0, middle.y),
+		_sized(direction, door.y + 0.25, top - DOOR_HEIGHT, 0.29), wood, 0.02)
 
+
+## Kenarları hafif yuvarlatılmış ama yumrusuz kutu: kil işleminden geçmez, keskin kalır.
+func _add_crisp(at: Vector3, size: Vector3, material: Material, radius: float) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.mesh = Clay.rounded_box(size, radius, 2.0, 0.0)
+	instance.set_surface_override_material(0, material)
+	instance.position = at
+	instance.set_meta("clay", true)
+	add_child(instance)
+	return instance
 
 func _add_box(at: Vector3, size: Vector3, material: Material, parent: Node3D = self) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
