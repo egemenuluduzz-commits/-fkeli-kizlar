@@ -23,13 +23,13 @@ const RANK_PLAYER := 3
 # [ad, açıklığın bir ucu (x, z), öbür ucu, biçim, çift kanat mı]
 const DOORS := [
 	["Oda 1", Vector2(2.225, 3.8), Vector2(3.375, 3.8), "panel", false],
-	["Banyo 2", Vector2(3.975, 3.4), Vector2(4.825, 3.4), "round", false],
+	["Banyo 2", Vector2(3.975, 3.4), Vector2(4.825, 3.4), "bath", false],
 	["Oda 2", Vector2(6.525, 4.2), Vector2(7.675, 4.2), "glass", false],
 	["Oda 3", Vector2(8.925, 4.2), Vector2(10.075, 4.2), "slats", false],
 	["Oda 4", Vector2(11.225, 4.2), Vector2(12.375, 4.2), "panel", false],
 	["Salon", Vector2(2.725, 5.6), Vector2(4.075, 5.6), "glass", true],
 	["Salon yan", Vector2(6.0, 8.95), Vector2(6.0, 10.25), "glass", true],
-	["Banyo", Vector2(9.275, 5.6), Vector2(10.125, 5.6), "round", false],
+	["Banyo", Vector2(9.275, 5.6), Vector2(10.125, 5.6), "bath", false],
 	["Mutfak", Vector2(11.45, 5.6), Vector2(12.45, 5.6), "slats", false],
 	["Balkon", Vector2(0.0, 7.9), Vector2(0.0, 9.3), "balcony", true],
 	["Mutfak balkonu", Vector2(14.5, 8.85), Vector2(14.5, 9.75), "balcony", false],
@@ -111,7 +111,11 @@ func _contacts(leaf: Dictionary, delta: float) -> void:
 		# Hızla savrulan kanat çarptığı kişiyi biraz sarsar.
 		if absf(leaf.w) > 0.9 and signf(leaf.w) == side and agent.rank < RANK_PLAYER:
 			agent.pushed.call(hit.normal * side)
-		var goal := clampf(leaf.a - side * hit.pen / lever, leaf.min, leaf.max)
+		var raw: float = leaf.a - side * hit.pen / lever
+		# Kapı sonuna kadar açıksa kanat engel olmaz: içinden geçilir (dar yerde takılmasın).
+		if (raw > leaf.max and leaf.a > leaf.max - 0.06) or (raw < leaf.min and leaf.a < leaf.min + 0.06):
+			continue
+		var goal := clampf(raw, leaf.min, leaf.max)
 		# Kanadın gideceği yerde biri var mı?
 		for other: Dictionary in agents:
 			if other == agent:
@@ -300,15 +304,9 @@ func _build_leaf(pivot: Node3D, length: float, style: String, index: int) -> voi
 			"slats": # yatay oluklar
 				for i in 4:
 					_soft(pivot, Vector3(middle, 0.4 + i * 0.3, z), Vector3(length * 0.72, 0.05, 0.016), dark, 0.012)
-			"round": # banyo: küçük yuvarlak buzlu pencere ve alt pano
-				var port := CylinderMesh.new()
-				port.top_radius = 0.13
-				port.bottom_radius = 0.13
-				port.height = 0.02
-				port.material = glass
-				var window := _mesh(pivot, port, Vector3(middle, 1.15, z))
-				window.rotation_degrees.x = 90
-				_soft(pivot, Vector3(middle, 0.45, z), Vector3(length * 0.6, 0.5, 0.02), wood.duplicate(), 0.03)
+			"bath": # banyo: camsız, üstte yuvarlak köşeli küçük pano, altta uzun pano
+				_soft(pivot, Vector3(middle, 1.18, z), Vector3(length * 0.55, 0.32, 0.02), wood.duplicate(), 0.05)
+				_soft(pivot, Vector3(middle, 0.55, z), Vector3(length * 0.55, 0.7, 0.02), wood.duplicate(), 0.04)
 			"balcony": # balkon: camı geniş, ahşap çerçeve
 				_soft(pivot, Vector3(middle, 0.85, z), Vector3(length * 0.72, HEIGHT * 0.72, 0.02), glass, 0.03)
 			"steel": # çelik giriş kapısı: içi beyaz, dürbün ve kilitler
