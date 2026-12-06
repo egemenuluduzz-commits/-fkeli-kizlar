@@ -124,9 +124,9 @@ func _bedrooms() -> void:
 
 
 func _living_room() -> void:
-	_put("cabinetTelevision", 1.2, 5.7, 2.2)
-	_put("tableCoffee", 1.55, 7.4, 1.6)
-	_put("loungeSofa", 0.95, 8.55, 2.3, FRONT, 0.0, LIVING)
+	_put("cabinetTelevision", 1.8, 5.7, 2.2) # arka duvarın ortasında; salon kapısı sağda
+	_put("tableCoffee", 2.35, 7.4, 1.6)
+	_put("loungeSofa", 1.55, 8.55, 2.3, FRONT, 0.0, LIVING)
 	_put("loungeChair", 3.4, 7.0, 1.8, RIGHT, 0.0, Color("8a5a3a"))
 	_put("lampRoundFloor", 0.3, 9.9, 2.0)
 	_put("pottedPlant", 5.45, 10.35, 1.8)

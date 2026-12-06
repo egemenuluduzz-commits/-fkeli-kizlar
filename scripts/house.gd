@@ -39,7 +39,8 @@ const INNER_WALL_HEIGHT := 1.6 # İç duvarlar biraz kısa, odalar görünsün.
 const LOW_WALL_HEIGHT := 0.35 # Öndeki duvar kısa, içerisi görünsün.
 const RAILING_HEIGHT := 0.9
 const WALL_THICKNESS := 0.15
-const CASING_OUT := 0.13 # kapı kasası, açıklığın kenarından duvar boyunca bu kadar yer kaplar
+const CASING_OUT := 0.1 # kapı kasası, açıklığın kenarından duvar boyunca bu kadar yer kaplar
+const CASING_WOOD := Color("6e3a22") # koyu ceviz: krem duvardan ve bal rengi kanatlardan ayrışsın
 
 # Eski Balkan evinden esinlenen öğrenci evi: ortada kıvrılan "sofa" (hol), çevresinde küçük ve
 # düzensiz odalar, sokağa taşan cumba, girişte geniş bir antre.
@@ -123,8 +124,7 @@ var _walls := [
 	[Vector2(10.8, 4.2), Vector2(12.8, 4.2), INNER_WALL_HEIGHT, [Vector2(1.0, 1.15)]], # Oda 4
 	[Vector2(12.8, 4.2), Vector2(12.8, 5.6), INNER_WALL_HEIGHT, []],
 	# Sofanın önü
-	[Vector2(0, 5.6), Vector2(4.6, 5.6), INNER_WALL_HEIGHT, [Vector2(3.4, 1.35)]], # salon
-	[Vector2(4.6, 5.6), Vector2(6.0, 5.6), INNER_WALL_HEIGHT, []],
+	[Vector2(0, 5.6), Vector2(6.0, 5.6), INNER_WALL_HEIGHT, [Vector2(5.0, 1.35)]], # salon (kapı sağda, televizyon ortada)
 	[Vector2(8.4, 5.6), Vector2(11.0, 5.6), INNER_WALL_HEIGHT, [Vector2(1.3, 0.85)]], # banyo (dar kapı)
 	[Vector2(11.0, 5.6), Vector2(14.5, 5.6), INNER_WALL_HEIGHT, [Vector2(0.95, 1.0)]], # mutfak
 	# Salon ile antre arası (salon kapısı antrede)
@@ -403,18 +403,22 @@ func _add_strip(from: Vector2, to: Vector2, start: float, end: float, y: float, 
 	_add_crisp(Vector3(center.x, y, center.y), _sized(direction, end - start, height, depth), material, radius)
 
 
-## Geniş ahşap kapı kasası: iki pervaz ve üst başlık; başlık duvarın kartonpiyeriyle aynı hizada biter.
+## Koyu ahşap kapı kasası: duvarın kapıya bakan ucunu kaplayan ince kaplama (beyaz duvar görünmesin),
+## iki yüzde pervaz ve üst başlık; başlık duvarın kartonpiyeriyle aynı hizada biter.
 func _add_casing(from: Vector2, to: Vector2, door: Vector2) -> void:
-	var wood := _true("grain", HONEY)
+	var wood := _true("grain", CASING_WOOD)
 	var direction := from.direction_to(to)
 	var top := INNER_WALL_HEIGHT + 0.065 # kartonpiyerin üstü
 	for side: float in [-1.0, 1.0]:
-		# Pervaz açıklığın dışında durur, geçişi daraltmaz.
-		var at := from + direction * (door.x + side * (door.y / 2.0 + 0.08))
-		_add_crisp(Vector3(at.x, DOOR_HEIGHT / 2.0, at.y), _sized(direction, 0.09, DOOR_HEIGHT, 0.29), wood, 0.02)
+		# Pervaz: açıklığın kenarından duvar boyunca CASING_OUT kadar, duvardan iki yana taşar.
+		var post := from + direction * (door.x + side * (door.y / 2.0 + CASING_OUT / 2.0 - 0.01))
+		_add_crisp(Vector3(post.x, DOOR_HEIGHT / 2.0, post.y), _sized(direction, CASING_OUT + 0.02, DOOR_HEIGHT, 0.27), wood, 0.015)
+		# Kaplama: açıklığın içinde, duvarın ucunu baştan sona örter.
+		var jamb := from + direction * (door.x + side * (door.y / 2.0 - 0.012))
+		_add_crisp(Vector3(jamb.x, DOOR_HEIGHT / 2.0, jamb.y), _sized(direction, 0.024, DOOR_HEIGHT, WALL_THICKNESS + 0.03), wood, 0.008)
 	var middle := from + direction * door.x
 	_add_crisp(Vector3(middle.x, (DOOR_HEIGHT + top) / 2.0, middle.y),
-		_sized(direction, door.y + 0.25, top - DOOR_HEIGHT, 0.29), wood, 0.02)
+		_sized(direction, door.y + CASING_OUT * 2.0 + 0.02, top - DOOR_HEIGHT, 0.27), wood, 0.015)
 
 
 ## Kenarları hafif yuvarlatılmış ama yumrusuz kutu: kil işleminden geçmez, keskin kalır.

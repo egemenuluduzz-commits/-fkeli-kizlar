@@ -14,7 +14,7 @@ const SPRING := 2.2 # kendiliğinden kapanma
 const DAMP := 3.2
 const MAX_SWING := 2.95 # radyan (~170°), duvar daha önce durdurur
 const THICK := 0.06
-const HEIGHT := 1.55
+const HEIGHT := 1.55 # kasanın başlığına kadar
 const PLAYER := "Demet"
 const RANK_CAT := 1
 const RANK_PERSON := 2
@@ -27,7 +27,7 @@ const DOORS := [
 	["Oda 2", Vector2(6.525, 4.2), Vector2(7.675, 4.2), "glass", false],
 	["Oda 3", Vector2(8.925, 4.2), Vector2(10.075, 4.2), "slats", false],
 	["Oda 4", Vector2(11.225, 4.2), Vector2(12.375, 4.2), "panel", false],
-	["Salon", Vector2(2.725, 5.6), Vector2(4.075, 5.6), "glass", true],
+	["Salon", Vector2(4.325, 5.6), Vector2(5.675, 5.6), "glass", true],
 	["Salon yan", Vector2(6.0, 8.95), Vector2(6.0, 10.25), "glass", true],
 	["Banyo", Vector2(9.275, 5.6), Vector2(10.125, 5.6), "bath", false],
 	["Mutfak", Vector2(11.45, 5.6), Vector2(12.45, 5.6), "slats", false],

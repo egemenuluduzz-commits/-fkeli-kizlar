@@ -20,7 +20,7 @@ const TvShow := preload("res://scripts/tv_show.gd")
 
 
 func _ready() -> void:
-	_television(Vector3(2.08, 0.68, 5.88))
+	_television(Vector3(2.7, 0.68, 5.88))
 	_television(Vector3(1.88, 0.68, 14.53))
 	_kitchen()
 	_living_room()
@@ -97,29 +97,29 @@ func _kitchen() -> void:
 
 
 func _living_room() -> void:
-	_cloth(Vector3(2.15, 0.012, 7.85), Vector2(3.0, 2.1), _kilim(RED, Color("27406e")), 1.0)
+	_cloth(Vector3(2.7, 0.012, 7.85), Vector2(3.0, 2.1), _kilim(RED, Color("27406e")), 1.0)
 	# Televizyon ünitesinde dantel
-	_cloth(Vector3(1.4, 0.688, 5.97), Vector2(0.55, 0.42), _lace(), 1.0)
-	_cloth(Vector3(2.76, 0.688, 5.97), Vector2(0.4, 0.42), _lace(), 1.0)
+	_cloth(Vector3(2.03, 0.688, 5.97), Vector2(0.5, 0.42), _lace(), 1.0)
+	_cloth(Vector3(3.39, 0.688, 5.97), Vector2(0.36, 0.42), _lace(), 1.0)
 	# Sehpada tepsi, çay bardakları ve kolonya
-	_cylinder(Vector3(1.85, 0.475, 7.8), 0.24, 0.24, 0.02, _material(COPPER))
-	for spot: Vector2 in [Vector2(1.75, 7.72), Vector2(1.96, 7.86)]:
+	_cylinder(Vector3(2.65, 0.475, 7.8), 0.24, 0.24, 0.02, _material(COPPER))
+	for spot: Vector2 in [Vector2(2.55, 7.72), Vector2(2.76, 7.86)]:
 		_tea_glass(Vector3(spot.x, 0.485, spot.y))
-	_soft(Vector3(2.4, 0.57, 7.72), Vector3(0.11, 0.2, 0.07), _material(Color("d8d76a")), 0.025)
-	_cylinder(Vector3(2.4, 0.7, 7.72), 0.028, 0.028, 0.06, _material(GOLD))
+	_soft(Vector3(3.0, 0.57, 7.62), Vector3(0.11, 0.2, 0.07), _material(Color("d8d76a")), 0.025)
+	_cylinder(Vector3(3.0, 0.7, 7.62), 0.028, 0.028, 0.06, _material(GOLD))
 	# Desenli kırlentler
 	for i in 3:
 		var colors := [[RED, GOLD], [Color("27406e"), CREAM], [Color("8a2f4a"), GOLD]]
-		var cushion := Vector3(1.35 + i * 0.72, 0.68, 9.18)
+		var cushion := Vector3(1.95 + i * 0.72, 0.68, 9.18)
 		_soft(cushion, Vector3(0.42, 0.34, 0.14), _material(colors[i][0]), 0.06).rotation_degrees.x = 14
 		_box(cushion + Vector3(0, 0, -0.085), Vector3(0.13, 0.13, 0.012), _material(colors[i][1])).rotation_degrees.z = 45
 	# Duvar saati ve nazar boncuğu
-	var clock := Vector3(0.48, 1.28, 5.7)
+	var clock := Vector3(0.95, 1.18, 5.7) # televizyonun solunda, duvara asılı
 	_cylinder(clock, 0.2, 0.2, 0.05, _material(Color("7a4426"))).rotation_degrees.x = 90
 	_cylinder(clock + Vector3(0, 0, 0.02), 0.16, 0.16, 0.03, _material(CREAM)).rotation_degrees.x = 90
 	_box(clock + Vector3(0, 0.05, 0.045), Vector3(0.018, 0.11, 0.01), _material(DARK))
 	_box(clock + Vector3(0.035, 0, 0.045), Vector3(0.08, 0.018, 0.01), _material(DARK))
-	_evil_eye(Vector3(4.3, 1.22, 5.7), 0.17)
+	_evil_eye(Vector3(3.92, 1.12, 5.69), 0.15) # televizyonla salon kapısı arasında
 
 
 func _halls_and_entrance() -> void:
@@ -190,7 +190,7 @@ func _neighbour() -> void:
 	_cloth(Vector3(10.5, 0.012, 16.0), Vector2(2.6, 2.0), _kilim(Color("8a2f3a"), Color("27406e")), 1.0)
 	_cloth(Vector3(1.4, 0.688, 14.62), Vector2(0.6, 0.42), _lace(), 1.0)
 	_teapot(Vector3(14.95, 0.91, 23.55))
-	_evil_eye(Vector3(5.0, 1.2, 14.28), 0.16)
+	_evil_eye(Vector3(5.0, 0.3, 14.28), 0.12) # karşı dairenin alçak ön duvarında, havada kalmasın
 
 
 ## Eski Balkan evi: cumbada sedir; ısınma bugünkü gibi panel kalorifer peteklerinden.
@@ -263,7 +263,7 @@ func _student_life() -> void:
 			var piece := _soft(Vector3(pile[0], 0.03 + i * 0.055, pile[1]), Vector3(0.26, 0.05, 0.2), _material(book), 0.012)
 			piece.rotation_degrees.y = (i * 37) % 30 - 15
 	# Pizza kutusu ve kupalar
-	for mug: Array in [[1.5, 7.55, Color("3f8f9a")], [2.55, 8.0, Color("e0a030")], [12.9, 5.8, Color("7a4fa8")],
+	for mug: Array in [[2.42, 7.55, Color("3f8f9a")], [2.95, 7.95, Color("e0a030")], [12.9, 5.8, Color("7a4fa8")],
 			[13.05, 5.95, Color("c94f6a")]]:
 		var y: float = 0.52 if mug[0] < 5.0 else 0.96
 		_cylinder(Vector3(mug[0], y, mug[1]), 0.045, 0.04, 0.09, _material(mug[2]))
@@ -277,7 +277,7 @@ func _student_life() -> void:
 	# Holde renkli ampul süsü
 	for i in 22:
 		var x := 0.4 + i * 0.5
-		if x < 2.0 or (x > 4.2 and x < 5.9):
+		if x < 2.0: # salon kapısının önüne sarkmasın
 			var bulb := Color("ffd36a") if i % 3 == 0 else (Color("ff8a8a") if i % 3 == 1 else Color("8ad0ff"))
 			_sphere(Vector3(x, 1.42 - 0.07 * absf(sin(i * 1.3)), 4.66 if x < 2.0 else 5.52), 0.035, _material(bulb, 1.5))
 
