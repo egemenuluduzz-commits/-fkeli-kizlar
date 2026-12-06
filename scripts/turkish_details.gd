@@ -13,6 +13,10 @@ const DARK := Color("2c2b33")
 const GOLD := Color("d9a93e")
 
 var _materials := {}
+var _show: Node
+var _screen: StandardMaterial3D
+
+const TvShow := preload("res://scripts/tv_show.gd")
 
 
 func _ready() -> void:
@@ -33,10 +37,21 @@ func _television(at: Vector3) -> void:
 	_soft(at + Vector3(0, 0.015, 0), Vector3(0.5, 0.03, 0.2), frame)
 	_soft(at + Vector3(0, 0.08, 0), Vector3(0.09, 0.12, 0.06), frame)
 	_soft(at + Vector3(0, 0.5, 0), Vector3(1.36, 0.76, 0.09), frame, 0.04)
-	# Düz ekran ve üstünde hafif yansıma
-	_box(at + Vector3(0, 0.5, 0.05), Vector3(1.24, 0.64, 0.01), _material(Color("35496e"), 0.35))
-	_box(at + Vector3(-0.3, 0.62, 0.057), Vector3(0.42, 0.05, 0.004), _material(Color("8fb0e0"), 0.5))
-	_box(at + Vector3(-0.38, 0.53, 0.057), Vector3(0.22, 0.03, 0.004), _material(Color("8fb0e0"), 0.4))
+	# Ekranda pikselli sitcom oynar (tv_show.gd); iki televizyon da aynı yayını gösterir.
+	if _show == null:
+		_show = TvShow.new()
+		add_child(_show)
+		_screen = StandardMaterial3D.new()
+		_screen.albedo_texture = _show.texture
+		_screen.emission_enabled = true
+		_screen.emission_texture = _show.texture
+		_screen.emission_energy_multiplier = 0.8
+		_screen.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		_screen.set_meta("keep", true) # kil boyası ekranı silmesin
+	var screen := QuadMesh.new()
+	screen.size = Vector2(1.24, 0.64)
+	screen.material = _screen
+	_add(screen, at + Vector3(0, 0.5, 0.05))
 
 
 func _kitchen() -> void:
