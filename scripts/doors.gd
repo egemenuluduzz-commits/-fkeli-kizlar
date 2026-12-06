@@ -54,8 +54,8 @@ func _ready() -> void:
 		var b: Vector2 = door[2]
 		if door[4]:
 			var middle := (a + b) / 2.0
-			_add_leaf(door[0] + " sol", a, middle, door[3], i)
-			_add_leaf(door[0] + " sağ", b, middle, door[3], i)
+			_add_leaf(door[0] + " sol", a, middle, door[3], i, true)
+			_add_leaf(door[0] + " sağ", b, middle, door[3], i, true)
 		else:
 			# Menteşe, kanadın daha geniş açılabildiği uçta durur.
 			var first := _limits(a, b.direction_to(a) * -1.0, a.distance_to(b) - 0.06)
@@ -104,6 +104,12 @@ func _swing(leaf: Dictionary, delta: float) -> void:
 func _contacts(leaf: Dictionary, delta: float) -> void:
 	for agent: Dictionary in agents:
 		var hit := _contact(leaf, leaf.a, agent)
+		# Tam açık kanadın içinden geçen kişi, kanattan tamamen çıkana kadar kanadı itmez;
+		# yoksa öbür yana geçince kanadı hızla geri savururdu.
+		if leaf.ghosts.has(agent.name):
+			if hit.is_empty():
+				leaf.ghosts.erase(agent.name)
+			continue
 		if hit.is_empty():
 			continue
 		var side: float = hit.side
@@ -111,9 +117,11 @@ func _contacts(leaf: Dictionary, delta: float) -> void:
 		# Hızla savrulan kanat çarptığı kişiyi biraz sarsar.
 		if absf(leaf.w) > 0.9 and signf(leaf.w) == side and agent.rank < RANK_PLAYER:
 			agent.pushed.call(hit.normal * side)
-		var raw: float = leaf.a - side * hit.pen / lever
+		# Bir karede kapı en çok ~7° döner: derinden değen biri kanadı fırlatmasın.
+		var raw: float = leaf.a + clampf(-side * hit.pen / lever, -0.12, 0.12)
 		# Kapı sonuna kadar açıksa kanat engel olmaz: içinden geçilir (dar yerde takılmasın).
 		if (raw > leaf.max and leaf.a > leaf.max - 0.06) or (raw < leaf.min and leaf.a < leaf.min + 0.06):
+			leaf.ghosts[agent.name] = true
 			continue
 		var goal := clampf(raw, leaf.min, leaf.max)
 		# Kanadın gideceği yerde biri var mı?
@@ -130,7 +138,7 @@ func _contacts(leaf: Dictionary, delta: float) -> void:
 				goal = leaf.a # açılmaz
 				break
 		var turned: float = goal - leaf.a
-		leaf.w = lerpf(leaf.w, turned / maxf(delta, 0.001), 0.6)
+		leaf.w = clampf(lerpf(leaf.w, turned / maxf(delta, 0.001), 0.6), -4.0, 4.0)
 		leaf.a = goal
 		var left: float = hit.pen - absf(turned) * lever
 		if left > 0.001:
@@ -222,10 +230,11 @@ func _walk_aside(delta: float) -> void:
 # --- Kanatlar ----------------------------------------------------------------------
 
 ## hinge: menteşe ucu, toward: kapalıyken kanadın uzandığı uç.
-func _add_leaf(title: String, hinge_end: Vector2, toward: Vector2, style: String, index: int) -> void:
+## paired: çift kanatlı kapının bir yarısı; ortada iki kanat neredeyse birleşir (boşluk kalmasın).
+func _add_leaf(title: String, hinge_end: Vector2, toward: Vector2, style: String, index: int, paired := false) -> void:
 	var direction := hinge_end.direction_to(toward)
 	var hinge := hinge_end + direction * 0.03
-	var length := hinge_end.distance_to(toward) - 0.06
+	var length := hinge_end.distance_to(toward) - 0.03 - (0.006 if paired else 0.03)
 	var limits := _limits(hinge, direction, length)
 	var pivot := Node3D.new()
 	pivot.name = title
@@ -236,7 +245,7 @@ func _add_leaf(title: String, hinge_end: Vector2, toward: Vector2, style: String
 	add_child(pivot)
 	_build_leaf(pivot, length, style, index)
 	leaves.append({"name": title, "hinge": hinge, "u0": direction, "length": length, "a": 0.0, "w": 0.0,
-		"min": limits.x, "max": limits.y, "pivot": pivot, "yaw0": yaw0})
+		"min": limits.x, "max": limits.y, "pivot": pivot, "yaw0": yaw0, "ghosts": {}})
 
 
 ## İki yöne en çok açılış: kanat (menteşeye çok yakın kısmı hariç) duvara ya da eşyaya değene kadar.
