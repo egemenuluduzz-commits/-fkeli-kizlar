@@ -10,7 +10,7 @@ extends SceneTree
 const PixelSprites := preload("res://tools/pixel_sprites.gd")
 const PortraitArt := preload("res://tools/portrait_art.gd")
 # Yürüme kareleri olanlar
-const WALKERS := ["derya", "zeynep", "melis"]
+const WALKERS := ["derya", "zeynep", "melis", "ped_a", "ped_b", "ped_c", "ped_d", "ped_e", "ped_f"]
 
 const LOOKS := {
 	"derya": {"shirt": Color("cc4350"), "bottom": Color("44558a"), "hair": Color("5a3226"),
@@ -35,6 +35,25 @@ const LOOKS := {
 	"ada": {"shirt": Color("eef0f6"), "bottom": Color("4c5a8c"), "hair": Color("a8461f"),
 		"skin": Color("ffdcbc"), "eyes": Color("459a70"), "shoes": Color("33303c"),
 		"style": "bob", "outfit": "uniform", "skirt": true, "glasses": false},
+	# --- Sokaktaki yayalar (konuşma çizimi yok, hepsi yürür) ---
+	"ped_a": {"shirt": Color("d0584a"), "bottom": Color("3e4a66"), "hair": Color("3a2a22"),
+		"skin": Color("efbb93"), "eyes": Color("4a3226"), "shoes": Color("ece9e2"),
+		"style": "short", "outfit": "hoodie", "skirt": false, "glasses": false, "male": true, "portrait": false},
+	"ped_b": {"shirt": Color("e8b84a"), "bottom": Color("5a6c8e"), "hair": Color("7a4a2e"),
+		"skin": Color("f6caa4"), "eyes": Color("5c3a26"), "shoes": Color("ece9e2"),
+		"style": "long", "outfit": "hoodie", "skirt": false, "glasses": false, "portrait": false},
+	"ped_c": {"shirt": Color("4a6a8a"), "bottom": Color("2e3040"), "hair": Color("1e1c22"),
+		"skin": Color("c98e68"), "eyes": Color("3a2a22"), "shoes": Color("2e2a2c"),
+		"style": "short", "outfit": "blazer", "skirt": false, "glasses": true, "male": true, "portrait": false},
+	"ped_d": {"shirt": Color("9a7fd0"), "bottom": Color("5a4a5a"), "hair": Color("b04a3a"),
+		"skin": Color("ffd8b8"), "eyes": Color("459a70"), "shoes": Color("33303c"),
+		"style": "bob", "outfit": "hoodie", "skirt": false, "glasses": false, "portrait": false},
+	"ped_e": {"shirt": Color("e0d0a8"), "bottom": Color("7a3a4a"), "hair": Color("cfcad0"),
+		"skin": Color("eab08a"), "eyes": Color("5c3a26"), "shoes": Color("6a3a30"),
+		"style": "bun", "outfit": "shawl", "skirt": true, "glasses": true, "portrait": false},
+	"ped_f": {"shirt": Color("3ca08a"), "bottom": Color("3a3a3a"), "hair": Color("6a4a3a"),
+		"skin": Color("f2c8a8"), "eyes": Color("4a3a2e"), "shoes": Color("ece9e2"),
+		"style": "short", "outfit": "headphones", "skirt": false, "glasses": false, "male": true, "portrait": false},
 }
 
 

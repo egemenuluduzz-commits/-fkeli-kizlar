@@ -36,7 +36,7 @@ const BRAKE := 3.0 # rahat fren, m/s²
 const MIN_GAP := 1.8 # dururken öndekiyle arası (m)
 const HEADWAY := 1.3 # takip süresi (s)
 const SIGNAL_CYCLE := 32.0 # kavşak ışığı: 11 s yeşil, 3 s sarı, 2 s herkese kırmızı, sonra öbür yön
-const CROSSING_CYCLE := 22.0 # yaya geçidi: arabalara 6 s kırmızı
+const CROSSING_CYCLE := 26.0 # yaya geçidi: arabalara 13 s kırmızı (yayalar o sırada geçer)
 const CROSSING_Z := 10.0 # ara blokta, iki kavşağın ortasına yakın (kavşak geçitlerine bitişik olmasın)
 const BUS_STOPS := [20.0, 50.0, -40.0] # dolmuş durakları (şerit boyunca)
 
@@ -44,6 +44,14 @@ var _lanes := [] # {axis: 0 z boyunca / 1 x boyunca, at: şeridin sabit koordina
 var _signals := [] # {at: Vector2, offset, heads: [[kırmızı, sarı, yeşil] x boyunca, z boyunca]}
 var _crossings := [] # {at: Vector2, offset, lamps: [kırmızı, sarı, yeşil]}
 var _traffic_time := 0.0
+
+# --- Yayalar ----------------------------------------------------------------------
+# Kaldırımın bina tarafında yürürler (ağaç çukurları ve direkler bordür tarafındadır), yaya
+# geçidine gelince arabalara kırmızı yanıyorsa ve karşıya varacak kadar süre varsa geçerler.
+const Pedestrian := preload("res://scripts/pedestrian.gd")
+const WALK_LINE := 4.15 # yürüme çizgisi: cadde ortasından uzaklık (kaldırım 2.8 - 4.6)
+const PED_LOOKS := ["ped_a", "ped_b", "ped_c", "ped_d", "ped_e", "ped_f"]
+var _walkers := [] # {node, route: [[nokta, geçiş]], leg, speed, waiting}
 var _random := RandomNumberGenerator.new()
 var _facade_texture: ImageTexture
 var _lit_texture: ImageTexture
@@ -60,11 +68,14 @@ func _ready() -> void:
 	_ground()
 	_blocks()
 	_street_life()
+	_spawn_pedestrians.call_deferred() # kil ve boya işlemlerinden sonra (kartonlar bozulmasın)
 
 
 func _process(delta: float) -> void:
 	_traffic_time += delta
 	_update_lamps()
+	for walker: Dictionary in _walkers:
+		_walk(walker, delta)
 	for lane: Dictionary in _lanes:
 		_drive(lane, delta)
 
@@ -103,7 +114,10 @@ func _own_building() -> void:
 func _ground() -> void:
 	_box(Vector3(7, GROUND - 0.5, 6), Vector3(REACH * 2.6, 1.0, REACH * 2.6), _material(Color("6c675f")))
 	var asphalt := _material(ASPHALT)
-	var pavement := _material(PAVEMENT)
+	# Kaldırım karo döşeli (boya karo deseni çizer), bordür açık taş
+	var pavement := StandardMaterial3D.new()
+	pavement.albedo_color = PAVEMENT
+	pavement.set_meta("pattern", 2)
 	var curb := _material(Color("aaa296"))
 	var paint := _material(Color("c4bfb2"))
 	var half := STREET_WIDTH / 2.0
@@ -129,7 +143,7 @@ func _ground() -> void:
 					_box(Vector3(x, GROUND + 0.05, z), Vector3(0.12, 0.02, 1.5), paint)
 				z += 3.6
 		# Ara blokta yaya geçidi ve iki yanında durma çizgisi
-		_zebra(Vector3(x, 0, CROSSING_Z), true)
+		_zebra(Vector3(x, 0, CROSSING_Z), true, true)
 		for side: float in [-1.0, 1.0]:
 			_box(Vector3(x + side * 1.4, GROUND + 0.05, CROSSING_Z - side * 1.7), Vector3(2.6, 0.02, 0.22), paint)
 	for z: float in CROSS_STREETS:
@@ -155,6 +169,26 @@ func _ground() -> void:
 				_box(Vector3(x - side * (half + STOP_BACK), GROUND + 0.05, z - side * 1.4), Vector3(0.22, 0.02, 2.6), paint)
 
 
+## Kaldırımdaki ağaç: toprak çukur, etrafında alçak metal korkuluk.
+func _tree_pit(at: Vector3) -> void:
+	var soil := _material(Color("5a4636"))
+	var metal := _material(Color("3e4a46"))
+	_box(at + Vector3(0, -0.07, 0), Vector3(0.9, 0.04, 0.9), soil)
+	for corner: Vector2 in [Vector2(-0.45, -0.45), Vector2(0.45, -0.45), Vector2(-0.45, 0.45), Vector2(0.45, 0.45)]:
+		_box(at + Vector3(corner.x, 0.18, corner.y), Vector3(0.05, 0.36, 0.05), metal)
+	for side: float in [-0.45, 0.45]: # üst ve orta küpeşte
+		for y: float in [0.34, 0.16]:
+			_box(at + Vector3(side, y, 0), Vector3(0.03, 0.03, 0.9), metal)
+			_box(at + Vector3(0, y, side), Vector3(0.9, 0.03, 0.03), metal)
+	_tree(Vector3(at.x, at.y - 0.05, at.z), _random.randf_range(0.5, 0.65))
+
+
+func _bin(at: Vector3) -> void:
+	var green := _material(Color("4f6f5a"))
+	_box(at + Vector3(0, 0.38, 0), Vector3(0.36, 0.7, 0.36), green)
+	_box(at + Vector3(0, 0.76, 0), Vector3(0.4, 0.06, 0.4), _material(Color("3a3a42")))
+
+
 ## Ağaç ve direkler kavşakların ve yaya geçidinin önüne dikilmez.
 func _clear_of_crossings(z: float) -> bool:
 	if absf(z - CROSSING_Z) < 2.0:
@@ -165,9 +199,17 @@ func _clear_of_crossings(z: float) -> bool:
 	return true
 
 
-## Yaya geçidi şeritleri. along_z: geçit z boyunca uzanan caddenin üstünde mi.
-func _zebra(center: Vector3, along_z: bool) -> void:
+## Yaya geçidi şeritleri; geçidin iki ucunda kaldırımda birer çift kısa direk (baba).
+## along_z: geçit z boyunca uzanan caddenin üstünde mi.
+func _zebra(center: Vector3, along_z: bool, bollards := false) -> void:
 	var paint := _material(Color("c4bfb2"))
+	if bollards:
+		var metal := _material(Color("3e4a46"))
+		for side: float in [-1.0, 1.0]:
+			for end: float in [-1.25, 1.25]:
+				var spot := Vector3(center.x + side * (STREET_WIDTH / 2.0 + 0.3), GROUND + 0.4, center.z + end) if along_z \
+					else Vector3(center.x + end, GROUND + 0.4, center.z + side * (STREET_WIDTH / 2.0 + 0.3))
+				_box(spot, Vector3(0.12, 0.45, 0.12), metal)
 	for i in 7:
 		var offset := -2.1 + i * 0.7
 		if along_z:
@@ -325,7 +367,11 @@ func _street_life() -> void:
 			for side: float in [-1.0, 1.0]:
 				var tree_z := i * 13.0 + (2.0 if side > 0.0 else 8.0)
 				if _clear_of_crossings(tree_z):
-					_tree(Vector3(x + side * 3.7, GROUND, tree_z), _random.randf_range(0.55, 0.75))
+					_tree_pit(Vector3(x + side * (STREET_WIDTH / 2.0 + 0.6), GROUND + 0.18, tree_z))
+				# Çöp kutusu, bordür tarafında
+				var bin_z := i * 13.0 + (5.5 if side > 0.0 else 11.5)
+				if _clear_of_crossings(bin_z):
+					_bin(Vector3(x + side * (STREET_WIDTH / 2.0 + 0.45), GROUND + 0.18, bin_z))
 			var post := Vector3(x - 3.2, GROUND, i * 13.0 + 1.0)
 			if not _clear_of_crossings(post.z):
 				continue
@@ -427,11 +473,102 @@ func _drive(lane: Dictionary, delta: float) -> void:
 		car.brake.emission_energy_multiplier = 3.2 if braking else 0.7
 
 
+## Arabalara yanan kırmızının başlayalı kaç saniye olduğu ve bitmesine kaç saniye kaldığı.
+## Kırmızı değilse [-1, 0].
+func _red_window(stop: Dictionary, axis: int) -> Vector2:
+	if stop.kind == "crossing":
+		var t := fposmod(_traffic_time + stop.id * 7.0, CROSSING_CYCLE)
+		return Vector2(t - 13.0, CROSSING_CYCLE - t) if t >= 13.0 else Vector2(-1, 0)
+	var t := fposmod(_traffic_time + stop.id * 9.0, SIGNAL_CYCLE)
+	if axis == 1:
+		t = fposmod(t - 16.0, SIGNAL_CYCLE)
+	return Vector2(t - 14.0, SIGNAL_CYCLE - t) if t >= 14.0 else Vector2(-1, 0)
+
+
+## Her caddede iki yaya döngüsü: ara blok geçidinden karşıya, kaldırım boyunca kavşağa,
+## kavşağın geçidinden geri, kaldırım boyunca başa. Bir kaldırımda herkes aynı yöne yürür.
+func _spawn_pedestrians() -> void:
+	var half := STREET_WIDTH / 2.0
+	var look := 0
+	for xi in STREETS.size():
+		var x: float = STREETS[xi]
+		var mid := {"kind": "crossing", "id": xi, "axis": 0}
+		var south := CROSS_STREETS[0] + half + 1.5
+		var north := CROSS_STREETS[1] - half - 1.5
+		# İki döngü geçidin iki yarısını kullanır: karşılıklı geçerken birbirinin içinden geçmesinler.
+		var za := CROSSING_Z - 0.45
+		var zb := CROSSING_Z + 0.45
+		var routes := [
+			[[Vector2(x + WALK_LINE, za), mid], [Vector2(x + WALK_LINE, south), null],
+				[Vector2(x - WALK_LINE, south), {"kind": "signal", "id": xi * 10 + 0, "axis": 0}],
+				[Vector2(x - WALK_LINE, za), null]],
+			[[Vector2(x - WALK_LINE, zb), mid], [Vector2(x - WALK_LINE, north), null],
+				[Vector2(x + WALK_LINE, north), {"kind": "signal", "id": xi * 10 + 1, "axis": 0}],
+				[Vector2(x + WALK_LINE, zb), null]],
+		]
+		for route: Array in routes:
+			for k in 3:
+				var leg: int = [1, 3, 1][k]
+				var from: Vector2 = route[leg - 1][0]
+				var to: Vector2 = route[leg][0]
+				var node: Node3D = Pedestrian.new()
+				node.folder = PED_LOOKS[look % PED_LOOKS.size()]
+				look += 1
+				add_child(node)
+				var walker := {"node": node, "route": route, "leg": leg, "street": x,
+					"at": from.lerp(to, [0.15, 0.4, 0.75][k]), "speed": _random.randf_range(1.0, 1.4), "crossing": false}
+				_walkers.append(walker)
+				_place_walker(walker)
+
+
+func _walk(walker: Dictionary, delta: float) -> void:
+	var leg: Array = walker.route[walker.leg]
+	var target: Vector2 = leg[0]
+	var at: Vector2 = walker.at
+	var node: Node3D = walker.node
+	var heading := (target - at).normalized()
+	# Geçitte: arabalara kırmızı yanalı biraz olduysa ve karşıya yetecek süre varsa yürür.
+	if leg[1] != null and not walker.crossing:
+		var window := _red_window(leg[1], leg[1].axis)
+		if window.x >= 1.5 and window.y >= at.distance_to(target) / walker.speed + 1.0:
+			walker.crossing = true
+		else:
+			node.walking = false
+			node.facing = atan2(heading.x, heading.y)
+			return
+	# Öndekine çarpmasın: aynı yönde hemen önünde biri varsa bekler (kaldırımda ve geçitte).
+	var side := Vector2(-heading.y, heading.x)
+	for other: Dictionary in _walkers:
+		if other.node != node:
+			var gap: Vector2 = other.at - at
+			var along := gap.dot(heading)
+			if along > 0.0 and along < 0.9 and absf(gap.dot(side)) < 0.4:
+				node.walking = false
+				return
+	# Karşıya geçerken biraz hızlanır.
+	var step: float = walker.speed * delta * (1.25 if walker.crossing else 1.0)
+	if at.distance_to(target) <= step:
+		walker.at = target
+		walker.leg = (walker.leg + 1) % walker.route.size()
+		walker.crossing = false
+	else:
+		walker.at = at + heading * step
+	node.walking = true
+	node.facing = atan2(heading.x, heading.y)
+	_place_walker(walker)
+
+
+func _place_walker(walker: Dictionary) -> void:
+	var at: Vector2 = walker.at
+	var on_road: bool = absf(at.x - walker.street) < STREET_WIDTH / 2.0 + 0.05
+	walker.node.position = Vector3(at.x, GROUND + (0.04 if on_road else 0.18), at.y)
+
+
 ## 0 yeşil, 1 sarı, 2 kırmızı (bu şeridin arabaları için).
 func _stop_state(stop: Dictionary, axis: int) -> int:
 	if stop.kind == "crossing":
 		var t := fposmod(_traffic_time + stop.id * 7.0, CROSSING_CYCLE)
-		return 2 if t >= 16.0 else (1 if t >= 14.0 else 0)
+		return 2 if t >= 13.0 else (1 if t >= 11.0 else 0)
 	var t := fposmod(_traffic_time + stop.id * 9.0, SIGNAL_CYCLE)
 	if axis == 1:
 		t = fposmod(t - 16.0, SIGNAL_CYCLE)

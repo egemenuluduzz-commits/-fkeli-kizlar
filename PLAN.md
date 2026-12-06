@@ -18,6 +18,9 @@ Daire 6. katta, Ankara'dan esinlenen bir apartman mahallesinde. Kameranın eğim
 balkona yürüyünce kamera yalnızca biraz dışarı kayar ve arabaların geçtiği sokak görünür.
 Trafik canlı: her aracın istediği hız farklı, öndekini izler (IDM sürüş modeli), kavşak ışıklarında ve yaya
 geçidinde durur, dolmuşlar durakta bekler; frende fren lambası yanar ve burun hafifçe iner (`scripts/city.gd`).
+Kaldırımlar karo döşeli; ağaçlar bordür tarafında alçak metal korkuluklu çukurlarda, çöp kutuları ve
+geçit babaları var. Piksel yayalar (`scripts/pedestrian.gd`) kaldırımın bina tarafında yürür, geçitte arabalara
+kırmızı yanınca ve karşıya yetecek süre varsa geçer; birbirlerinin ve arabaların içinden geçmezler.
 
 ## Kendi arayüz resimlerin
 `assets/ui` klasörüne `dialogue_box.png`, `clock.png`, `button.png` koyulursa oyun bunları kullanır.
