@@ -74,7 +74,7 @@ Yazı tipleri: Marcellus (isimler ve konuşmalar), Great Vibes (şimdilik kullan
 ## Kapılar (`scripts/doors.gd`)
 Bütün kapıların kanadı var (oda, banyo, salon çift kanat, mutfak, balkonlar, çelik giriş); her biri biraz farklı
 (pano, buzlu cam, oluklu; banyo kapıları camsız, iki panolu). Kapı fiziği: biri kanada yürüyünce kapı ondan uzağa döner
-(iki yöne de), bırakınca yavaşça kapanır. Kanat duvar ve eşyanın içinden geçmez (açılış sınırı ölçülür). Öbür
+(iki yöne de), bırakınca yavaşça kapanır; sonuna kadar açıkken kanat engel olmaz, içinden geçilir. Kanat duvar ve eşyanın içinden geçmez (açılış sınırı ölçülür). Öbür
 tarafta biri varsa: daha alt sıradaysa (kedi < ev halkı < oyuncu) itilir ve yoldan çekilir, değilse kapı açılmaz.
 
 ## Kedi
