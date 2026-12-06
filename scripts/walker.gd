@@ -111,7 +111,8 @@ func _input_direction() -> Vector2:
 func is_free(at: Vector2) -> bool:
 	if not _floors.any(func(area: Rect2) -> bool: return area.has_point(at)):
 		return false
-	for area in _blocked + _house.closed_door_areas() + _people():
+	# Kapı kanatları burada değil: doors.gd itilen kapıyı döndürür ya da oyuncuyu geri iter.
+	for area in _blocked + _people():
 		var nearest := at.clamp(area.position, area.end)
 		if at.distance_squared_to(nearest) < RADIUS * RADIUS:
 			return false
@@ -137,8 +138,6 @@ func _collect_obstacles() -> void:
 		_floors.append(Rect2(room[1], room[2], room[3], room[4]).grow(0.01))
 	_add_meshes(house)
 	_add_meshes(get_node("../Furniture"))
-	var cat: Vector3 = _cast.Cat.AT
-	_blocked.append(Rect2(cat.x - 0.2, cat.z - 0.12, 0.4, 0.24))
 
 
 func _add_meshes(node: Node) -> void:

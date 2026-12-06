@@ -18,22 +18,10 @@ const HONEY := Color("a65f2a")
 const ANTHRACITE := Color("2f3136")
 const STEEL_WHITE := Color("ecebe6")
 const BRASS := Color("cda349")
-# Açılıp kapanan yatak odası kapıları: ad: [menteşe (x, z), kanat genişliği].
-# Kapalıyken kanat menteşeden +x yönüne uzanır; açılınca 180° dönüp holde duvara yaslanır.
-const ROOM_DOORS := {
-	"Oda 2": [Vector2(6.57, 4.31), 1.06],
-	"Oda 3": [Vector2(8.97, 4.31), 1.06],
-	"Oda 4": [Vector2(11.27, 4.31), 1.06],
-}
 const DOOR_HEIGHT := 1.55
-const DOOR_SECONDS := 0.6
-
-var _room_doors := {} # ad: menteşe düğümü
-var _front_door: Node3D
+# Kapı kanatları ve fiziği doors.gd içindedir (her kapı itilince açılır, kendiliğinden kapanır).
 var _elevator_doors: Array[Node3D] = []
 var elevator_floor: Label3D
-var front_door_open := true
-var _closed := {} # ad: kapalı mı
 ## Kapısı kapalı olduğu için yürünemeyen komşu daire (oda adları bununla başlar).
 ## Nermin Hanım'ın dairesi bizimkinden büyüktür: 16,5 x 11 m.
 const NEIGHBOUR := "Komşu"
@@ -58,13 +46,13 @@ const WALL_THICKNESS := 0.15
 const ROOMS := [
 	["Oda 1", 0.0, 0.0, 3.6, 3.8, Color("c98f8f")], # L biçimli, yüklük girintili
 	["Oda 1", 0.0, 3.8, 2.0, 0.8, Color("c98f8f")],
-	["Banyo 2", 3.6, 0.0, 1.6, 2.8, Color("a9d3d6")],
+	["Banyo 2", 3.6, 0.0, 1.6, 3.4, Color("a9d3d6")],
 	["Oda 2", 5.2, 0.0, 3.0, 4.2, Color("8fa9c9")],
 	["Cumba", 6.0, -0.8, 2.2, 0.8, Color("8fa9c9")],
 	["Oda 3", 8.2, 0.0, 2.6, 4.2, Color("9cc29a")],
 	["Oda 4", 10.8, 0.0, 3.7, 4.2, Color("c4a3cf")], # en büyük oda, L biçimli
 	["Oda 4", 12.8, 4.2, 1.7, 1.4, Color("c4a3cf")],
-	["Hol", 3.6, 2.8, 1.6, 1.8, Color("a17c58")],
+	["Hol", 3.6, 3.4, 1.6, 1.2, Color("a17c58")],
 	["Hol", 2.0, 3.8, 1.6, 0.8, Color("a17c58")],
 	["Hol", 5.2, 4.2, 3.0, 0.4, Color("a17c58")],
 	["Hol", 8.2, 4.2, 2.6, 0.4, Color("a17c58")],
@@ -123,7 +111,7 @@ var _walls := [
 	[Vector2(2.0, 3.8), Vector2(3.6, 3.8), INNER_WALL_HEIGHT, [Vector2(0.8, 1.15)]],
 	[Vector2(2.0, 3.8), Vector2(2.0, 4.6), INNER_WALL_HEIGHT, []],
 	[Vector2(0, 4.6), Vector2(2.0, 4.6), INNER_WALL_HEIGHT, []],
-	[Vector2(3.6, 2.8), Vector2(5.2, 2.8), INNER_WALL_HEIGHT, [Vector2(0.8, 1.15)]],
+	[Vector2(3.6, 3.4), Vector2(5.2, 3.4), INNER_WALL_HEIGHT, [Vector2(0.8, 0.85)]],
 	[Vector2(5.2, 0), Vector2(5.2, 4.2), INNER_WALL_HEIGHT, []],
 	# Diğer yatak odaları, farklı derinliklerde
 	[Vector2(5.2, 4.2), Vector2(8.2, 4.2), INNER_WALL_HEIGHT, [Vector2(1.9, 1.15)]],
@@ -135,8 +123,8 @@ var _walls := [
 	# Sofanın önü
 	[Vector2(0, 5.6), Vector2(4.6, 5.6), INNER_WALL_HEIGHT, [Vector2(3.4, 1.35)]], # salon
 	[Vector2(4.6, 5.6), Vector2(6.0, 5.6), INNER_WALL_HEIGHT, []],
-	[Vector2(8.4, 5.6), Vector2(11.0, 5.6), INNER_WALL_HEIGHT, [Vector2(1.3, 1.15)]], # banyo
-	[Vector2(11.0, 5.6), Vector2(14.5, 5.6), INNER_WALL_HEIGHT, [Vector2(0.95, 1.25)]], # mutfak
+	[Vector2(8.4, 5.6), Vector2(11.0, 5.6), INNER_WALL_HEIGHT, [Vector2(1.3, 0.85)]], # banyo (dar kapı)
+	[Vector2(11.0, 5.6), Vector2(14.5, 5.6), INNER_WALL_HEIGHT, [Vector2(0.95, 1.0)]], # mutfak
 	# Salon ile antre arası (salon kapısı antrede)
 	[Vector2(6.0, 5.6), Vector2(6.0, 11), INNER_WALL_HEIGHT, [Vector2(4.0, 1.3)]],
 	# Giriş tarafı: banyo
@@ -182,8 +170,6 @@ func _ready() -> void:
 	for window in WINDOWS:
 		_add_window(window[0], window[1])
 	_add_doors()
-	_add_room_doors()
-	_add_balcony_door()
 	_add_timber()
 	_add_stairs()
 	_add_elevator()
@@ -196,14 +182,6 @@ func _ready() -> void:
 		add_child(light)
 
 
-## Yatak odası kapısını açar ya da kapatır (ROOM_DOORS içindeki ad).
-func set_room_door(room: String, open: bool) -> void:
-	_closed[room] = not open
-	var hinge: Node3D = _room_doors[room]
-	create_tween().tween_property(hinge, "rotation:y", PI if open else 0.0, DOOR_SECONDS) \
-		.set_trans(Tween.TRANS_SINE)
-
-
 ## Sahanlıktaki asansörün kapıları (iki kanat yana kayar).
 func set_elevator_doors(open: bool) -> void:
 	var tween := create_tween().set_parallel()
@@ -211,27 +189,6 @@ func set_elevator_doors(open: bool) -> void:
 		var side := -1.0 if i == 0 else 1.0
 		var x := 10.65 + side * (0.62 if open else 0.2)
 		tween.tween_property(_elevator_doors[i], "position:x", x, 0.9).set_trans(Tween.TRANS_SINE)
-
-
-## Daire giriş kapısını açar (içeri doğru 90°) ya da kapatır.
-func set_front_door(open: bool) -> void:
-	front_door_open = open
-	create_tween().tween_property(_front_door, "rotation:y", -PI / 2.0 if open else 0.0, 1.1) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-
-
-## Kapıların kapladığı yer (yürüme engeli): kapalı kapılar ve açık giriş kapısının kanadı.
-func closed_door_areas() -> Array[Rect2]:
-	var areas: Array[Rect2] = []
-	if front_door_open:
-		areas.append(Rect2(7.6, 10.0, 0.14, 1.03))
-	else:
-		areas.append(Rect2(6.5, 10.93, 1.2, 0.2))
-	for room: String in ROOM_DOORS:
-		if _closed.get(room, false):
-			var hinge: Vector2 = ROOM_DOORS[room][0]
-			areas.append(Rect2(hinge.x, hinge.y - 0.12, ROOM_DOORS[room][1], 0.24))
-	return areas
 
 
 ## Komşu kapısını açar ya da kapatır.
@@ -252,26 +209,9 @@ func _add_doors() -> void:
 	var steel := _true("plaster", STEEL_WHITE)
 	var gold := _true("grain", BRASS)
 	var wood := _true("grain", Color("6b3a22"))
-	# Daire girişi: antrasit kasa ve içi beyaz çelik kapı, sahanlığa açık
+	# Daire girişinin antrasit kasası (kanat doors.gd içinde)
 	for x: float in [6.52, 7.68]:
 		_add_box(Vector3(x, 0.7, 11.0), Vector3(0.11, 1.4, 0.22), frame)
-	# Kanat menteşesinden içeri açılır; kapalıyken kapı boşluğunu doldurur (başta kilitli).
-	_front_door = Node3D.new()
-	_front_door.name = "FrontDoor"
-	_front_door.position = Vector3(7.66, 0, 11.03)
-	_front_door.rotation.y = -PI / 2.0 # açık, içeri doğru
-	add_child(_front_door)
-	var leaf := [_add_box(Vector3(-0.53, 0.68, 0), Vector3(1.0, 1.34, 0.09), frame, _front_door),
-		_add_box(Vector3(-0.53, 0.68, -0.07), Vector3(0.88, 1.22, 0.06), steel, _front_door), # iç yüz beyaz
-		_add_box(Vector3(-0.53, 0.68, 0.05), Vector3(0.88, 1.22, 0.02), frame, _front_door)]
-	for y: float in [1.1, 0.62, 0.32]: # kilitler
-		leaf.append(_add_box(Vector3(-0.9, y, -0.12), Vector3(0.08, 0.08, 0.06), frame, _front_door))
-	for side: float in [-0.14, 0.09]: # iki yanda kol
-		leaf.append(_add_box(Vector3(-0.85, 0.82, side), Vector3(0.18, 0.07, 0.06), gold, _front_door))
-	leaf.append(_add_box(Vector3(-0.53, 1.04, -0.12), Vector3(0.06, 0.06, 0.05), gold, _front_door)) # dürbün
-	for part: Node in leaf:
-		part.set_meta("door", true)
-
 	for x: float in [6.52, 7.68]:
 		_add_box(Vector3(x, 0.55, 14.2), Vector3(0.13, 1.1, 0.22), frame)
 	# Komşu kapısı menteşesinden döner.
@@ -284,42 +224,10 @@ func _add_doors() -> void:
 	_add_box(Vector3(0.52, 0.8, -0.06), Vector3(0.36, 0.13, 0.05), gold, hinge) # isimlik
 
 
-## Bal rengi, buzlu camlı oda kapıları. Başta kapalıdır; hikâye açar.
-func _add_room_doors() -> void:
-	var wood := _true("grain", HONEY)
-	var glass := _true("plaster", Color("bcd3d6"))
-	var gold := _true("grain", BRASS)
-	for room: String in ROOM_DOORS:
-		var at: Vector2 = ROOM_DOORS[room][0]
-		var width: float = ROOM_DOORS[room][1]
-		var hinge := Node3D.new()
-		hinge.name = "Door " + room
-		hinge.position = Vector3(at.x, 0, at.y)
-		add_child(hinge)
-		_room_doors[room] = hinge
-		_closed[room] = false
-		hinge.rotation.y = PI # açık, holde duvara yaslı
-		var parts := [_add_box(Vector3(width / 2.0, 0.74, 0), Vector3(width - 0.04, 1.48, 0.06), wood, hinge),
-			_add_box(Vector3(width / 2.0, 0.86, 0), Vector3(0.36, 0.95, 0.09), glass, hinge)]
-		for side: float in [-0.07, 0.07]:
-			parts.append(_add_box(Vector3(width - 0.14, 0.72, side), Vector3(0.07, 0.07, 0.07), gold, hinge))
-		for part: Node in parts:
-			part.set_meta("door", true) # yürüme engeli closed_door_areas() ile hesaplanır
-
-
 func _sized(direction: Vector2, length: float, height: float, thickness: float) -> Vector3:
 	if absf(direction.x) > absf(direction.y):
 		return Vector3(length, height, thickness)
 	return Vector3(thickness, height, length)
-
-
-## Salon balkon kapısı: ahşap çerçeveli camlı kanat balkona açılır.
-func _add_balcony_door() -> void:
-	var wood := _true("grain", Color("7a3f22"))
-	var glass := _true("plaster", Color("a9cbdc"))
-	_add_box(Vector3(-0.38, 0.76, 7.9), Vector3(0.68, 1.52, 0.07), wood)
-	for y: float in [1.05, 0.45]:
-		_add_box(Vector3(-0.38, y, 7.9), Vector3(0.5, 0.5, 0.1), glass)
 
 
 ## Eski Balkan evi: köşelerde koyu ahşap dikmeler, cumbanın altında payandalar ve kepenkler.
@@ -449,23 +357,31 @@ func _add_room(room_name: String, area: Rect2, color: Color) -> void:
 	_add_box(Vector3(center.x, -0.05, center.y), Vector3(area.size.x, 0.1, area.size.y), floor_material)
 
 
+## Duvarın gerçek uçları köşeleri kapatsın diye kalınlık kadar uzar; kapı kenarlarında uzamaz,
+## yoksa duvar kapı boşluğuna taşar ve kanat duvarın içinde kalır.
 func _add_wall(from: Vector2, to: Vector2, height: float, doors: Array) -> void:
 	var length := from.distance_to(to)
 	var start := 0.0
+	var at_end := true # bu parçanın başı duvarın gerçek ucu mu
 	for door: Vector2 in doors:
-		_add_wall_piece(from, to, start, door.x - door.y / 2.0, height)
+		_add_wall_piece(from, to, start, door.x - door.y / 2.0, height, at_end, false)
 		start = door.x + door.y / 2.0
+		at_end = false
 		if height >= INNER_WALL_HEIGHT:
 			_add_casing(from, to, door)
-	_add_wall_piece(from, to, start, length, height)
+	_add_wall_piece(from, to, start, length, height, at_end, true)
 
 
-func _add_wall_piece(from: Vector2, to: Vector2, start: float, end: float, height: float) -> void:
+func _add_wall_piece(from: Vector2, to: Vector2, start: float, end: float, height: float,
+		extend_start := true, extend_end := true) -> void:
 	if end - start <= 0.01:
 		return
+	var half := WALL_THICKNESS / 2.0
+	start -= half if extend_start else 0.0
+	end += half if extend_end else 0.0
 	var direction := from.direction_to(to)
 	var center := from + direction * (start + end) / 2.0
-	var length := end - start + WALL_THICKNESS
+	var length := end - start
 	var size := Vector3(WALL_THICKNESS, height, WALL_THICKNESS)
 	if absf(direction.x) > absf(direction.y):
 		size.x = length

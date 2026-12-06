@@ -71,8 +71,15 @@ Eşya modelleri: [Kenney Furniture Kit](https://kenney.nl/assets/furniture-kit),
 
 Yazı tipleri: Marcellus (isimler ve konuşmalar), Great Vibes (şimdilik kullanılmıyor), SIL OFL lisansı (`assets/fonts`).
 
+## Kapılar (`scripts/doors.gd`)
+Bütün kapıların kanadı var (oda, banyo, salon çift kanat, mutfak, balkonlar, çelik giriş); her biri biraz farklı
+(pano, buzlu cam, oluklu, banyoda yuvarlak buzlu pencere). Kapı fiziği: biri kanada yürüyünce kapı ondan uzağa döner
+(iki yöne de), bırakınca yavaşça kapanır. Kanat duvar ve eşyanın içinden geçmez (açılış sınırı ölçülür). Öbür
+tarafta biri varsa: daha alt sıradaysa (kedi < ev halkı < oyuncu) itilir ve yoldan çekilir, değilse kapı açılmaz.
+
 ## Kedi
-Salonda pencere dibinde oturan piksel tekir (`scripts/cat.gd`); göz kırpar, kuyruk sallar.
+Piksel tekir (`scripts/cat.gd`) evde dolaşır, sık sık kapılardan geçip onlarla oynar, arada oturup göz kırpar,
+kuyruk sallar. Kapı onu biriyle sıkıştırırsa yol verir ve kaçar.
 
 ## Karakterler (7)
 Resim klasörleri eski adlarla duruyor: derya = Demet, elif = Jale, kerem = Arda, zeynep = Bilge, ada = Zerrin, melis = İrem.

@@ -56,7 +56,9 @@ func _ready() -> void:
 	add_child(names)
 	_names = names
 	var font := Fonts.fancy()
-	add_child(Cat.new())
+	var cat: Node3D = Cat.new()
+	cat.name = "Cat" # doors.gd ve kapı fiziği bu adla bulur
+	add_child(cat)
 
 	for speaker: String in CAST:
 		var at: Vector2 = CAST[speaker][1]

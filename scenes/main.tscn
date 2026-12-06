@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://dgqb8na5q5416" path="res://scripts/clay.gd" id="10_clay"]
 [ext_resource type="Script" uid="uid://b4kr11otls1nt" path="res://scripts/neighbour.gd" id="11_neighbour"]
 [ext_resource type="Script" path="res://scripts/talk.gd" id="12_talk"]
+[ext_resource type="Script" path="res://scripts/doors.gd" id="13_doors"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
 sky_top_color = Color(0.13, 0.14, 0.33, 1)
@@ -89,6 +90,9 @@ script = ExtResource("11_neighbour")
 
 [node name="Talk" type="Node" parent="."]
 script = ExtResource("12_talk")
+
+[node name="Doors" type="Node3D" parent="."]
+script = ExtResource("13_doors")
 
 [node name="Clay" type="Node" parent="." unique_id=329341870]
 script = ExtResource("10_clay")
