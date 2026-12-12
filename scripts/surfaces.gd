@@ -38,9 +38,48 @@ static func material(kind: String, color: Color) -> StandardMaterial3D:
 	return result
 
 
+## Hazır dokular (açılış hızlı olsun diye): tools/bake_clay.gd ile üretilir.
+const BAKED := "res://assets/surfaces/%s_%s.res"
+## Doku üretme yöntemi değişirse artır: eski dosyalar yok sayılır.
+const VERSION := 1
+
+
 static func _texture_pair(kind: String) -> Array:
 	if _textures.has(kind):
 		return _textures[kind]
+	var images := _baked(kind)
+	if images.is_empty():
+		images = generate(kind)
+	var pair := [ImageTexture.create_from_image(images[0]), ImageTexture.create_from_image(images[1])]
+	_textures[kind] = pair
+	return pair
+
+
+static func _baked(kind: String) -> Array:
+	var images := []
+	for part in ["shade", "height"]:
+		var path := BAKED % [kind, part]
+		if not ResourceLoader.exists(path):
+			return []
+		var image: Image = load(path)
+		if image == null or image.get_meta("version", 0) != VERSION:
+			return []
+		images.append(image)
+	return images
+
+
+## Hazırlama aracı için: bütün dokuları üretip assets/surfaces içine kaydeder.
+static func save_baked() -> int:
+	DirAccess.make_dir_recursive_absolute("res://assets/surfaces")
+	for kind: String in KINDS:
+		var images := generate(kind)
+		for i in 2:
+			images[i].set_meta("version", VERSION)
+			ResourceSaver.save(images[i], BAKED % [kind, ["shade", "height"][i]], ResourceSaver.FLAG_COMPRESS)
+	return KINDS.size()
+
+
+static func generate(kind: String) -> Array:
 	var shade := Image.create(SIZE, SIZE, false, Image.FORMAT_RGB8)
 	var height := Image.create(SIZE, SIZE, false, Image.FORMAT_RGB8)
 	var fine := _noise(SIZE, SIZE, 0.12)
@@ -100,9 +139,7 @@ static func _texture_pair(kind: String) -> Array:
 	height.bump_map_to_normal_map(KINDS[kind][2])
 	shade.generate_mipmaps()
 	height.generate_mipmaps(true)
-	var pair := [ImageTexture.create_from_image(shade), ImageTexture.create_from_image(height)]
-	_textures[kind] = pair
-	return pair
+	return [shade, height]
 
 
 static func _noise(width: int, height: int, frequency: float) -> Image:

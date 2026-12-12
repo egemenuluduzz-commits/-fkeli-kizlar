@@ -46,6 +46,8 @@ Yeni eklenen her şey de köşeli değil bu tarzda olmalı. Şekiller `scripts/c
 Şekiller `assets/clay_meshes.res` içinde hazır durur (açılış hızlı olsun diye). Ev, eşya, şehir ya da `clay.gd`
 değişince yeniden üretilir: `Godot.exe --headless --path . --script res://tools/bake_clay.gd`
 (üretme yöntemi değiştiyse önce `clay.gd` içindeki `VERSION` artırılır).
+Aynı araç yüzey dokularını (parke, karo, sıva, ahşap, kumaş, taş) `assets/surfaces` içine kaydeder;
+`surfaces.gd` değişince de çalıştırılır (doku yöntemi değiştiyse oradaki `VERSION` artırılır).
 
 ## Türk dairesi ayrıntıları
 Kullanıcının verdiği gerçek daire fotoğraflarına göre: antrede bej seramik, sofada ve odalarda kızıl kahve

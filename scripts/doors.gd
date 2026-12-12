@@ -250,12 +250,18 @@ func _add_leaf(title: String, hinge_end: Vector2, toward: Vector2, style: String
 
 ## İki yöne en çok açılış: kanat (menteşeye çok yakın kısmı hariç) duvara ya da eşyaya değene kadar.
 func _limits(hinge: Vector2, direction: Vector2, length: float) -> Vector2:
+	# Yalnızca kanadın ulaşabileceği izler denenir (açılışı hızlandırır, sonuç aynı).
+	var reach := length + THICK / 2.0 + 0.1
+	var near := []
+	for area: Rect2 in _static:
+		if hinge.distance_to(hinge.clamp(area.position, area.end)) < reach:
+			near.append(area)
 	var result := Vector2.ZERO
 	for side: float in [-1.0, 1.0]:
 		var angle := 0.0
 		while absf(angle) < MAX_SWING:
 			var next := angle + side * 0.035
-			if absf(next) > 0.12 and _hits_static(hinge, _turn(direction, next), length):
+			if absf(next) > 0.12 and _hits_static(hinge, _turn(direction, next), length, near):
 				break
 			angle = next
 		if side < 0.0:
@@ -265,11 +271,11 @@ func _limits(hinge: Vector2, direction: Vector2, length: float) -> Vector2:
 	return result
 
 
-func _hits_static(hinge: Vector2, direction: Vector2, length: float) -> bool:
+func _hits_static(hinge: Vector2, direction: Vector2, length: float, areas: Array) -> bool:
 	var t := 0.16
 	while t <= length:
 		var point := hinge + direction * t
-		for area: Rect2 in _static:
+		for area: Rect2 in areas:
 			if point.distance_to(point.clamp(area.position, area.end)) < THICK / 2.0 + 0.015:
 				return true
 		t += 0.1
