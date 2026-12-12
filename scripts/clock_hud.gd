@@ -89,25 +89,26 @@ func _show_banner(text: String) -> void:
 func _build_ui() -> void:
 	var panel: Control = GreekPanel.new()
 	panel.skin = "clock"
-	panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	var touch := SafeArea.touch_controls()
+	panel.set_anchors_preset(Control.PRESET_CENTER_TOP if touch else Control.PRESET_TOP_LEFT)
 	var top := SafeArea.top(self)
-	panel.offset_left = -130.0
-	panel.offset_right = 130.0
+	panel.offset_left = -70.0 if touch else 20.0
+	panel.offset_right = panel.offset_left + 140.0
 	panel.offset_top = top + 4.0
-	panel.offset_bottom = top + 74.0
+	panel.offset_bottom = top + 49.0
 	add_child(panel)
 
 	var box := VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	box.offset_left = 30.0
-	box.offset_right = -30.0
+	box.offset_left = 43.0
+	box.offset_right = -12.0
 	box.offset_top = 6.0
-	box.offset_bottom = -12.0
+	box.offset_bottom = -4.0
 	box.add_theme_constant_override("separation", 0)
 	panel.add_child(box)
 
-	_time_label = _make_label(36)
-	_time_label.add_theme_color_override("font_color", GreekPanel.INK)
+	_time_label = _make_label(24)
+	_time_label.add_theme_color_override("font_color", Color("fff2d6"))
 	box.add_child(_time_label)
 	_chapter_label = _make_label(17)
 	_chapter_label.add_theme_color_override("font_color", GreekPanel.TERRACOTTA)
@@ -128,8 +129,8 @@ func _build_ui() -> void:
 
 	_banner = _make_label(28)
 	_banner.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	_banner.offset_top = top + 232.0
-	_banner.offset_bottom = top + 280.0
+	_banner.offset_top = top + 66.0
+	_banner.offset_bottom = top + 114.0
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_banner.add_theme_constant_override("outline_size", 10)
 	_banner.add_theme_color_override("font_outline_color", Color("2a1420"))

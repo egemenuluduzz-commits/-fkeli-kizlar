@@ -52,8 +52,8 @@ func _ready() -> void:
 	_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_button.offset_left = -100.0
 	_button.offset_right = 100.0
-	_button.offset_top = -floor_line - 286.0
-	_button.offset_bottom = -floor_line - 226.0
+	_button.offset_bottom = -floor_line - (226.0 if SafeArea.touch_controls() else 18.0)
+	_button.offset_top = _button.offset_bottom - 60.0
 	_button.visible = false
 	_button.pressed.connect(knock)
 	layer.add_child(_button)

@@ -7,7 +7,7 @@ const SafeArea := preload("res://scripts/safe_area.gd")
 
 const PLAYER := "Demet"
 const REACH := 1.3 # bu kadar yaklaşınca düğme çıkar (metre)
-const LIFT := 3.0 # konuşurken kamera karakterleri diyalog kutusunun üstünde tutar
+const LIFT := 2.25 # konuşurken kamera karakterleri diyalog kutusunun üstünde tutar
 # Nermin Hanım kapıdan konuşulur (neighbour.gd), burada yok.
 const SKIP := ["Demet", "Nermin Hanım"]
 
@@ -32,8 +32,8 @@ func _ready() -> void:
 	_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_button.offset_left = -120.0
 	_button.offset_right = 120.0
-	_button.offset_top = -floor_line - 286.0
-	_button.offset_bottom = -floor_line - 226.0
+	_button.offset_bottom = -floor_line - (226.0 if SafeArea.touch_controls() else 18.0)
+	_button.offset_top = _button.offset_bottom - 60.0
 	_button.visible = false
 	_button.pressed.connect(_start)
 	layer.add_child(_button)
@@ -62,6 +62,7 @@ func _start() -> void:
 		return
 	var speaker := _near
 	_talking = true
+	_cast.conversation_partner = speaker
 	_button.visible = false
 	_walker.set_busy(true)
 	var me: Vector3 = _cast.position_of(PLAYER)
@@ -69,6 +70,9 @@ func _start() -> void:
 	var toward := other - me
 	_cast.place(PLAYER, me, atan2(toward.x, toward.z))
 	_cast.turn_to(speaker, rad_to_deg(atan2(-toward.x, -toward.z)))
+	# İki yüzü de görebilmek için kamerayı konuşma ekseninin yanına kaydır.
+	var relative := toward.rotated(Vector3.UP, -_camera.rotation.y)
+	_camera.conversation_yaw = clampf(wrapf(atan2(-relative.z, relative.x), -PI/2, PI/2), -0.85, 0.85)
 	_camera.lift = LIFT
 	_dialogue.play([
 		[speaker, false, "Selam Demet! Bu bir örnek konuşma, gerçek metin sonra yazılacak."],
@@ -79,5 +83,7 @@ func _start() -> void:
 func _end(speaker: String) -> void:
 	_cast.turn_to(speaker, _cast.CAST[speaker][2])
 	_camera.lift = 0.0
+	_camera.conversation_yaw = 0.0
 	_walker.set_busy(false)
 	_talking = false
+	_cast.conversation_partner = ""

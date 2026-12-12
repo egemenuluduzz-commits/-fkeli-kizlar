@@ -44,7 +44,7 @@ func toggle() -> void:
 		_collect_obstacles()
 	_dialogue.visible = not walking
 	_dialogue.process_mode = Node.PROCESS_MODE_DISABLED if walking else Node.PROCESS_MODE_INHERIT
-	_joystick.visible = walking
+	_joystick.visible = walking and SafeArea.touch_controls()
 	_hint.visible = false # "Joystick ile yürü" yazısı gösterilmez
 	_button.text = "Konuşmaya dön" if walking else "Yürü"
 	if walking:
@@ -65,7 +65,7 @@ func set_busy(busy: bool) -> void:
 	set_process(not busy)
 	_time = 0.0
 	_cast.stop(PLAYER)
-	_joystick.visible = not busy
+	_joystick.visible = not busy and walking and SafeArea.touch_controls()
 	_hint.visible = false
 
 

@@ -47,15 +47,24 @@ var _move: Tween
 var _followed: Node3D
 ## Yürürken konuşma açılınca karakter ekranda yukarıda dursun (metre).
 var lift := 0.0
+var zoom_factor := 1.0
+var conversation_yaw := 0.0
 var _slide := 0.0 # -1 sol balkon, 0 ev içi, +1 sağ balkon
 var _buttons: CanvasLayer
+
+
+# Kısa kenardaki görüş açısını koru. Geniş ekranda daha fazla oda görünür.
+func _fit_view() -> void:
+	var view := get_viewport().get_visible_rect().size
+	keep_aspect = Camera3D.KEEP_HEIGHT if view.x > view.y else Camera3D.KEEP_WIDTH
+	fov = HORIZONTAL_FOV
 
 
 func _ready() -> void:
 	# Genel görünüm sahnedeki kamera konumundan hesaplanır.
 	_pitch = basis
-	keep_aspect = Camera3D.KEEP_WIDTH
-	fov = HORIZONTAL_FOV
+	get_viewport().size_changed.connect(_fit_view)
+	_fit_view()
 	_overview_distance = OVERVIEW_HALF_WIDTH / tan(deg_to_rad(HORIZONTAL_FOV / 2.0))
 	_overview_target = HOUSE_CENTER
 	_target = _overview_target
@@ -129,10 +138,11 @@ func _process(delta: float) -> void:
 
 	var weight := 1.0 - exp(-6.0 * delta)
 	var outward := signf(_slide) * smoothstep(0.0, 1.0, absf(_slide)) * BALCONY_SLIDE
-	var raised := Basis(Vector3.UP, _yaw) * Vector3(0, 0, lift)
+	var framing := minf(lift, 1.25) if keep_aspect == Camera3D.KEEP_HEIGHT else lift
+	var raised := Basis(Vector3.UP, _yaw) * Vector3(0, 0, framing)
 	_target = _target.lerp(at + Vector3(outward, 0.5, 0) + raised, weight)
-	_distance = lerpf(_distance, FOLLOW_DISTANCE, weight)
-	_yaw = lerpf(_yaw, _yaw_goal, weight)
+	_distance = lerpf(_distance, FOLLOW_DISTANCE * (zoom_factor if lift == 0.0 else 1.0) - lift * 0.68, weight)
+	_yaw = lerpf(_yaw, _yaw_goal + conversation_yaw, weight)
 	_apply()
 
 

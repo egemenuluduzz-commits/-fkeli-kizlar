@@ -29,6 +29,7 @@ func _ready() -> void:
 	_neighbour()
 	_balkan()
 	_student_life()
+	_handmade()
 
 
 ## at: televizyon ayağının oturduğu nokta.
@@ -82,12 +83,12 @@ func _kitchen() -> void:
 		_box(pan + Vector3(0, 0.2, 0), Vector3(0.03, 0.13, 0.025), _material(DARK))
 
 	# Masa: kareli örtü, ince belli bardaklar, simit ve ekmek
-	_cloth(Vector3(12.68, 0.568, 8.31), Vector2(1.42, 0.8), _gingham(), 8.0)
+	_cloth(Vector3(12.69, 0.582, 8.34), Vector2(1.42, 0.8), _gingham(), 8.0)
 	for spot: Vector2 in [Vector2(12.25, 8.1), Vector2(12.5, 8.52), Vector2(13.0, 8.08)]:
-		_tea_glass(Vector3(spot.x, 0.575, spot.y))
-	_torus(Vector3(12.95, 0.6, 8.48), 0.055, 0.11, _material(Color("b9732f")))
-	_cylinder(Vector3(12.67, 0.585, 8.18), 0.15, 0.15, 0.015, _material(COPPER))
-	_soft(Vector3(12.67, 0.64, 8.18), Vector3(0.24, 0.09, 0.12), _material(Color("d99a4e")), 0.045)
+		_tea_glass(Vector3(spot.x, 0.586, spot.y))
+	_torus(Vector3(12.95, 0.615, 8.48), 0.055, 0.11, _material(Color("b9732f")))
+	_cylinder(Vector3(12.67, 0.591, 8.18), 0.15, 0.15, 0.015, _material(COPPER))
+	_soft(Vector3(12.67, 0.641, 8.18), Vector3(0.24, 0.09, 0.12), _material(Color("d99a4e")), 0.045)
 
 	# Damacana ve sebili
 	_soft(Vector3(12.3, 0.36, 10.65), Vector3(0.36, 0.72, 0.34), _material(CREAM), 0.05)
@@ -102,17 +103,17 @@ func _living_room() -> void:
 	_cloth(Vector3(2.03, 0.688, 5.97), Vector2(0.5, 0.42), _lace(), 1.0)
 	_cloth(Vector3(3.39, 0.688, 5.97), Vector2(0.36, 0.42), _lace(), 1.0)
 	# Sehpada tepsi, çay bardakları ve kolonya
-	_cylinder(Vector3(2.65, 0.475, 7.8), 0.24, 0.24, 0.02, _material(COPPER))
+	_cylinder(Vector3(2.65, 0.405, 7.8), 0.24, 0.24, 0.02, _material(COPPER))
 	for spot: Vector2 in [Vector2(2.55, 7.72), Vector2(2.76, 7.86)]:
-		_tea_glass(Vector3(spot.x, 0.485, spot.y))
-	_soft(Vector3(3.0, 0.57, 7.62), Vector3(0.11, 0.2, 0.07), _material(Color("d8d76a")), 0.025)
-	_cylinder(Vector3(3.0, 0.7, 7.62), 0.028, 0.028, 0.06, _material(GOLD))
+		_tea_glass(Vector3(spot.x, 0.415, spot.y))
+	_soft(Vector3(3.0, 0.495, 7.62), Vector3(0.11, 0.2, 0.07), _material(Color("d8d76a")), 0.025)
+	_cylinder(Vector3(3.0, 0.625, 7.62), 0.028, 0.028, 0.06, _material(GOLD))
 	# Desenli kırlentler
 	for i in 3:
 		var colors := [[RED, GOLD], [Color("27406e"), CREAM], [Color("8a2f4a"), GOLD]]
-		var cushion := Vector3(1.95 + i * 0.72, 0.68, 9.18)
-		_soft(cushion, Vector3(0.42, 0.34, 0.14), _material(colors[i][0]), 0.06).rotation_degrees.x = 14
-		_box(cushion + Vector3(0, 0, -0.085), Vector3(0.13, 0.13, 0.012), _material(colors[i][1])).rotation_degrees.z = 45
+		var cushion := Vector3(2.07 + i * 0.59, 0.72, 8.94)
+		_soft(cushion, Vector3(0.41, 0.42, 0.19), _material(colors[i][0]), 0.06).rotation_degrees.x = 36
+		_box(cushion + Vector3(0, 0.070, -0.087), Vector3(0.14, 0.14, 0.012), _material(colors[i][1])).rotation_degrees = Vector3(36,0,45)
 	# Duvar saati ve nazar boncuğu
 	var clock := Vector3(0.95, 1.18, 5.7) # televizyonun solunda, duvara asılı
 	_cylinder(clock, 0.2, 0.2, 0.05, _material(Color("7a4426"))).rotation_degrees.x = 90
@@ -176,6 +177,15 @@ func _balcony() -> void:
 			_sphere(at + leaf, 0.085, _material(Color("4c8a46")))
 		for flower: Vector3 in [Vector3(0.02, 0.48, 0.02), Vector3(-0.07, 0.49, -0.02), Vector3(0.09, 0.46, -0.04)]:
 			_sphere(at + flower, 0.045, _material(Color("d83a4a")))
+	# Mutfak balkonunun korkuluğunda küçük bir fesleğen kasası.
+	_soft(Vector3(15.96,0.995,9.02),Vector3(0.30,0.19,1.15),_material(Color("aa543b")),0.035)
+	_soft(Vector3(15.96,1.092,9.02),Vector3(0.245,0.02,1.08),_material(Color("503128")),0.009)
+	for i in 9:
+		var sprig := Vector3(15.95+0.05*sin(i*1.7),1.15,8.57+i*0.11)
+		_sphere(sprig,0.113,_material(Color("4a9569") if i%2==0 else Color("75954e")))
+		if i%3!=1:
+			_sphere(sprig+Vector3.UP*0.115,0.062,_material(Color("f36a4e") if i%2 else CREAM))
+	_cloth(Vector3(15.12,0.014,9.28),Vector2(0.77,1.55),_kilim(Color("ad6541"),Color("347378")),1.0)
 	# Çamaşırlık ve asılı çamaşırlar
 	var steel := _material(STEEL)
 	for z: float in [7.72, 8.02]:
@@ -187,7 +197,7 @@ func _balcony() -> void:
 
 
 func _neighbour() -> void:
-	_cloth(Vector3(10.5, 0.012, 16.0), Vector2(2.6, 2.0), _kilim(Color("8a2f3a"), Color("27406e")), 1.0)
+	_cloth(Vector3(10.91, 0.053, 16.20), Vector2(3.35, 1.94), _kilim(Color("8a2f3a"), Color("27406e")), 1.0)
 	_cloth(Vector3(1.4, 0.688, 14.62), Vector2(0.6, 0.42), _lace(), 1.0)
 	_teapot(Vector3(14.95, 0.91, 23.55))
 	_evil_eye(Vector3(5.0, 0.3, 14.28), 0.12) # karşı dairenin alçak ön duvarında, havada kalmasın
@@ -247,16 +257,16 @@ func _sedir(at: Vector3, length: float, wide: bool) -> void:
 ## Öğrenci evi: dizüstü bilgisayarlar, yer yatağı, posterler, kitap yığınları, pizza kutusu,
 ## gitar, birbirine uymayan kupalar ve ampul süsü.
 func _student_life() -> void:
-	_laptop(Vector3(2.85, 0.66, 0.42), Color("d9d9de"))
-	_laptop(Vector3(10.15, 0.62, 0.4), Color("8a8f9c"))
-	_laptop(Vector3(5.85, 0.57, 3.4), Color("c9b8e0"))
+	_laptop(Vector3(2.85, 0.674, 0.42), Color("d9d9de"))
+	_laptop(Vector3(10.15, 0.635, 0.4), Color("8a8f9c"))
+	_laptop(Vector3(5.85, 0.602, 3.4), Color("c9b8e0"))
 	_laptop(Vector3(11.4, 0.55, 0.38), Color("e6b8c4"))
 	# Yer yatakları: Arda Jale'nin odasında, Zerrin ablası Bilge'nin odasında
 	_floor_bed(Vector3(11.4, 0, 2.6), Color("4f6a8a"))
 	_floor_bed(Vector3(10.3, 0, 2.25), Color("d0607a"))
 	for poster: Array in [[0.62, 0.06, Color("e2564f")], [3.0, 0.06, Color("3f7fc4")], [10.35, 0.06, Color("e0a030")],
 			[11.98, 0.06, Color("7a4fa8")], [5.62, 0.06, Color("3f8f6a")]]:
-		_poster(Vector3(poster[0], 1.32, poster[1]), poster[2])
+		_poster(Vector3(poster[0], 1.39, poster[1] + 0.067), poster[2])
 	for pile: Array in [[0.25, 3.15, 5], [14.25, 3.55, 3]]:
 		for i in int(pile[2]):
 			var book := Color.from_hsv(fmod(i * 0.23 + pile[0], 1.0), 0.55, 0.75)
@@ -265,7 +275,7 @@ func _student_life() -> void:
 	# Pizza kutusu ve kupalar
 	for mug: Array in [[2.42, 7.55, Color("3f8f9a")], [2.95, 7.95, Color("e0a030")], [12.9, 5.8, Color("7a4fa8")],
 			[13.05, 5.95, Color("c94f6a")]]:
-		var y: float = 0.52 if mug[0] < 5.0 else 0.96
+		var y: float = 0.44 if mug[0] < 5.0 else 0.96
 		_cylinder(Vector3(mug[0], y, mug[1]), 0.045, 0.04, 0.09, _material(mug[2]))
 	# Gitar (salon köşesinde)
 	var wood := _material(Color("c98a3e"))
@@ -362,33 +372,37 @@ func _cloth(at: Vector3, size: Vector2, texture: ImageTexture, repeat: float, al
 	_add(mesh, at)
 
 
-## Kilim: sade ve pastel; ince kenar şeridi ve ortada belli belirsiz tek bir baklava.
-## (Halılar göze batmasın: renkler kremaya doğru açılır, desen az.)
+## İç içe baklava, çengel ve ince kenar şeritleri.
 func _kilim(ground: Color, accent: Color) -> ImageTexture:
-	const W := 48
-	const H := 32
-	var cream := Color("efe6d6")
-	var soft_ground := ground.lerp(cream, 0.62)
-	var soft_accent := accent.lerp(cream, 0.5)
-	var center := soft_ground.lerp(cream, 0.25)
+	const W := 96
+	const H := 64
+	var cream := Color("ffdfad")
+	var wool := ground.lerp(cream, 0.25)
+	var indigo := accent.lerp(Color("382944"), 0.35)
 	var image := Image.create(W, H, false, Image.FORMAT_RGBA8)
 	for y in H:
 		for x in W:
-			var edge := mini(mini(x, W - 1 - x), mini(y, H - 1 - y))
-			var color := soft_ground
-			if edge < 2:
-				color = soft_accent
-			elif edge == 3:
+			var dx := mini(x, W - 1 - x)
+			var dy := mini(y, H - 1 - y)
+			var edge := mini(dx, dy)
+			var d := (47 - dx) + (31 - dy) * 3 / 2
+			var side := absi(dx - 15) + (31 - dy)
+			var color := wool
+			if edge <= 7:
+				color = indigo
+				var along := dx if dy < dx else dy
+				if edge in [1, 7] or absi(along % 8 - 4) + absi(edge - 4) <= 1:
+					color = cream
+			elif d < 6 or d in [15, 16, 24, 25] or side < 4:
 				color = cream
-			else:
-				var d: int = absi(x - W / 2) + absi(y - H / 2) * 2
-				if d < 7:
-					color = center
-				elif d < 9:
-					color = soft_accent.lerp(soft_ground, 0.4)
+			elif d < 15 or side < 8:
+				color = indigo
+			elif d < 22:
+				color = Color("c86249")
 			image.set_pixel(x, y, color)
 	image.generate_mipmaps()
 	return ImageTexture.create_from_image(image)
+
 
 func _gingham() -> ImageTexture:
 	var image := Image.create(4, 4, false, Image.FORMAT_RGBA8)
@@ -479,3 +493,71 @@ func _add(mesh: Mesh, at: Vector3) -> MeshInstance3D:
 	instance.set_meta("clay", true)
 	add_child(instance)
 	return instance
+
+
+func _handmade() -> void:
+	# Kumaş abajurlar, dikiş sepeti ve komşunun boyalı meyve tabağı.
+	_shade(Vector3(2.43, 0.67, 0.34), Color("c94646"))
+	_shade(Vector3(6.22, 0.60, 3.44), Color("9451a8"))
+	_shade(Vector3(10.57, 0.64, 0.31), Color("3f9278"))
+	_shade(Vector3(11.78, 0.55, 0.33), Color("526896"))
+	_shade(Vector3(7.66, 0.72, 24.58), Color("b7455b"))
+	_fruit(Vector3(13.23, 0.81, 17.33))
+	_fruit(Vector3(12.69, 0.60, 22.26))
+	_fruit(Vector3(1.79, 0.48, 16.66))
+	_vase(Vector3(3.40, 0.69, 6.07), Color("41827e"))
+	_vase(Vector3(10.52, 0.49, 16.24), Color("f3c261"))
+	_vase(Vector3(1.16, 0.69, 14.74), Color("5376a0"))
+	_vase(Vector3(-1.17, 0.30, 10.22), Color("c15d43"))
+	# Kapı önünde küçük paspaslar ve yamalı salon örtüsü.
+	for at: Vector3 in [Vector3(4.38,0.018,2.08), Vector3(9.75,0.018,7.18), Vector3(9.63,0.018,23.13)]:
+		_cloth(at, Vector2(0.86,0.61), _kilim(Color("357775"), Color("588f83")), 1.0)
+	_cloth(Vector3(2.08,0.067,16.55), Vector2(2.67,1.55), _kilim(Color("6d456d"), Color("b65346")), 1.0)
+	_cloth(Vector3(3.04,0.015,21.36), Vector2(1.07,0.66), _kilim(Color("a15559"),GOLD), 1.0)
+	# Yatakta yamalı örtü, arkada el çizimi tablolar.
+	for data in [[1.2,20.62,RED],[2.25,20.62,Color("347775")],[6.2,20.62,Color("556684")],[7.0,20.62,RED],[9.1,8.53,Color("428078")]]:
+		_poster(Vector3(data[0],1.11,data[1]),data[2])
+	# Koridordaki kumaş bayraklar, yumuşak sarkan ip üzerinde.
+	for k in 3:
+		var start: float = [0.24, 7.89, 10.24][k]
+		var end: float = [1.83, 8.77, 11.07][k]
+		var z := 4.76 if k==0 else 4.34
+		var last := Vector3(start,1.52,z)
+		for i in (9 if k==0 else 4):
+			var t := (i+1)/(9.0 if k==0 else 4.0)
+			var point := Vector3(lerpf(start,end,t),1.52-0.19*sin(t*PI),z)
+			var cord := _box((point+last)/2,Vector3(point.distance_to(last),0.018,0.018),_material(DARK))
+			cord.rotation.z = atan2(point.y-last.y,point.x-last.x)
+			if k==0 or point.x < 8.85 or point.x > 10.15:
+				var flag := _box((point+last)/2-Vector3.UP*0.09,Vector3(0.123,0.14,0.018),_material([RED,GOLD,Color("39817f"),CREAM][i%4]))
+				flag.rotation.z = 0.17*sin(i*3.7)
+			last = point
+
+
+func _shade(at: Vector3, tint: Color) -> void:
+	_cylinder(at+Vector3.UP*0.025,0.09,0.12,0.05,_material(COPPER))
+	_cylinder(at+Vector3.UP*0.155,0.021,0.025,0.23,_material(DARK))
+	_cylinder(at+Vector3.UP*0.315,0.11,0.18,0.21,_material(tint,0.42)).rotation.z = 0.07
+	_torus(at+Vector3.UP*0.217,0.167,0.183,_material(Color("ffcf78"),1.5))
+	_sphere(at+Vector3.UP*0.432,0.034,_material(GOLD))
+
+
+func _fruit(at: Vector3) -> void:
+	_cylinder(at+Vector3.UP*0.06,0.265,0.15,0.115,_material(Color("327578")))
+	_torus(at+Vector3.UP*0.116,0.252,0.27,_material(CREAM))
+	for i in 6:
+		var pos := at+Vector3(cos(i*1.25)*0.15,0.147,sin(i*1.25)*0.15)
+		if i==5: pos=at+Vector3.UP*0.223
+		_sphere(pos,0.085,_material([RED,Color("df8532"),Color("9aaf48")][i%3]))
+
+
+func _vase(at: Vector3, tint: Color) -> void:
+	_cylinder(at+Vector3.UP*0.09,0.143,0.085,0.18,_material(tint))
+	_cylinder(at+Vector3.UP*0.222,0.065,0.143,0.09,_material(tint))
+	_torus(at+Vector3.UP*0.265,0.058,0.074,_material(GOLD))
+	for i in 5:
+		var stem := Vector3(cos(i*2.4)*0.14,0.22+0.1*sin(i*3.0),sin(i*2.4)*0.14)
+		var start := at+Vector3.UP*0.26
+		var stick := _cylinder(start+stem/2,0.011,0.013,stem.length(),_material(Color("39633d")))
+		stick.quaternion=Quaternion(Vector3.UP,stem.normalized())
+		_sphere(start+stem,0.084,_material([Color("f07054"),CREAM,Color("e3a531")][i%3]))

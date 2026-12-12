@@ -12,8 +12,8 @@ const GreekStyle := preload("res://scripts/greek_style.gd")
 const SafeArea := preload("res://scripts/safe_area.gd")
 
 # Dikey ekran ölçüleri (arayüz birimi)
-const BOX_HEIGHT := 250.0
-const PORTRAIT_SIZE := Vector2(144, 180)
+const BOX_HEIGHT := 224.0
+const PORTRAIT_SIZE := Vector2(125, 158)
 
 const CHARACTERS := {
 	"Demet": Color("d9645f"),
@@ -134,7 +134,7 @@ func _show_line(index: int) -> void:
 
 	# Konuşanın çizimi kendi tarafında, balonun içinde.
 	_portrait.texture = Characters.picture(speaker, "portrait")
-	var backdrop := GreekStyle.plate(color.lightened(0.62))
+	var backdrop := GreekStyle.plate(color.lightened(0.72))
 	for side in ["content_margin_left", "content_margin_right", "content_margin_bottom"]:
 		backdrop.set(side, 0.0)
 	_frame.add_theme_stylebox_override("panel", backdrop)
@@ -148,7 +148,7 @@ func _show_line(index: int) -> void:
 	_name_panel.offset_left = 30.0 if on_left else -30.0
 	_name_panel.offset_right = _name_panel.offset_left
 	_name_label.text = speaker
-	_name_panel.add_theme_stylebox_override("panel", GreekStyle.plate(color.darkened(0.55)))
+	_name_panel.add_theme_stylebox_override("panel", GreekStyle.plate(color.darkened(0.60).lerp(Color("382139"), 0.45)))
 
 	_text.text = _script[index][2]
 	_text.visible_ratio = 0.0
@@ -187,6 +187,18 @@ func _build_ui() -> void:
 	screen.gui_input.connect(_on_screen_input)
 	add_child(screen)
 
+	# Geniş monitörlerde yazı ve portreyi yan yana, ortada tut.
+	var column := Control.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(column)
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var fit := func() -> void:
+		var inset := maxf(0.0, (screen.size.x - 720.0) * 0.5)
+		column.offset_left = inset
+		column.offset_right = -inset
+	screen.resized.connect(fit)
+	fit.call()
+
 	# Kutunun alt kenarı ana ekran çizgisinin üstünde kalır.
 	var floor_line := SafeArea.bottom(self) + 6.0
 	var box_top := floor_line + BOX_HEIGHT
@@ -199,14 +211,14 @@ func _build_ui() -> void:
 	panel.offset_top = -box_top
 	panel.offset_bottom = -floor_line
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	screen.add_child(panel)
+	column.add_child(panel)
 
 	_row = HBoxContainer.new()
 	_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_row.offset_left = 14.0
-	_row.offset_right = -14.0
-	_row.offset_top = 32.0 # İsim levhasına yer bırak.
-	_row.offset_bottom = -14.0
+	_row.offset_left = 20.0
+	_row.offset_right = -20.0
+	_row.offset_top = 31.0 # İsim levhasına yer bırak.
+	_row.offset_bottom = -22.0
 	_row.add_theme_constant_override("separation", 14)
 	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(_row)
@@ -232,17 +244,19 @@ func _build_ui() -> void:
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_text.add_theme_font_override("font", Fonts.classic())
-	_text.add_theme_font_size_override("font_size", 21)
+	_text.add_theme_font_size_override("font_size", 19)
 	_text.add_theme_color_override("font_color", GreekPanel.INK)
 	box.add_child(_text)
 
 	_hint = Label.new()
-	_hint.text = "Dokun ▶"
+	_hint.text = "Devam et"
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hint.add_theme_font_override("font", Fonts.classic())
 	_hint.add_theme_font_size_override("font_size", 16)
 	_hint.add_theme_color_override("font_color", GreekPanel.TERRACOTTA)
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(_hint)
+	_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	# İsim etiketi kutunun sol üst kenarına oturur.
 	_name_panel = PanelContainer.new()
@@ -251,11 +265,11 @@ func _build_ui() -> void:
 	_name_panel.offset_top = -box_top - 30.0
 	_name_panel.offset_bottom = -box_top + 20.0
 	_name_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	screen.add_child(_name_panel)
+	column.add_child(_name_panel)
 
 	_name_label = Label.new()
 	_name_label.add_theme_font_override("font", Fonts.fancy())
-	_name_label.add_theme_font_size_override("font_size", 24)
+	_name_label.add_theme_font_size_override("font_size", 22)
 	_name_label.add_theme_color_override("font_color", Color("fbe7ae"))
 	_name_panel.add_child(_name_label)
 

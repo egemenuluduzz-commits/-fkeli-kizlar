@@ -10,6 +10,7 @@ var _cache := {}
 
 
 func _ready() -> void:
+	add_child(preload("res://scripts/window_dressing.gd").new())
 	_grain = _make_grain()
 	for path in WORLD:
 		_repaint(get_node(path))
@@ -87,22 +88,22 @@ func _clay(original: StandardMaterial3D, moving: bool) -> ShaderMaterial:
 func _relight() -> void:
 	var environment: Environment = get_node("../WorldEnvironment").environment.duplicate()
 	environment.background_color = Color("8f7fae")
-	environment.ambient_light_color = Color("b4a8e4")
-	environment.ambient_light_energy = 0.46
+	environment.ambient_light_color = Color("bfb8eb")
+	environment.ambient_light_energy = 0.53
 	environment.fog_light_color = Color("a48fb4")
 	environment.fog_height_density = 0.015
-	environment.tonemap_exposure = 0.95
+	environment.tonemap_exposure = 0.87
 	environment.glow_intensity = 0.5
 	get_node("../WorldEnvironment").environment = environment
 
 	var sun: DirectionalLight3D = get_node("../Sun")
-	sun.light_color = Color("ffc9a0")
-	sun.light_energy = 0.95
+	sun.light_color = Color("ffd2a4")
+	sun.light_energy = 0.70
 	sun.shadow_blur = 2.5
 	for light in get_node("../House").get_children():
 		if light is OmniLight3D:
 			light.light_color = Color("ffb98e")
-			light.light_energy *= 0.55
+			light.light_energy *= 0.48
 
 
 ## Döşenebilir yumuşak gürültü; üç kanal farklı yerlerden okunur.

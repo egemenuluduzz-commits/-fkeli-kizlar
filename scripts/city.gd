@@ -68,6 +68,8 @@ func _ready() -> void:
 	_ground()
 	_blocks()
 	_street_life()
+	for lane: Dictionary in _lanes:
+		_drive(lane, 0.0) # İlk karede de arabalar sokakta.
 	_spawn_pedestrians.call_deferred() # kil ve boya işlemlerinden sonra (kartonlar bozulmasın)
 
 

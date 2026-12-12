@@ -5,7 +5,7 @@ extends RefCounted
 
 const SHADER := "shader_type spatial;
 render_mode unshaded, cull_disabled, skip_vertex_transform%s;
-uniform sampler2D picture : source_color, filter_nearest;
+uniform sampler2D picture : source_color, filter_nearest, repeat_disable;
 uniform vec4 tint : source_color;
 
 void vertex() {
@@ -21,7 +21,13 @@ void vertex() {
 void fragment() {
 	vec4 color = texture(picture, UV);
 	if (color.a < 0.5) {
-		discard;
+		// Kartonun kesilmiş, hafif yamuk kâğıt payı.
+		vec2 rim = vec2(0.43,0.43) / vec2(textureSize(picture,0));
+		rim *= 1.0 + 0.10*sin(UV.y*61.0+UV.x*29.0);
+		float a = max(texture(picture,UV+rim).a,texture(picture,UV-rim).a);
+		a = max(a,max(texture(picture,UV+vec2(-rim.x,rim.y)).a,texture(picture,UV+vec2(rim.x,-rim.y)).a));
+		if (a < 0.5) { discard; }
+		color = vec4(1.0,0.89,0.69,1.0);
 	}
 	ALBEDO = color.rgb * tint.rgb;%s
 }"

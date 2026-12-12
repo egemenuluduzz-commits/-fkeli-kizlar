@@ -42,6 +42,7 @@ const SUN_YAW := 55.0
 # ad: {root, body, shadow, facing (radyan), pictures, idle, phase}
 var _actors := {}
 var _time := 0.0
+var conversation_partner := ""
 var _names: CanvasLayer
 
 
@@ -90,10 +91,18 @@ func _ready() -> void:
 		var label := Label.new()
 		label.text = speaker
 		label.add_theme_font_override("font", font)
-		label.add_theme_font_size_override("font_size", 18)
+		label.add_theme_font_size_override("font_size", 15)
 		label.add_theme_color_override("font_color", NAME_COLORS[speaker])
 		label.add_theme_color_override("font_outline_color", Color("2a1420"))
-		label.add_theme_constant_override("outline_size", 4)
+		var badge := StyleBoxFlat.new()
+		badge.bg_color = Color("301d38e6")
+		badge.set_corner_radius_all(10)
+		badge.content_margin_left = 8
+		badge.content_margin_right = 8
+		badge.content_margin_top = 2
+		badge.content_margin_bottom = 3
+		label.add_theme_stylebox_override("normal", badge)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		names.add_child(label)
 
 		# Resimdeki baş tepesi: isim oranın üstünde durur.
@@ -195,8 +204,23 @@ func _process(delta: float) -> void:
 		return
 	# Kameranın konumu değil bakış yönü kullanılır: kaydırma ve yakınlaşma hiçbir şeyi değiştirmez.
 	var toward_camera := camera.global_basis.z
+	var occupied: Array[Rect2] = []
+	var dialogue := get_node("../DialogueBox") as CanvasLayer
 	for speaker: String in _actors:
 		var actor: Dictionary = _actors[speaker]
+		# Yalnızca çizimi kaydır. Kapı ve yürüyüş konumları aynı kalır.
+		var shift := Vector3.ZERO
+		if conversation_partner != "" and speaker in ["Demet", conversation_partner]:
+			var right := camera.global_basis.x
+			var gap := right.dot(position_of("Demet") - position_of(conversation_partner))
+			var direction := 1.0 if gap >= 0 else -1.0
+			var amount := clampf((0.90 - absf(gap)) * 0.5, 0, 0.26)
+			shift = right * amount * direction * (1 if speaker == "Demet" else -1)
+		var offset: Vector3 = actor.body.position.lerp(shift, 1.0 - exp(-12.0 * delta))
+		actor.body.position = offset
+		actor.shadow.position = offset
+		if actor.has("ghost"):
+			actor.ghost.position = offset
 		var view := view_index(toward_camera, actor.facing)
 		var step: int = actor.get("step", -1)
 		var image: Texture2D = actor.idle[view][idle_state(speaker)] if step < 0 \
@@ -210,8 +234,20 @@ func _process(delta: float) -> void:
 
 		var head: Vector3 = actor.root.global_position + camera.global_basis.y * actor.top
 		var label: Label = actor.label
-		label.visible = not camera.is_position_behind(head)
-		label.position = camera.unproject_position(head) - Vector2(label.size.x / 2.0, label.size.y)
+		label.visible = false
+		if dialogue.visible or speaker == "Demet" or camera.is_position_behind(head):
+			continue
+		if position_of("Demet").distance_to(actor.root.global_position) > 3.5:
+			continue
+		var pos := camera.unproject_position(head) - Vector2(label.size.x / 2.0, label.size.y + 5)
+		var bounds := Rect2(pos, label.size).grow(3)
+		if not get_viewport().get_visible_rect().encloses(bounds):
+			continue
+		if occupied.any(func(rect: Rect2) -> bool: return rect.intersects(bounds)):
+			continue
+		occupied.append(bounds)
+		label.position = pos
+		label.visible = true
 
 
 ## Karakteri döndürür (derece, 0 = evin önü). Hikâye sırasında kullanılır.

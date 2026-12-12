@@ -200,6 +200,12 @@ func open_neighbour_door(open: bool) -> void:
 
 
 ## Fotoğraftaki renklerin pastel yüzünden kaybolmaması için işaretlenmiş malzeme.
+func _wallpaper() -> StandardMaterial3D:
+	var mat := _true("plaster", PAINT)
+	mat.set_meta("pattern", 4)
+	return mat
+
+
 func _true(kind: String, color: Color) -> StandardMaterial3D:
 	var material := Surfaces.material(kind, color)
 	material.set_meta("true_color", true)
@@ -384,7 +390,7 @@ func _add_wall_piece(from: Vector2, to: Vector2, start: float, end: float, heigh
 	var half := WALL_THICKNESS / 2.0
 	var wall_start := start - (half if extend_start else 0.0)
 	var wall_end := end + (half if extend_end else 0.0)
-	_add_strip(from, to, wall_start, wall_end, height / 2.0, height, WALL_THICKNESS, _true("plaster", PAINT), 0.015)
+	_add_strip(from, to, wall_start, wall_end, height / 2.0, height, WALL_THICKNESS, _wallpaper(), 0.015)
 	# Kartonpiyer ve süpürgelik: duvar ucunda biraz taşar, kapı kasasında biter.
 	var trim_start := wall_start - (0.045 if extend_start else 0.0) + (CASING_OUT if cut_start else 0.0)
 	var trim_end := wall_end + (0.045 if extend_end else 0.0) - (CASING_OUT if cut_end else 0.0)

@@ -117,7 +117,7 @@ func _bedrooms() -> void:
 	# Oda 4: Jale ve sevgilisi Arda (en büyük oda, L biçimli); şövale
 	_put("bedSingle", 13.5, 0.1, 1.55, BACK, 0.0, ELIF)
 	_put("desk", 10.9, 0.1, 1.4)
-	_put("chairDesk", 10.95, 0.62, 1.1, FRONT, 0.0, ELIF)
+	_put("chairDesk", 11.08, 0.76, 1.32, FRONT, 0.0, ELIF)
 	_box(14.37, 4.5, 0.08, 0.75, 0.85, Color("f4f4f2"), 0.4) # tuval
 	_box(14.38, 4.83, 0.06, 0.08, 0.4, Color("5e3d29"))
 	_put("bookcaseClosedDoors", 14.1, 2.75, 1.25, RIGHT)
@@ -127,7 +127,7 @@ func _living_room() -> void:
 	_put("cabinetTelevision", 1.8, 5.7, 2.2) # arka duvarın ortasında; salon kapısı sağda
 	_put("tableCoffee", 2.35, 7.4, 1.6)
 	_put("loungeSofa", 1.55, 8.55, 2.3, FRONT, 0.0, LIVING)
-	_put("loungeChair", 3.4, 7.0, 1.8, RIGHT, 0.0, Color("8a5a3a"))
+	_put("loungeChair", 3.58, 6.9, 1.8, RIGHT, 0.0, Color("8a5a3a"))
 	_put("lampRoundFloor", 0.3, 9.9, 2.0)
 	_put("pottedPlant", 5.45, 10.35, 1.8)
 
@@ -236,7 +236,12 @@ func _surface_for(original: StandardMaterial3D, model: String, tint: Color) -> M
 	if screen and color.v > 0.6:
 		return _glowing(original, Color("4a7fd0"), 0.6)
 	if reddish:
-		return Surfaces.material("fabric", tint if tint.a > 0.0 else color)
+		var fabric := Surfaces.material("fabric", tint if tint.a > 0.0 else color)
+		if model.begins_with("bed"):
+			var quilt := fabric.duplicate() as StandardMaterial3D
+			quilt.set_meta("pattern", 3)
+			return quilt
+		return fabric
 	if model.begins_with("rug"):
 		return Surfaces.material("fabric", tint if tint.a > 0.0 else color)
 	if wooden:
