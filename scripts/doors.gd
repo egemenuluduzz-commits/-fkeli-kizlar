@@ -283,7 +283,7 @@ func _hits_static(hinge: Vector2, direction: Vector2, length: float, areas: Arra
 
 
 func _collect_static(node: Node) -> void:
-	if node is MeshInstance3D and not node.has_meta("door"):
+	if node is MeshInstance3D and not node.has_meta("door") and not node.has_meta("batch"):
 		var box: AABB = node.global_transform * node.get_aabb()
 		if box.end.y > 0.15 and box.position.y < 1.4 and box.position.y > -0.5:
 			_static.append(Rect2(box.position.x, box.position.z, box.size.x, box.size.z))

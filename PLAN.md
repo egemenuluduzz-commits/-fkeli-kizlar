@@ -128,6 +128,15 @@ Resim klasörleri eski adlarla duruyor: derya = Demet, elif = Jale, kerem = Arda
 - Çizim ve müziklerin kullanım hakkı sende olmalı.
 - Google Play de istenirse: Windows'tan çıkarılabilir, tek seferlik 25 USD.
 
+## Performans (telefon ve tarayıcı)
+- `scripts/batcher.gd`: açılıştan sonra, açılış ekranı dururken karelere yayılarak çalışır. Duran parçaları
+  malzeme ve bölgeye göre birleştirir; gölgeyi bölge başına yalın bir ağdan düşürür (şehirde yumrusuz kutularla).
+  Ekrandaki çizim sayısı yaklaşık 4.000'den 760'a iner, görüntü aynı kalır.
+  Hareket eden bir şey eklersen ya `moving` grubuna koy ya da `_process` içeren kendi kodlu düğümü olsun;
+  yoksa birleşip yerinde donar. Birleşik ağlar `batch` meta etiketi taşır, engel hesabına katılmaz.
+- Web'de piksel yoğunluğu en çok 2x (`export_presets.cfg` içindeki `html/head_include`).
+- Oyun sırasında arayüz yalnızca değişince yeniden çizilir (`evening.gd`).
+
 ## Web sürümü (telefonda deneme)
 `main` dalına her gönderimde GitHub Actions oyunu web için derler ve yayınlar (`.github/workflows/web.yml`):
 https://egemenuluduzz-commits.github.io/-fkeli-kizlar/

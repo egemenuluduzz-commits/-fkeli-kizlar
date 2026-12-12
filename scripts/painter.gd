@@ -15,6 +15,8 @@ func _ready() -> void:
 	for path in WORLD:
 		_repaint(get_node(path))
 	_relight()
+	var roots := WORLD.map(func(path: String) -> Node: return get_node(path))
+	preload("res://scripts/batcher.gd").start(self, roots)
 
 
 ## Rengi pastele çeker: koyuları açar, aşırı doygunluğu kısar, tonu korur.

@@ -96,6 +96,8 @@ func _clayify(instance: MeshInstance3D, style: Array) -> void:
 	# Şehirde yüksek parçalar hafif yana yatar: elle dikilmiş gibi.
 	if style[0] > 0.3 and instance.mesh.get_aabb().size.y > 1.5:
 		instance.rotation.z += (variant - 1) * 0.022
+	if instance.mesh is BoxMesh:
+		instance.set_meta("plain", instance.mesh) # uzaktaki gölgeler için yalın kutu (batcher.gd)
 	instance.mesh = mesh
 	instance.material_override = null
 	for i in materials.size():

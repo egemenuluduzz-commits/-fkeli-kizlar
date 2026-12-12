@@ -11,6 +11,7 @@ var sound := true
 var chime := AudioStreamPlayer.new()
 var zoom := 1.0
 var _lamps: Array[OmniLight3D] = []
+var _hud_state := []
 @onready var cast := get_node("../Characters")
 @onready var walker := get_node("../Walker")
 @onready var talk := get_node("../Talk")
@@ -53,7 +54,14 @@ func show_page(page: String) -> void:
 
 func _process(delta: float) -> void:
 	elapsed += delta
-	ui.queue_redraw()
+	if mode != "play":
+		ui.queue_redraw() # kapak ve defter canlı
+		return
+	# Oyunda arayüz yalnızca durumu değişince yeniden çizilir.
+	var state := [clean, walker.is_processing(), dialogue.visible, ui.size]
+	if state != _hud_state:
+		_hud_state = state
+		ui.queue_redraw()
 
 
 func _light() -> void:
