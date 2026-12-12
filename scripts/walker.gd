@@ -9,6 +9,9 @@ const SafeArea := preload("res://scripts/safe_area.gd")
 const PLAYER := "Demet"
 const SPEED := 2.2 # metre/saniye
 const RADIUS := 0.23 # omuzlar yan duvara girmesin
+## Eşya ve duvar engelleri görünenden bu kadar dar (her kenardan, metre): dar yerlerden geçmek
+## kolaylaşır. İnce parçalar en çok çeyreği kadar daralır, hiçbiri yok olmaz; içinden geçilmez.
+const GRACE := 0.06
 
 var walking := false
 
@@ -145,7 +148,9 @@ func _add_meshes(node: Node) -> void:
 		var box: AABB = node.global_transform * node.get_aabb()
 		# Halı ve zemin (çok alçak) ile duvara asılı şeyler (yüksek) engel değildir.
 		if box.end.y > 0.15 and box.position.y < 1.0:
-			_blocked.append(Rect2(box.position.x, box.position.z, box.size.x, box.size.z))
+			var area := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
+			var trim := Vector2(minf(GRACE, area.size.x * 0.25), minf(GRACE, area.size.y * 0.25))
+			_blocked.append(Rect2(area.position + trim, area.size - trim * 2.0))
 	for child in node.get_children():
 		_add_meshes(child)
 
