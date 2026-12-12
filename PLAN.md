@@ -27,7 +27,17 @@ kırmızı yanınca ve karşıya yetecek süre varsa geçer; birbirlerinin ve ar
 Köşelerden 24 piksellik pay gerilmez.
 
 ## Yürüme
-"Yürü" düğmesi Demet'i WASD / ok tuşları ya da ekran joystick'i ile gezdirir (şimdilik yalnızca Demet'in yürüme resimleri var).
+"Yürü" düğmesi Demet'i WASD / ok tuşları ya da ekran joystick'i ile gezdirir (şimdilik yalnızca Demet'in ve İrem'in yürüme resimleri var).
+
+## Açılış, defter ve ışık (`scripts/evening.gd`, `scripts/journal.gd`)
+Oyun "Bizim Ev" kapağıyla açılır ("Eve gir"). Sağ üstteki "Defter" (bilgisayarda M / Tab / Esc) oyunu durdurur;
+içinde dört kızın fotoğrafları, evin küçük haritası, ışık denemeleri (İkindi, Gün batımı, Gece), "Arayüzü gizle"
+ve ses açma/kapama vardır. Bilgisayar kısayolları: WASD yürü, E konuş, L ışığı değiştir, H arayüzü gizle,
+fare tekerleği yakınlaştır. Şimdilik saat ve hikâyeden bağımsız bir önizleme.
+
+## Pencereler ve yüzey desenleri
+Dört odanın perdeleri, korniş ve ışık zincirleri `scripts/window_dressing.gd` içinde tek bir ağda; yürünebilir alanı değiştirmez.
+`clay_surface.gdshader` malzemedeki `pattern` meta değerine göre desen basar: 3 = yatak örtüsü, 4 = duvar kâğıdı.
 
 ## Kil görünümü
 Ev, eşya ve şehir pastel oyun hamuru gibi: yuvarlak, yumrulu, biraz yamuk; piksel karakterler net kalır.
@@ -115,3 +125,9 @@ Resim klasörleri eski adlarla duruyor: derya = Demet, elif = Jale, kerem = Arda
 - Dikey ekran (1080×1920 tasarım, iPhone 14 ve sonrası); ayrıntılar `IOS.md` dosyasında.
 - Çizim ve müziklerin kullanım hakkı sende olmalı.
 - Google Play de istenirse: Windows'tan çıkarılabilir, tek seferlik 25 USD.
+
+## Web sürümü (telefonda deneme)
+`main` dalına her gönderimde GitHub Actions oyunu web için derler ve yayınlar (`.github/workflows/web.yml`):
+https://egemenuluduzz-commits.github.io/-fkeli-kizlar/
+iPhone'da Safari ile açılır; tam ekran için Paylaş > Ana Ekrana Ekle. Web'de oyun Uyumluluk (Compatibility)
+işleyicisiyle çalışır, bu yüzden ışık ve gölgeler bilgisayardakinden biraz sade görünebilir.
