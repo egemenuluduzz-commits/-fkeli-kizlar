@@ -9,8 +9,9 @@ const SafeArea := preload("res://scripts/safe_area.gd")
 const PLAYER := "Demet"
 const SPEED := 2.2 # metre/saniye
 const RADIUS := 0.23 # omuzlar yan duvara girmesin
-## Eşya ve duvar engelleri görünenden bu kadar dar (her kenardan, metre): dar yerlerden geçmek
+## Eşya engelleri görünenden bu kadar dar (her kenardan, metre): eşyaların arasından geçmek
 ## kolaylaşır. İnce parçalar en çok çeyreği kadar daralır, hiçbiri yok olmaz; içinden geçilmez.
+## Duvarlar ve evin kendi parçaları olduğu gibi kalır.
 const GRACE := 0.06
 
 var walking := false
@@ -139,20 +140,20 @@ func _collect_obstacles() -> void:
 		if room[0].begins_with(house.NEIGHBOUR):
 			continue
 		_floors.append(Rect2(room[1], room[2], room[3], room[4]).grow(0.01))
-	_add_meshes(house)
-	_add_meshes(get_node("../Furniture"))
+	_add_meshes(house, 0.0)
+	_add_meshes(get_node("../Furniture"), GRACE)
 
 
-func _add_meshes(node: Node) -> void:
+func _add_meshes(node: Node, grace: float) -> void:
 	if node is MeshInstance3D and not node.has_meta("door") and not node.has_meta("batch"): # birleşik ağlar (batcher.gd) engel sayılmaz
 		var box: AABB = node.global_transform * node.get_aabb()
 		# Halı ve zemin (çok alçak) ile duvara asılı şeyler (yüksek) engel değildir.
 		if box.end.y > 0.15 and box.position.y < 1.0:
 			var area := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
-			var trim := Vector2(minf(GRACE, area.size.x * 0.25), minf(GRACE, area.size.y * 0.25))
+			var trim := Vector2(minf(grace, area.size.x * 0.25), minf(grace, area.size.y * 0.25))
 			_blocked.append(Rect2(area.position + trim, area.size - trim * 2.0))
 	for child in node.get_children():
-		_add_meshes(child)
+		_add_meshes(child, grace)
 
 
 func _build_ui() -> void:
