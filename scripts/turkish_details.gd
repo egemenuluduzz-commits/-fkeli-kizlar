@@ -255,7 +255,7 @@ func _sedir(at: Vector3, length: float, wide: bool) -> void:
 
 
 ## Öğrenci evi: dizüstü bilgisayarlar, yer yatağı, posterler, kitap yığınları, pizza kutusu,
-## gitar, birbirine uymayan kupalar ve ampul süsü.
+## gitar (Demet'in odasında), birbirine uymayan kupalar ve ampul süsü.
 func _student_life() -> void:
 	_laptop(Vector3(2.85, 0.674, 0.42), Color("d9d9de"))
 	_laptop(Vector3(10.15, 0.635, 0.4), Color("8a8f9c"))
@@ -277,19 +277,110 @@ func _student_life() -> void:
 			[13.05, 5.95, Color("c94f6a")]]:
 		var y: float = 0.44 if mug[0] < 5.0 else 0.96
 		_cylinder(Vector3(mug[0], y, mug[1]), 0.045, 0.04, 0.09, _material(mug[2]))
-	# Gitar (salon köşesinde)
-	var wood := _material(Color("c98a3e"))
-	var guitar := Vector3(4.38, 0, 10.65)
-	_cylinder(guitar + Vector3(0, 0.24, 0), 0.19, 0.19, 0.09, wood).rotation_degrees.x = 90
-	_cylinder(guitar + Vector3(0, 0.49, 0), 0.13, 0.13, 0.09, wood).rotation_degrees.x = 90
-	_cylinder(guitar + Vector3(0, 0.3, 0.05), 0.055, 0.055, 0.01, _material(DARK)).rotation_degrees.x = 90
-	_box(guitar + Vector3(0, 0.86, 0), Vector3(0.055, 0.56, 0.045), _material(Color("5a3524")))
+	# Demet'in gitarı: odasında, sağ duvarın önünde sehpasında
+	_guitar(Vector3(3.28, 0, 2.35), -40.0)
 	# Holde renkli ampul süsü
 	for i in 22:
 		var x := 0.4 + i * 0.5
 		if x < 2.0: # salon kapısının önüne sarkmasın
 			var bulb := Color("ffd36a") if i % 3 == 0 else (Color("ff8a8a") if i % 3 == 1 else Color("8ad0ff"))
 			_sphere(Vector3(x, 1.42 - 0.07 * absf(sin(i * 1.3)), 4.66 if x < 2.0 else 5.52), 0.035, _material(bulb, 1.5))
+
+## Akustik gitar, A biçimli sehpasında hafif geriye yaslı. at: sehpanın yerdeki ortası;
+## yaw: gitarın ön yüzünün baktığı yön (derece, 0 = +z).
+## Gövde: alt ve üst bombe, bel; ladin kapak kenarda koyulaşan güneş yanığı (sunburst), gül
+## süslü ses deliği, kaplumbağa kabuğu pena koruyucu, köprü ve teller; sap: perdeler ve sedef
+## noktalar; kafa: altı burgu. Yanında pena ve küçük bir nota defteri.
+func _guitar(at: Vector3, yaw: float) -> void:
+	var stand := Node3D.new()
+	stand.position = at
+	stand.rotation_degrees.y = yaw
+	add_child(stand)
+	var black := _material(Color("26232b"))
+	var rubber := _material(Color("3b3540"))
+	# Sehpa: iki ön ayak, bir arka ayak ve boyunluk
+	for side: float in [-1.0, 1.0]:
+		var leg := _in(stand, _box(Vector3(side * 0.13, 0.17, 0.06), Vector3(0.022, 0.36, 0.022), black))
+		leg.rotation_degrees.z = side * 12.0
+		_in(stand, _box(Vector3(side * 0.16, 0.2, 0.1), Vector3(0.05, 0.03, 0.09), rubber))
+	var back_leg := _in(stand, _box(Vector3(0, 0.32, -0.16), Vector3(0.022, 0.68, 0.022), black))
+	back_leg.rotation_degrees.x = -24.0
+	_in(stand, _box(Vector3(0, 0.66, -0.05), Vector3(0.06, 0.02, 0.06), rubber))
+
+	var guitar := Node3D.new()
+	guitar.position = Vector3(0, 0.2, 0.08)
+	guitar.rotation_degrees.x = -14.0 # sehpaya yaslı
+	stand.add_child(guitar)
+	var rosewood := _material(Color("5a2f22"))
+	var amber := _material(Color("a8572a"))
+	var spruce := _material(Color("e9b86a"))
+	var cream := _material(CREAM)
+	var shell := _material(Color("6b3a24"))
+	var steel := _material(STEEL)
+	var gold := _material(GOLD)
+	var hole := _material(Color("1b1418"))
+	var disc := func(center: Vector3, radius: float, depth: float, material: Material) -> MeshInstance3D:
+		var piece := _in(guitar, _cylinder(center, radius, radius, depth, material))
+		piece.rotation_degrees.x = 90
+		return piece
+	# Alt ve üst bombe (yanlar gül ağacı), bel bombelerin kesişiminde kendiliğinden oluşur
+	for bout: Array in [[0.0, 0.2], [0.27, 0.155]]:
+		disc.call(Vector3(0, bout[0] + 0.2, 0), bout[1], 0.1, rosewood)
+		# Kapak: dışta koyu kehribar halka, içte açık ladin (sunburst)
+		disc.call(Vector3(0, bout[0] + 0.2, 0.051), bout[1] - 0.006, 0.004, amber)
+		disc.call(Vector3(0, bout[0] + 0.2, 0.054), bout[1] * 0.78, 0.004, spruce)
+	# Bel kısmında ladin boşluğunu kapatan ara parça
+	_in(guitar, _box(Vector3(0, 0.335, 0.054), Vector3(0.2, 0.14, 0.004), spruce))
+	# Kenar fileto (krem çizgi)
+	disc.call(Vector3(0, 0.2, 0.049), 0.203, 0.006, cream)
+	# Ses deliği ve gül süsü
+	disc.call(Vector3(0, 0.43, 0.056), 0.064, 0.003, cream)
+	disc.call(Vector3(0, 0.43, 0.057), 0.055, 0.003, _material(Color("2f6f6a")))
+	disc.call(Vector3(0, 0.43, 0.058), 0.047, 0.004, hole)
+	# Pena koruyucu (kaplumbağa kabuğu)
+	var guard: MeshInstance3D = disc.call(Vector3(0.05, 0.36, 0.057), 0.055, 0.003, shell)
+	guard.scale = Vector3(1.0, 1.0, 1.35)
+	# Köprü ve kemik eşik
+	_in(guitar, _box(Vector3(0, 0.13, 0.062), Vector3(0.15, 0.03, 0.012), rosewood))
+	_in(guitar, _box(Vector3(0, 0.135, 0.07), Vector3(0.075, 0.006, 0.006), cream))
+	# Sap, klavye, perdeler ve sedef noktalar
+	_in(guitar, _box(Vector3(0, 0.71, 0.03), Vector3(0.052, 0.5, 0.035), amber))
+	_in(guitar, _box(Vector3(0, 0.72, 0.052), Vector3(0.056, 0.48, 0.008), rosewood))
+	for fret in 12:
+		var y := 0.94 - 0.045 * fret + 0.0012 * fret * fret
+		_in(guitar, _box(Vector3(0, y, 0.057), Vector3(0.056, 0.004, 0.003), steel))
+		if fret in [2, 4, 6, 8]:
+			_in(guitar, _cylinder(Vector3(0, y - 0.02, 0.057), 0.006, 0.006, 0.003, cream)).rotation_degrees.x = 90
+	# Kafa: geriye yatık, altı burgu
+	var head := _in(guitar, _box(Vector3(0, 1.03, 0.02), Vector3(0.075, 0.16, 0.018), rosewood))
+	head.rotation_degrees.x = -12.0
+	_in(guitar, _box(Vector3(0, 0.955, 0.058), Vector3(0.056, 0.008, 0.008), cream)) # üst eşik
+	for i in 3:
+		for side: float in [-1.0, 1.0]:
+			var y := 0.99 + i * 0.045
+			_in(guitar, _cylinder(Vector3(side * 0.055, y, 0.012), 0.01, 0.01, 0.04, gold)).rotation_degrees.z = 90
+			_in(guitar, _box(Vector3(side * 0.08, y, 0.012), Vector3(0.012, 0.022, 0.006), cream))
+	# Teller: köprüden üst eşiğe, kalından inceye
+	for i in 6:
+		var x := -0.025 + i * 0.01
+		var width := 0.0034 - i * 0.0004
+		_in(guitar, _box(Vector3(x * 0.9, 0.545, 0.066), Vector3(width, 0.82, width), steel))
+	# Askı: gövdenin altından sapın dibine
+	var strap := _in(guitar, _box(Vector3(-0.17, 0.32, -0.02), Vector3(0.035, 0.46, 0.006), _material(Color("b23a4a"))))
+	strap.rotation_degrees.z = 22.0
+	# Yerde pena ve nota defteri
+	_in(stand, _cylinder(Vector3(0.22, 0.004, 0.2), 0.018, 0.018, 0.004, _material(Color("e0a030"))))
+	var book := _in(stand, _soft(Vector3(-0.26, 0.012, 0.22), Vector3(0.2, 0.02, 0.27), _material(Color("2f6f6a")), 0.006))
+	book.rotation_degrees.y = 18.0
+	_in(stand, _box(Vector3(-0.26, 0.023, 0.22), Vector3(0.17, 0.002, 0.24), cream)).rotation_degrees.y = 18.0
+
+
+## Parçayı başka bir düğümün altına taşır (konumu o düğüme göre olur).
+func _in(parent: Node3D, part: MeshInstance3D) -> MeshInstance3D:
+	remove_child(part)
+	parent.add_child(part)
+	return part
+
 
 ## Yere serili yatak, yorgan ve yastık; at: yatağın ortası, yastık arkada (z küçük).
 func _floor_bed(at: Vector3, quilt: Color) -> void:

@@ -36,6 +36,12 @@ içinde dört kızın fotoğrafları, evin küçük haritası, ışık denemeler
 ve ses açma/kapama vardır. Bilgisayar kısayolları: WASD yürü, E konuş, L ışığı değiştir, H arayüzü gizle,
 fare tekerleği yakınlaştır. Şimdilik saat ve hikâyeden bağımsız bir önizleme.
 
+## Pencereler (`house.gd`, `WINDOWS`)
+Her pencerenin kendi biçimi var: Demet'te çok bölmeli, banyoda buzlu cam, cumbada boydan boya ahşap kafes,
+Bilge'de bir kanadı odaya açık (adaçayı yeşili), Jale'de ortada vitray kuşağı, yan duvarlarda içte açık
+yeşil kepenkler, salonda beyaz yelpaze tepelik ve sardunyalı mermer denizlik, mutfakta vasistas ve fesleğenli denizlik.
+İnce kayıtlar camdan derin olmalı (0,3 m), yoksa camın içinde kaybolur.
+
 ## Pencereler ve yüzey desenleri
 Dört odanın perdeleri, korniş ve ışık zincirleri `scripts/window_dressing.gd` içinde tek bir ağda; yürünebilir alanı değiştirmez.
 `clay_surface.gdshader` malzemedeki `pattern` meta değerine göre desen basar: 3 = yatak örtüsü, 4 = duvar kâğıdı.
@@ -59,7 +65,7 @@ beyaz çelik giriş kapısı, ahşap pencere ve balkon kapısı. Yeni eklenenler
 Eski Balkan / Osmanlı evlerinden: odaların açıldığı orta sofa, cumba (İrem'in odasında), sedir (cumbada),
 ahşap dikmeler ve kepenkler, ahşap merdiven, kilimler. Isınma bugünkü gibi beyaz panel kalorifer petekleriyle
 (salon, Oda 1, Oda 4, antre, mutfak; `_radiator()`). Soba yok. Öğrenci evi ayrıntıları: dizüstü
-bilgisayarlar, Arda'nın ve Zerrin'in yer yatakları, posterler, kitap yığınları, pizza kutusu, gitar, ışık zinciri.
+bilgisayarlar, Arda'nın ve Zerrin'in yer yatakları, posterler, kitap yığınları, pizza kutusu, Demet'in odasında sehpasında akustik gitar (yanında pena ve nota defteri), ışık zinciri.
 Odalar küçük ve şekilleri farklı; kapı önlerine eşya koyarken yürünebilirliği kontrol et.
 
 Ayrıntılar (`scripts/turkish_details.gd`): çaydanlık, cezve, ince belli bardaklar, bakır tepsi ve tavalar,

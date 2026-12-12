@@ -83,18 +83,19 @@ const ROOMS := [
 ]
 
 # [başlangıç, bitiş] noktaları dış duvardaki pencerelerdir.
+# [başlangıç, bitiş, biçim]: her pencere başka; biçimler _add_window içinde.
 const WINDOWS := [
-	[Vector2(1.2, 0), Vector2(2.4, 0)],
-	[Vector2(4.0, 0), Vector2(4.8, 0)],
-	[Vector2(6.35, -0.8), Vector2(7.85, -0.8)], # cumba
-	[Vector2(6.0, -0.65), Vector2(6.0, -0.15)],
-	[Vector2(8.2, -0.65), Vector2(8.2, -0.15)],
-	[Vector2(9.0, 0), Vector2(10.2, 0)],
-	[Vector2(12.4, 0), Vector2(13.4, 0)],
-	[Vector2(0, 1.2), Vector2(0, 2.4)],
-	[Vector2(0, 6.0), Vector2(0, 7.2)],
-	[Vector2(14.5, 0.8), Vector2(14.5, 2.0)],
-	[Vector2(14.5, 6.0), Vector2(14.5, 7.2)],
+	[Vector2(1.2, 0), Vector2(2.4, 0), "grid"], # Oda 1, Demet: ince kayıtlı çok bölmeli
+	[Vector2(4.0, 0), Vector2(4.8, 0), "frosted"], # banyo: buzlu cam
+	[Vector2(6.35, -0.8), Vector2(7.85, -0.8), "lattice"], # cumba: üstte ahşap kafes
+	[Vector2(6.0, -0.65), Vector2(6.0, -0.15), "narrow"],
+	[Vector2(8.2, -0.65), Vector2(8.2, -0.15), "narrow"],
+	[Vector2(9.0, 0), Vector2(10.2, 0), "open"], # Oda 3: bir kanadı açık
+	[Vector2(12.4, 0), Vector2(13.4, 0), "stained"], # Oda 4: üstte renkli camlar
+	[Vector2(0, 1.2), Vector2(0, 2.4), "shutters"], # Oda 1 yan: içte açık ahşap kepenkler
+	[Vector2(0, 6.0), Vector2(0, 7.2), "arch"], # salon: yelpaze tepelik, sardunyalı denizlik
+	[Vector2(14.5, 0.8), Vector2(14.5, 2.0), "shutters"],
+	[Vector2(14.5, 6.0), Vector2(14.5, 7.2), "vasistas"], # mutfak: denizlikte fesleğen
 ]
 
 # [başlangıç, bitiş, yükseklik, kapılar]
@@ -170,7 +171,7 @@ func _ready() -> void:
 	for wall in _walls:
 		_add_wall(wall[0], wall[1], wall[2], wall[3])
 	for window in WINDOWS:
-		_add_window(window[0], window[1])
+		_add_window(window[0], window[1], window[2])
 	_add_doors()
 	_add_timber()
 	_add_stairs()
@@ -320,14 +321,25 @@ func _add_elevator() -> void:
 	_add_box(Vector3(9.85, 1.05, 12.2), Vector3(0.03, 0.2, 0.1), steel) # çağırma düğmesi
 
 
-func _add_window(from: Vector2, to: Vector2) -> void:
+## Pencere: cam, doğrama ve biçimine göre kayıtlar, kafes, kepenk, tepelik ya da denizlik.
+## Bütün parçalar duvar düzleminde (u: pencere boyunca, v: yükseklik) yerleştirilir.
+func _add_window(from: Vector2, to: Vector2, style: String) -> void:
 	var center := (from + to) / 2.0
+	var along := from.direction_to(to)
+	var length := from.distance_to(to)
+	var half := length / 2.0
+	# Odaya bakan yön: evin ortasına doğru.
+	var inward := Vector2(-along.y, along.x)
+	if inward.dot(Vector2(7.25, 6.0) - center) < 0.0:
+		inward = -inward
+	var plane := [Vector3(center.x, 0, center.y), Vector3(along.x, 0, along.y), Vector3(inward.x, 0, inward.y)]
+
 	# Duvardan biraz taşar, iki yüzden de görünür.
 	var size := Vector3(WALL_THICKNESS + 0.12, 0.9, WALL_THICKNESS + 0.12)
-	if absf(to.x - from.x) > absf(to.y - from.y):
-		size.x = from.distance_to(to)
+	if absf(along.x) > absf(along.y):
+		size.x = length
 	else:
-		size.z = from.distance_to(to)
+		size.z = length
 	var glass := StandardMaterial3D.new()
 	glass.albedo_color = Color("5d8fc0")
 	glass.metallic = 0.6
@@ -336,16 +348,252 @@ func _add_window(from: Vector2, to: Vector2) -> void:
 	glass.emission_enabled = true
 	glass.emission = Color("6a4a90")
 	glass.emission_energy_multiplier = 0.5
+	if style == "frosted":
+		glass.albedo_color = Color("c9d6e0")
+		glass.metallic = 0.1
+		glass.roughness = 0.6
+		glass.emission = Color("b9a6c9")
+		glass.emission_energy_multiplier = 0.35
 	_add_box(Vector3(center.x, 1.3, center.y), size, glass)
-	# Ahşap doğrama: alt ve üst kayıt, iki yan ve orta dikme
-	var wood := _true("grain", Color("7a3f22"))
-	var direction := from.direction_to(to)
-	var length := from.distance_to(to)
-	for y: float in [0.84, 1.76]:
-		_add_box(Vector3(center.x, y, center.y), _sized(direction, length + 0.1, 0.09, 0.34), wood)
-	for offset: float in [-0.5, 0.0, 0.5]:
-		var at := center + direction * length * offset
-		_add_box(Vector3(at.x, 1.3, at.y), _sized(direction, 0.08, 0.96, 0.34), wood)
+
+	var paints := {"grid": Color("7a3f22"), "frosted": Color("efe9de"), "lattice": Color("5a3524"),
+		"narrow": Color("5a3524"), "vasistas": Color("f1ece2"), "open": Color("6f9a7a"), "stained": Color("6b3a2a"),
+		"shutters": Color("7a3f22"), "arch": Color("f1ece2")}
+	var wood := _true("grain", paints.get(style, Color("7a3f22")))
+	var bar := func(u1: float, v1: float, u2: float, v2: float, thick := 0.08, depth := 0.34) -> MeshInstance3D:
+		return _window_bar(plane, u1, v1, u2, v2, thick, depth, wood)
+	# Kasa: alt ve üst kayıt, iki yan
+	bar.call(-half - 0.05, 0.84, half + 0.05, 0.84, 0.09)
+	bar.call(-half - 0.05, 1.76, half + 0.05, 1.76, 0.09)
+	for u: float in [-half, half]:
+		bar.call(u, 0.8, u, 1.8)
+
+	match style:
+		"grid":
+			# Altı bölmeli iki kanat: orta dikme, ince ara kayıtlar
+			bar.call(0, 0.84, 0, 1.76)
+			for u: float in [-half / 2.0, half / 2.0]:
+				bar.call(u, 0.84, u, 1.76, 0.03, 0.3)
+			for v: float in [1.15, 1.46]:
+				bar.call(-half, v, half, v, 0.03, 0.3)
+		"frosted":
+			bar.call(-half, 1.5, half, 1.5, 0.06)
+			# Buzlu camın kabarcık deseni
+			var bubble := _true("plaster", Color("eef2f5"))
+			for i in 14:
+				var u := lerpf(-half + 0.08, half - 0.08, fposmod(i * 0.618, 1.0))
+				var v := lerpf(0.9, 1.45, fposmod(i * 0.381 + 0.2, 1.0))
+				_window_bar(plane, u - 0.02, v, u + 0.02, v, 0.035, WALL_THICKNESS + 0.14, bubble)
+		"lattice":
+			# Boydan boya çapraz ahşap kafes (eski cumbalardaki gibi), ortada dikme
+			bar.call(0, 0.84, 0, 1.76)
+			var step := 0.19
+			var u := -half - 1.0
+			while u < half + 1.0:
+				for slope: float in [1.0, -1.0]:
+					var a := _clip_bar(u, 0.84, slope, -half, half, 0.84, 1.76)
+					if a.size() == 4:
+						bar.call(a[0], a[1], a[2], a[3], 0.022, 0.3)
+				u += step
+		"narrow":
+			bar.call(-half, 1.3, half, 1.3, 0.05)
+		"vasistas":
+			bar.call(0, 0.84, 0, 1.42)
+			bar.call(-half, 1.42, half, 1.42, 0.07)
+			_tilted_sash(plane, half, wood)
+		"stained":
+			# Ortada renkli camlı bir kuşak (vitray), üstte ve altta düz cam
+			bar.call(0, 0.84, 0, 1.76)
+			for v: float in [1.22, 1.58]:
+				bar.call(-half, v, half, v, 0.05)
+			var colors := [Color("a01f35"), Color("d08a12"), Color("1d6b5f"), Color("2a3f8f")]
+			var count := 6
+			for i in count:
+				var u0 := lerpf(-half, half, float(i) / count)
+				var u1 := lerpf(-half, half, float(i + 1) / count)
+				var tint: Color = colors[i % colors.size()]
+				var pane := StandardMaterial3D.new() # dokusuz: dokulu ve parlayan malzemeyi boyacı cephe sanar
+				pane.albedo_color = tint
+				pane.roughness = 0.15
+				pane.set_meta("true_color", true)
+				pane.emission_enabled = true
+				pane.emission = tint
+				pane.emission_energy_multiplier = 0.12
+				_window_bar(plane, u0 + 0.015, 1.4, u1 - 0.015, 1.4, 0.34, WALL_THICKNESS + 0.15, pane).set_meta("clay", true) # cam düz kalsın
+				if i > 0:
+					bar.call(u0, 1.22, u0, 1.58, 0.025, 0.32)
+		"open":
+			# Bir kanat odaya doğru açık duruyor
+			bar.call(0, 0.84, 0, 1.76)
+			_open_sash(plane, half, wood)
+		"shutters":
+			bar.call(0, 0.84, 0, 1.76)
+			bar.call(-half, 1.3, half, 1.3, 0.04, 0.3)
+			_inner_shutters(plane, half)
+		"arch":
+			bar.call(0, 0.84, 0, 1.48)
+			bar.call(-half, 1.48, half, 1.48, 0.06)
+			# Yelpaze tepelik: alt ortadan açılan çıtalar ve yarım güneş
+			for i in 7:
+				var angle := PI * (i + 1) / 8.0
+				var reach := minf(0.27 / maxf(sin(angle), 0.01), (half - 0.02) / maxf(absf(cos(angle)), 0.01))
+				bar.call(0, 1.48, cos(angle) * reach, 1.48 + sin(angle) * reach, 0.022, 0.3)
+			_window_bar(plane, -0.09, 1.52, 0.09, 1.52, 0.08, 0.3, wood) # yarım güneşin göbeği
+	if style in ["arch", "vasistas"] and absf(along.y) > 0.5:
+		_sill(plane, half, style == "arch")
+
+
+## Pencere düzleminde iki nokta arasında çıta. plane: [orta, boyunca, içeri].
+func _window_bar(plane: Array, u1: float, v1: float, u2: float, v2: float, thick: float, depth: float,
+		material: Material, push := 0.0) -> MeshInstance3D:
+	var along: Vector3 = plane[1]
+	var z_axis: Vector3 = plane[2]
+	var x_axis := (along * (u2 - u1) + Vector3.UP * (v2 - v1)).normalized()
+	var y_axis := z_axis.cross(x_axis)
+	var length := Vector2(u2 - u1, v2 - v1).length()
+	var instance := _add_box(Vector3.ZERO, Vector3(length, thick, depth), material)
+	instance.basis = Basis(x_axis, y_axis, z_axis)
+	instance.position = plane[0] + along * (u1 + u2) / 2.0 + Vector3.UP * (v1 + v2) / 2.0 + plane[2] * push
+	return instance
+
+
+## Eğimi ±1 olan çıtayı dikdörtgene kırpar: [u1, v1, u2, v2] ya da boş.
+func _clip_bar(u: float, v: float, slope: float, left: float, right: float, bottom: float, top: float) -> Array:
+	var t_min := -INF
+	var t_max := INF
+	for limits: Array in [[u, 1.0, left, right], [v, slope, bottom, top]]:
+		var a: float = (limits[2] - limits[0]) / limits[1]
+		var b: float = (limits[3] - limits[0]) / limits[1]
+		t_min = maxf(t_min, minf(a, b))
+		t_max = minf(t_max, maxf(a, b))
+	if t_max - t_min < 0.03:
+		return []
+	return [u + t_min, v + slope * t_min, u + t_max, v + slope * t_max]
+
+
+## Vasistas: üst kanat alttan menteşeli, odaya doğru yatık açık.
+func _tilted_sash(plane: Array, half: float, wood: Material) -> void:
+	var along: Vector3 = plane[1]
+	var inward: Vector3 = plane[2]
+	var pivot := Node3D.new()
+	add_child(pivot)
+	pivot.position = plane[0] + Vector3.UP * 1.45 + inward * 0.12
+	var up := Vector3.UP
+	# İçeri doğru 18° yatık
+	var tilt := up.rotated(along, deg_to_rad(18.0))
+	if tilt.dot(inward) < 0.0:
+		tilt = up.rotated(along, deg_to_rad(-18.0))
+	var pane := StandardMaterial3D.new()
+	pane.albedo_color = Color("7fa8cf")
+	pane.metallic = 0.5
+	pane.roughness = 0.1
+	pane.emission_enabled = true
+	pane.emission = Color("6a4a90")
+	pane.emission_energy_multiplier = 0.45
+	var height := 0.3
+	var normal := along.cross(tilt).normalized()
+	var place := func(size: Vector3, offset: float, material: Material, slide := 0.0) -> void:
+		var box := _add_box(Vector3.ZERO, size, material, pivot)
+		box.basis = Basis(along, tilt, normal)
+		box.position = tilt * offset + along * slide
+	place.call(Vector3(half * 2.0 - 0.1, height, 0.02), height / 2.0, pane)
+	for side: float in [-1.0, 1.0]:
+		place.call(Vector3(0.05, height + 0.04, 0.05), height / 2.0, wood, side * (half - 0.05))
+	place.call(Vector3(half * 2.0 - 0.06, 0.05, 0.05), height, wood)
+	# Pirinç kol
+	place.call(Vector3(0.1, 0.025, 0.04), height - 0.06, _true("grain", Color("c88a4d")))
+
+
+## Menteşesi pencerenin sağ kenarında, odaya doğru 65° açık kanat.
+func _open_sash(plane: Array, half: float, wood: Material) -> void:
+	var along: Vector3 = plane[1]
+	var inward: Vector3 = plane[2]
+	var pivot := Node3D.new()
+	add_child(pivot)
+	pivot.position = plane[0] + along * (half - 0.04) + inward * (WALL_THICKNESS / 2.0 + 0.02) + Vector3.UP * 1.3
+	var swing := deg_to_rad(65.0)
+	var out := (-along * cos(swing) + inward * sin(swing)).normalized() # menteşeden kanadın ucuna
+	var width := half - 0.06
+	var pane := StandardMaterial3D.new()
+	pane.albedo_color = Color("7fa8cf")
+	pane.metallic = 0.5
+	pane.roughness = 0.1
+	pane.emission_enabled = true
+	pane.emission = Color("6a4a90")
+	pane.emission_energy_multiplier = 0.45
+	var place := func(size: Vector3, along_out: float, up: float, material: Material) -> void:
+		var box := _add_box(Vector3.ZERO, size, material, pivot)
+		box.basis = Basis(out, Vector3.UP, out.cross(Vector3.UP).normalized())
+		box.position = out * along_out + Vector3.UP * up
+	place.call(Vector3(width - 0.06, 0.82, 0.02), width / 2.0, 0.0, pane)
+	for edge: float in [0.025, width - 0.025]:
+		place.call(Vector3(0.05, 0.9, 0.05), edge, 0.0, wood)
+	for up: float in [-0.43, 0.43]:
+		place.call(Vector3(width, 0.05, 0.05), width / 2.0, up, wood)
+	place.call(Vector3(width, 0.025, 0.035), width / 2.0, 0.0, wood) # orta kayıt
+	place.call(Vector3(0.03, 0.1, 0.06), width - 0.06, 0.0, _true("grain", Color("c88a4d"))) # kol
+
+
+## Odaya açılmış, duvara yaslı iki ahşap kepenk: çerçeve ve panjur çıtaları.
+func _inner_shutters(plane: Array, half: float) -> void:
+	var along: Vector3 = plane[1]
+	var inward: Vector3 = plane[2]
+	var paint := _true("grain", Color("3f7268"))
+	var slat := _true("grain", Color("2f5a52"))
+	var leaf := half * 0.92
+	for side: float in [-1.0, 1.0]:
+		var middle := half + 0.07 + leaf / 2.0
+		var push := WALL_THICKNESS / 2.0 + 0.025
+		for v: float in [0.86, 1.74]:
+			_window_bar(plane, side * (middle - leaf / 2.0), v, side * (middle + leaf / 2.0), v, 0.06, 0.035, paint, push)
+		for edge: float in [-1.0, 1.0]:
+			var u := side * (middle + edge * (leaf / 2.0 - 0.03))
+			_window_bar(plane, u, 0.86, u, 1.74, 0.06, 0.035, paint, push)
+		var v := 0.93
+		while v < 1.7:
+			_window_bar(plane, side * (middle - leaf / 2.0 + 0.05), v, side * (middle + leaf / 2.0 - 0.05), v + 0.015,
+				0.035, 0.02, slat, push + 0.005)
+			v += 0.055
+		# Küçük pirinç kanca
+		_window_bar(plane, side * (middle - leaf / 2.0 + 0.04), 1.3, side * (middle - leaf / 2.0 + 0.09), 1.3,
+			0.02, 0.05, _true("grain", Color("c88a4d")), push + 0.02)
+
+
+## İç denizlik: mermer tabla ve saksılar (salonda sardunya, mutfakta fesleğen).
+func _sill(plane: Array, half: float, geraniums: bool) -> void:
+	var marble := _true("stone", Color("e8e2d6"))
+	var at: Vector3 = plane[0] + plane[2] * (WALL_THICKNESS / 2.0 + 0.06) + Vector3.UP * 0.82
+	var along: Vector3 = plane[1]
+	var slab := _add_box(at, _sized(Vector2(along.x, along.z), half * 2.0 + 0.2, 0.035, 0.14), marble)
+	slab.position = at
+	var clay_pot := _true("plaster", Color("b8613f"))
+	var leaf := _true("plaster", Color("4f8a4a"))
+	var bloom := _true("plaster", Color("d8344a") if geraniums else Color("6fae58"))
+	for i in 3:
+		var u := lerpf(-half + 0.15, half - 0.15, i / 2.0)
+		var base := at + along * u + Vector3.UP * 0.018
+		var pot := CylinderMesh.new()
+		pot.top_radius = 0.06
+		pot.bottom_radius = 0.045
+		pot.height = 0.1
+		pot.radial_segments = 12
+		pot.material = clay_pot
+		var pot_node := MeshInstance3D.new()
+		pot_node.mesh = pot
+		pot_node.position = base + Vector3.UP * 0.05
+		add_child(pot_node)
+		for k in 5:
+			var puff := SphereMesh.new()
+			puff.radius = 0.04 if k < 3 else 0.03
+			puff.height = puff.radius * 2.0
+			puff.radial_segments = 8
+			puff.rings = 4
+			puff.material = leaf if k < 3 else bloom
+			var node := MeshInstance3D.new()
+			node.mesh = puff
+			var angle := k * 2.4 + i
+			node.position = base + Vector3(cos(angle) * 0.035, 0.13 + 0.03 * (k % 2) + (0.04 if k >= 3 else 0.0), sin(angle) * 0.035)
+			add_child(node)
 
 
 func _add_room(room_name: String, area: Rect2, color: Color) -> void:
