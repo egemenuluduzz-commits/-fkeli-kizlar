@@ -13,12 +13,18 @@ const RADIUS := 0.23 # omuzlar yan duvara girmesin
 ## kolaylaşır. İnce parçalar en çok çeyreği kadar daralır, hiçbiri yok olmaz; içinden geçilmez.
 ## Duvarlar ve evin kendi parçaları olduğu gibi kalır.
 const GRACE := 0.06
+## Karton ekranda yandan RADIUS'tan geniş görünür (saç ve kollar). Ekranda dikey uzanan duvarlara
+## (z boyunca uzun) yandan bu kadar yaklaşılır; yoksa karton duvarın içine girmiş gibi görünür.
+## Kapı kasaları gibi kısa parçalar bu kurala girmez, kapılar dar kalmasın.
+const SIDE_HALF := 0.42
+const SIDE_WALL_LENGTH := 0.6
 
 var walking := false
 
 var _time := 0.0
 var _yaw := 0.0
 var _blocked: Array[Rect2] = []
+var _side_walls: Array[Rect2] = []
 var _floors: Array[Rect2] = []
 var _button: Button
 var _joystick: Control
@@ -120,6 +126,10 @@ func is_free(at: Vector2) -> bool:
 		var nearest := at.clamp(area.position, area.end)
 		if at.distance_squared_to(nearest) < RADIUS * RADIUS:
 			return false
+	for area in _side_walls:
+		var gap := (at.clamp(area.position, area.end) - at) / Vector2(SIDE_HALF, RADIUS)
+		if gap.length_squared() < 1.0:
+			return false
 	return true
 
 
@@ -152,6 +162,8 @@ func _add_meshes(node: Node, grace: float) -> void:
 			var area := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
 			var trim := Vector2(minf(grace, area.size.x * 0.25), minf(grace, area.size.y * 0.25))
 			_blocked.append(Rect2(area.position + trim, area.size - trim * 2.0))
+			if grace == 0.0 and area.size.y >= SIDE_WALL_LENGTH and area.size.y > area.size.x * 2.0:
+				_side_walls.append(area)
 	for child in node.get_children():
 		_add_meshes(child, grace)
 

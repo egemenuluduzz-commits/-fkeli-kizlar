@@ -28,7 +28,7 @@ Köşelerden 24 piksellik pay gerilmez.
 
 ## Yürüme
 "Yürü" düğmesi Demet'i WASD / ok tuşları ya da ekran joystick'i ile gezdirir (şimdilik yalnızca Demet'in ve İrem'in yürüme resimleri var).
-Eşya engelleri görünenden her kenardan 6 cm dar (`walker.gd` içindeki `GRACE`): eşyaların arasından geçmek kolay, ama içlerinden geçilmez. Duvarlar olduğu gibi.
+Eşya engelleri görünenden her kenardan 6 cm dar (`walker.gd` içindeki `GRACE`): eşyaların arasından geçmek kolay, ama içlerinden geçilmez. Duvarlar olduğu gibi. Ekranda dikey uzanan duvarlara yandan 0,42 m'den fazla yaklaşılmaz (`SIDE_HALF`): karton saç ve kollarıyla geniş, yoksa duvarın içine girmiş gibi görünür.
 
 ## Açılış, defter ve ışık (`scripts/evening.gd`, `scripts/journal.gd`)
 Oyun "Bizim Ev" kapağıyla açılır ("Eve gir"). Sağ üstteki "Defter" (bilgisayarda M / Tab / Esc) oyunu durdurur;
